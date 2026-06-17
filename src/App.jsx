@@ -7,6 +7,8 @@ import ContactPage from './app/contacts/contact';
 import GalleryPage from './app/gallery/gallery';
 import MarketplacePage from './app/marketplace/marketplace';
 import ShopPage from './app/shop/shop';
+
+import HomePage from './pages/homepage/HomePage';   // adjust path if needed
 import './styles/global.css';
 
 export default function App() {
@@ -17,12 +19,15 @@ export default function App() {
         <div className="app-shell__main">
           <main>
             <Routes>
+
+              {/* Home route */}
+              <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/gallery" element={<GalleryPage />} />
               <Route path="/marketplace" element={<MarketplacePage />} />
               <Route path="/shop" element={<ShopPage />} />
-              {/* add a home route if you have one */}
+              
             </Routes>
           </main>
           <SiteFooter />

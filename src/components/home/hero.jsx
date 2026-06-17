@@ -7,7 +7,7 @@ export function Hero() {
       <div className="container container--wide hero__inner">
         <div className="hero__copy">
           <p className="hero__badge">
-            Contemporary artist · Lisbon
+            Contemporary artist · Pongola, South Africa
           </p>
           <h1 className="hero__title">
             Paint loud.
@@ -15,7 +15,7 @@ export function Hero() {
             Draw <span className="text-accent">honest.</span>
           </h1>
           <p className="hero__lead">
-            I&apos;m Mara Voss. I make bold, gestural paintings and drawings —
+            I&apos;m Gallery Noir. I make bold, gestural paintings and drawings —
             and turn them into wearable, limited-run pieces. Originals and merch,
             straight from the studio.
           </p>

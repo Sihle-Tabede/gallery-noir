@@ -54,11 +54,11 @@ export function SiteFooter() {
             <ul className="site-footer__list">
               <li>
                 <a
-                  href="mailto:studio@maravoss.art"
+                  href="mailto:studio@gallerynoir.art"
                   className="site-footer__link"
                 >
                   <Mail className="icon icon--sm" />
-                  studio@maravoss.art
+                  studio@gallerynoir.art
                 </a>
               </li>
               <li>
@@ -69,7 +69,7 @@ export function SiteFooter() {
                   className="site-footer__link"
                 >
                   <AtSign className="icon icon--sm" />
-                  @maravoss.art
+                  Gallery_Noir
                 </a>
               </li>
               <li>
