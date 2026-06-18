@@ -15,9 +15,9 @@ import {
 } from '../../components/ui/select'
 
 const details = [
-  { icon: Mail, label: 'Email', value: 'studio@artisthouse.com' },
-  { icon: MapPin, label: 'Studio', value: 'Brooklyn, NY — visits by appointment' },
-  { icon: AtSign, label: 'Instagram', value: '@artist.studio' },
+  { icon: Mail, label: 'Email', value: 'studio@gallerynoir.art' },
+  { icon: MapPin, label: 'Studio', value: 'KZN, Pongola — visits by appointment' },
+  { icon: AtSign, label: 'Instagram', value: '@mncaerh_simelane' },
   { icon: Clock, label: 'Response time', value: 'Within 2–3 business days' },
 ]
 

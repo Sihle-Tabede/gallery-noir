@@ -1402,3 +1402,135 @@ button {
     transform: rotate(360deg);
   }
 }
+
+/* ===== New utility classes for HomePage custom section ===== */
+
+/* Background & text */
+.bg-accent {
+  background: var(--accent);
+}
+.text-accent-foreground {
+  color: var(--accent-foreground);
+}
+.bg-accent-foreground {
+  background: var(--accent-foreground);
+}
+.text-accent {
+  color: var(--accent);
+}
+
+/* Layout */
+.mx-auto {
+  margin-left: auto;
+  margin-right: auto;
+}
+.flex {
+  display: flex;
+}
+.inline-flex {
+  display: inline-flex;
+}
+.flex-col {
+  flex-direction: column;
+}
+.items-start {
+  align-items: flex-start;
+}
+.items-center {
+  align-items: center;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.shrink-0 {
+  flex-shrink: 0;
+}
+
+/* Spacing (gap, padding) */
+.gap-2 {
+  gap: 0.5rem;
+}
+.gap-6 {
+  gap: 1.5rem;
+}
+.px-5 {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+.px-6 {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.py-16 {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+/* Typography */
+.font-heading {
+  font-family: var(--font-heading);
+}
+.text-balance {
+  text-wrap: balance;
+}
+.text-3xl {
+  font-size: 1.875rem;
+}
+.text-sm {
+  font-size: 0.875rem;
+}
+.font-semibold {
+  font-weight: 600;
+}
+.font-medium {
+  font-weight: 500;
+}
+.leading-tight {
+  line-height: 1.25;
+}
+
+/* Max width */
+.max-w-7xl {
+  max-width: 80rem;
+}
+
+/* Border radius */
+.rounded-sm {
+  border-radius: var(--radius);
+}
+
+/* Transitions */
+.transition-opacity {
+  transition: opacity 0.15s ease;
+}
+.hover\:opacity-90:hover {
+  opacity: 0.9;
+}
+
+/* Responsive (md: 48rem) */
+@media (min-width: 48rem) {
+  .md\:flex-row {
+    flex-direction: row;
+  }
+  .md\:items-center {
+    align-items: center;
+  }
+  .md\:justify-between {
+    justify-content: space-between;
+  }
+  .md\:px-8 {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+  .md\:py-20 {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+  .md\:text-4xl {
+    font-size: 2.25rem;
+  }
+}

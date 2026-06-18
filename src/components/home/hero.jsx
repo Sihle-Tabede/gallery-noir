@@ -15,7 +15,7 @@ export function Hero() {
             Draw <span className="text-accent">honest.</span>
           </h1>
           <p className="hero__lead">
-            I&apos;m Gallery Noir. I make bold, gestural paintings and drawings —
+            I&apos;m Mncedisi Simelane. I make bold, gestural paintings and drawings —
             and turn them into wearable, limited-run pieces. Originals and merch,
             straight from the studio.
           </p>

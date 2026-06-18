@@ -4,7 +4,7 @@ export function VisionStrip() {
       <div className="container container--wide grid-2" style={{ gap: 0 }}>
         <div className="vision-strip__media media-frame media-frame--landscape" style={{ minHeight: '18rem' }}>
           <img
-            src="/art/studio.png"
+            src="/the_artist/Thee_Artist.jpeg"
             alt="Mara Voss's studio interior filled with canvases and warm light"
             className="media-frame__image"
           />
