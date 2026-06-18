@@ -14,6 +14,7 @@ export const artworks = [
     dimensions: '48 x 60 in',
     price: '$4,800',
     status: 'available',
+    image: '/art/Main_Art1.jpeg',
     description:
       'A layered field of burnt orange, smoke gray and scraped-back charcoal marks built from a long series of revisions.',
   },
@@ -26,6 +27,7 @@ export const artworks = [
     dimensions: '30 x 40 in',
     price: '$3,200',
     status: 'sold',
+    image: '/art/Art_4.jpeg',
     description:
       'A compact still life that pushes bright pigment against a dense, velvety ground.',
   },
@@ -38,6 +40,7 @@ export const artworks = [
     dimensions: '18 x 24 in',
     price: '$1,400',
     status: 'available',
+    image: '/art/drawing-1.png',
     description:
       'A spare drawing with thin repeated gestures and a cool wash of indigo across the center.',
   },
@@ -50,6 +53,7 @@ export const artworks = [
     dimensions: '36 x 48 in',
     price: '$3,900',
     status: 'available',
+    image: '/art/Art_8.jpeg',
     description:
       'Interlocking planes of muted color that leave a bright residual trace after the eye moves away.',
   },
@@ -62,6 +66,7 @@ export const artworks = [
     dimensions: '12 x 16 in',
     price: '$950',
     status: 'sold',
+    image: '/art/drawing-2.png',
     description:
       'A restrained drawing that balances pressure, friction and open space.',
   },
@@ -73,6 +78,7 @@ export const products = [
     name: 'Studio Tee',
     type: 'Apparel',
     price: '$48',
+    image: '/merch/tshirt.png',
     description:
       'Heavyweight cotton tee with a print pulled from an original studio painting.',
     colors: ['Bone', 'Ink'],
@@ -83,6 +89,7 @@ export const products = [
     name: 'Canvas Tote',
     type: 'Accessories',
     price: '$32',
+    image: '/merch/Merch_1.jpeg',
     description:
       'Oversized tote with a soft hand and a durable print built for daily use.',
     colors: ['Natural', 'Charcoal'],
@@ -93,6 +100,7 @@ export const products = [
     name: 'Print Cap',
     type: 'Accessories',
     price: '$36',
+    image: '/merch/hat.png',
     description:
       'Low-profile cap with a tonal embroidered mark from the studio archive.',
     colors: ['Washed black', 'Sand'],

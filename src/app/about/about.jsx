@@ -35,7 +35,7 @@ export default function AboutPage() {
       <section className="container container--medium about-page__layout section">
         <div className="about-page__image media-frame media-frame--portrait">
           <img
-            src="/art/artist-portrait.png"
+            src="/the_artist/Artist_2.jpeg"
             alt="The artist at work in the studio, surrounded by canvases"
             className="media-frame__image"
           />

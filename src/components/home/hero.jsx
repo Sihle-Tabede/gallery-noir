@@ -39,15 +39,15 @@ export function Hero() {
         <div className="hero__media">
           <div className="media-frame media-frame--portrait hero__frame">
             <img
-              src="/art/hero-abstract.png"
-              alt="Tidal Pull, a large-scale abstract painting in cobalt and vermillion by Mara Voss"
+              src="/the_artist/Artist_1.jpeg"
+              alt="Portrait of the artist in the studio"
               className="media-frame__image"
             />
           </div>
           <div className="hero__caption">
-            <p className="section-title" style={{ fontSize: '1.2rem' }}>Tidal Pull</p>
+            <p className="section-title" style={{ fontSize: '1.2rem' }}>Gallery Noir</p>
             <p className="section-lead" style={{ fontSize: '0.8rem' }}>
-              Oil on canvas · 2024
+              Studio portrait · 2026
             </p>
           </div>
         </div>
