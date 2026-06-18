@@ -1,18 +1,12 @@
+import styles from '../../styles/home/PageHeader.module.css';
+
 export function PageHeader({ eyebrow, title, description }) {
   return (
-    <header className="page-header section--divider">
-      <div className="container container--wide page-header__inner">
-        <p className="eyebrow page-header__eyebrow">
-          {eyebrow}
-        </p>
-        <h1 className="page-header__title">
-          {title}
-        </h1>
-        {description && (
-          <p className="page-header__description">
-            {description}
-          </p>
-        )}
+    <header className={`section--divider ${styles.pageHeader}`}>
+      <div className={`container container--wide ${styles.pageHeader__inner}`}>
+        <p className={`eyebrow ${styles.pageHeader__eyebrow}`}>{eyebrow}</p>
+        <h1 className={styles.pageHeader__title}>{title}</h1>
+        {description && <p className={styles.pageHeader__description}>{description}</p>}
       </div>
     </header>
   );

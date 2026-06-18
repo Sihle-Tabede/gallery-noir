@@ -1,0 +1,84 @@
+/* src/styles/home/FeaturedWork.module.css */
+
+/* --- Header --- */
+.featureHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.featureLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--foreground);
+  transition: color 160ms ease;
+}
+
+.featureLink:hover {
+  color: var(--accent);
+}
+
+/* --- Grid --- */
+.featureGrid {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 40rem) {
+  .featureGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .featureGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* --- Cards --- */
+.featureCard {
+  background: var(--card);
+  overflow: hidden;
+  border: none;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  background: none; /* reset button default background */
+}
+
+.featureCard__image {
+  transition: transform 220ms ease;
+}
+
+.featureCard:hover .featureCard__image {
+  transform: scale(1.04);
+}
+
+.featureCard__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.featureCard__meta {
+  color: var(--muted-foreground);
+  line-height: 1.75;
+}
+
+/* --- Navigation (centered at bottom) --- */
+.navContainer {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}

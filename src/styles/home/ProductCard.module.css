@@ -1,0 +1,59 @@
+/* src/styles/common/ProductCard.module.css */
+
+.productCard {
+  background: var(--card);
+  overflow: hidden;
+}
+
+.productCard__image {
+  transition: transform 220ms ease;
+}
+
+.productCard:hover .productCard__image {
+  transform: scale(1.04);
+}
+
+.productCard__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.productCard__price {
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+}
+
+.productCard__description {
+  color: var(--muted-foreground);
+  line-height: 1.75;
+  margin-top: 0.35rem;
+}
+
+.productCard__details {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.productCard__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.productCard__row dt {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.productCard__row dd {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.productCard__actions {
+  margin-top: 1.25rem;
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { cn } from '../../lib/utils';
+import styles from '../../styles/home/SiteHeader.module.css';
 
 const links = [
   { href: '/gallery', label: 'Gallery' },
@@ -15,37 +15,32 @@ export function SiteHeader() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
 
+  const isActive = (path) =>
+    location.pathname === path || location.pathname.startsWith(path + '/');
+
   return (
-    <header className="site-header">
-      <div className="container container--wide site-header__inner">
-        <Link
-          to="/"
-          className="site-header__brand"
-          onClick={() => setOpen(false)}
-        >
-          GALLERY NOIR
-          <span>.</span>
+    <header className={styles.siteHeader}>
+      <div className={`container container--wide ${styles.siteHeader__inner}`}>
+        <Link to="/" className={styles.siteHeader__brand} onClick={() => setOpen(false)}>
+          GALLERY NOIR<span>.</span>
         </Link>
 
-        <nav className="site-header__nav" aria-label="Primary">
-          {links.map((link) => {
-            const active = location.pathname === link.href || location.pathname.startsWith(link.href + '/');
-            return (
-              <Link
-                key={link.href}
-                to={link.href}
-                className={cn('site-header__link', active && 'is-active')}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+        <nav className={styles.siteHeader__nav} aria-label="Primary">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              to={link.href}
+              className={`${styles.siteHeader__link} ${isActive(link.href) ? styles.isActive : ''}`}
+            >
+              {link.label}
+            </Link>
+          ))}
         </nav>
 
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="button button--ghost button--icon site-header__toggle"
+          className={`button button--ghost button--icon ${styles.siteHeader__toggle}`}
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
         >
@@ -54,21 +49,20 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="site-header__mobile" aria-label="Primary mobile">
-          <div className="container container--wide site-header__mobile-inner">
-            {links.map((link) => {
-              const active = location.pathname === link.href || location.pathname.startsWith(link.href + '/');
-              return (
-                <Link
-                  key={link.href}
-                  to={link.href}
-                  onClick={() => setOpen(false)}
-                  className={cn('site-header__link site-header__mobile-link', active && 'is-active')}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
+        <nav className={styles.siteHeader__mobile} aria-label="Primary mobile">
+          <div className={`container container--wide ${styles.siteHeader__mobileInner}`}>
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                to={link.href}
+                onClick={() => setOpen(false)}
+                className={`${styles.siteHeader__link} ${styles.siteHeader__mobileLink} ${
+                  isActive(link.href) ? styles.isActive : ''
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         </nav>
       )}

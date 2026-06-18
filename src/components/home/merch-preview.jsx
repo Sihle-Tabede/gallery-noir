@@ -1,46 +1,38 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { products } from '../../lib/data';
+import styles from '../../styles/home/MerchPreview.module.css';
 
 export function MerchPreview() {
   return (
-    <section className="section section--divider merch-preview">
+    <section className={`section section--divider ${styles.merchPreview}`}>
       <div className="container container--wide section--lg">
-        <div className="merch-preview__header">
+        <div className={styles.merchHeader}>
           <div>
-            <p className="eyebrow">
-              Wear the work
-            </p>
-            <h2 className="feature-section__title">
-              Limited-run merch
-            </h2>
+            <p className="eyebrow">Wear the work</p>
+            <h2 className="feature-section__title">Limited-run merch</h2>
           </div>
-          <Link
-            to="/shop"
-            className="merch-preview__link"
-          >
+          <Link to="/shop" className={styles.merchLink}>
             Shop all
             <ArrowUpRight className="icon icon--sm" />
           </Link>
         </div>
 
-        <div className="product-grid" style={{ marginTop: '2.5rem' }}>
+        <div className={styles.merchGrid}>
           {products.map((product) => (
-            <Link key={product.slug} to={`/shop/${product.slug}`} className="product-card">
+            <Link key={product.slug} to={`/shop/${product.slug}`} className={styles.merchCard}>
               <div className="media-frame media-frame--square">
                 <img
                   src={product.image || '/placeholder.svg'}
                   alt={`${product.name} — ${product.type}`}
-                  className="media-frame__image product-card__image"
+                  className={`media-frame__image ${styles.merchCard__image}`}
                 />
               </div>
-              <div className="stack stack--xs" style={{ marginTop: '0.85rem' }}>
-                <p className="product-card__title">
-                  {product.name}
-                </p>
-                <p className="product-card__price">{product.price}</p>
+              <div className={styles.merchCard__details}>
+                <p className={styles.merchCard__title}>{product.name}</p>
+                <p className={styles.merchCard__price}>{product.price}</p>
               </div>
-              <p className="product-card__description">{product.type}</p>
+              <p className={styles.merchCard__type}>{product.type}</p>
             </Link>
           ))}
         </div>

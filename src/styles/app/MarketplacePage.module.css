@@ -1,0 +1,98 @@
+/* src/styles/pages/MarketplacePage.module.css */
+
+.marketplacePage__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.marketplacePage__item {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 64rem) {
+  .marketplacePage__item {
+    grid-template-columns: 14rem minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.marketplacePage__media {
+  width: 100%;
+  max-width: 14rem;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+.marketplacePage__image {
+  transition: transform 220ms ease;
+}
+
+.marketplacePage__item:hover .marketplacePage__image {
+  transform: scale(1.04);
+}
+
+.marketplacePage__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.marketplacePage__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.marketplacePage__meta {
+  color: var(--muted-foreground);
+  line-height: 1.75;
+}
+
+.marketplacePage__price {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.marketplacePage__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+@media (min-width: 64rem) {
+  .marketplacePage__actions {
+    align-items: flex-end;
+  }
+}
+
+/* Status pills – these are global, but we keep them here for consistency */
+.statusPill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.34rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.statusPill--available {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.statusPill--sold {
+  background: var(--foreground);
+  color: var(--background);
+}

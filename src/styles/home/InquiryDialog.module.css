@@ -1,0 +1,68 @@
+/* src/styles/home/InquiryDialog.module.css */
+.inquiryDialog {
+ 
+  padding: 1.5rem; 
+  border-top: 3px solid var(--accent); /* accent bar at top */
+}
+
+/* Form layout inside the dialog */
+.inquiryForm {
+  margin-top: 0.5rem;
+}
+
+/* Each form field group */
+.inquiryField {
+  margin-bottom: 0.75rem;
+}
+
+/* Labels inside this dialog */
+.inquiryLabel {
+  font-weight: 600;
+  color: var(--foreground);
+  margin-bottom: 0.25rem;
+  display: block;
+}
+
+/* Input and textarea specific to this dialog */
+.inquiryInput,
+.inquiryTextarea {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--input);
+  border-radius: 0.6rem;
+  background: var(--background);
+  color: var(--foreground);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+  font-size: 0.95rem;
+}
+
+.inquiryInput:focus,
+.inquiryTextarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(170, 59, 255, 0.15);
+}
+
+.inquiryTextarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+/* Submit button – full width with accent */
+.inquirySubmit {
+  width: 100%;
+  margin-top: 0.5rem;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border: none;
+  padding: 0.75rem;
+  font-weight: 600;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.inquirySubmit:hover {
+  background: color-mix(in oklab, var(--accent) 85%, black);
+  transform: translateY(-1px);
+}

@@ -1,0 +1,94 @@
+/* src/styles/home/MerchPreview.module.css */
+
+/* --- Wrapper --- */
+.merchPreview {
+  /* No extra styles needed; the global .section handles padding/borders */
+}
+
+/* --- Header --- */
+.merchHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.merchLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--foreground);
+  transition: color 160ms ease;
+}
+
+.merchLink:hover {
+  color: var(--accent);
+}
+
+/* --- Grid --- */
+.merchGrid {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 40rem) {
+  .merchGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .merchGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --- Card --- */
+.merchCard {
+  display: block;
+  background: var(--card);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Image wrapper uses global .media-frame, but we style the image itself */
+.merchCard__image {
+  transition: transform 220ms ease;
+}
+
+.merchCard:hover .merchCard__image {
+  transform: scale(1.04);
+}
+
+/* Details container (replaces inline stack) */
+.merchCard__details {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem; /* stack--xs */
+}
+
+.merchCard__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.merchCard__price {
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+}
+
+.merchCard__type {
+  margin-top: 0.35rem;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}

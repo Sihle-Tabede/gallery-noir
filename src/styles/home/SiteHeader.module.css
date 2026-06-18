@@ -1,0 +1,84 @@
+/* src/styles/common/SiteHeader.module.css */
+
+.siteHeader {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 86%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.siteHeader__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+
+.siteHeader__brand {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.siteHeader__brand span {
+  color: var(--accent);
+}
+
+.siteHeader__nav {
+  display: none;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .siteHeader__nav {
+    display: flex;
+  }
+}
+
+.siteHeader__link {
+  color: var(--foreground);
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  transition: color 160ms ease;
+}
+
+.siteHeader__link:hover,
+.siteHeader__link.isActive {
+  color: var(--accent);
+}
+
+.siteHeader__toggle {
+  display: inline-flex;
+}
+
+@media (min-width: 48rem) {
+  .siteHeader__toggle {
+    display: none;
+  }
+}
+
+.siteHeader__mobile {
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+
+.siteHeader__mobileInner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-block: 0.25rem 0.75rem;
+}
+
+.siteHeader__mobileLink {
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.siteHeader__mobileLink:last-child {
+  border-bottom: 0;
+}

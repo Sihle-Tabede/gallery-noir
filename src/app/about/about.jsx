@@ -1,5 +1,5 @@
 import { PageHeader } from '../../components/home/page-header';
-import { Button } from '../../components/ui/button';
+import styles from '../../styles/app/AboutPage.module.css';
 
 const values = [
   {
@@ -25,32 +25,30 @@ const timeline = [
 
 export default function AboutPage() {
   return (
-    <div className="about-page section">
+    <div className="section">
       <PageHeader
         eyebrow="About & Vision"
         title="Painting is how I make sense of the noise."
         description="I'm an independent artist working across abstract painting, drawing, and wearable art. This is the studio, the process, and where it's all headed."
       />
 
-      <section className="container container--medium about-page__layout section">
-        <div className="about-page__image media-frame media-frame--portrait">
+      <section className={`container container--medium section ${styles.aboutPage__layout}`}>
+        <div className={`media-frame media-frame--portrait ${styles.aboutPage__image}`}>
           <img
             src="/the_artist/Artist_2.jpeg"
             alt="The artist at work in the studio, surrounded by canvases"
             className="media-frame__image"
           />
         </div>
-        <div className="about-page__copy stack stack--md">
-          <h2 className="section-title">
-            The studio
-          </h2>
-          <p className="about-page__body">
+        <div className={styles.aboutPage__copy}>
+          <h2 className="section-title">The studio</h2>
+          <p className={styles.aboutPage__body}>
             My work lives at the meeting point of control and accident. I build surfaces in
             layers — gestural underpaintings, scraped-back color fields, and final marks made
             fast and instinctively. The paintings are big and loud; the drawings are quiet and
             exact. Together they map the same restless curiosity.
           </p>
-          <p className="about-page__body">
+          <p className={styles.aboutPage__body}>
             Everything is made by hand in a small studio. Originals are one-of-a-kind, and the
             merch is printed in limited runs from prints of those same originals, so the
             wearable work stays close to the source.
@@ -59,51 +57,38 @@ export default function AboutPage() {
       </section>
 
       <section className="container container--medium section">
-        <h2 className="section-title">
-          What I believe
-        </h2>
-        <div className="about-page__values">
+        <h2 className="section-title">What I believe</h2>
+        <div className={styles.aboutPage__values}>
           {values.map((v) => (
-            <div
-              key={v.title}
-              className="about-page__value-card stack stack--sm"
-            >
-              <h3 className="about-page__value-title">
-                {v.title}
-              </h3>
-              <p className="about-page__body">{v.body}</p>
+            <div key={v.title} className={`stack stack--sm ${styles.aboutPage__valueCard}`}>
+              <h3 className={styles.aboutPage__valueTitle}>{v.title}</h3>
+              <p className={styles.aboutPage__body}>{v.body}</p>
             </div>
           ))}
         </div>
       </section>
 
       <section className="section">
-        <div className="about-page__quote">
+        <div className={styles.aboutPage__quote}>
           <img
             src="/art/studio.png"
             alt="The artist's studio interior with paintings and easels"
             className="media-frame__image"
           />
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(10, 10, 12, 0.42)' }} />
-          <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', padding: '1.5rem' }}>
-            <blockquote className="about-page__quote-text">
-              {'"I want the work to feel like a held breath — bold, alive, and a little unresolved."'}
-            </blockquote>
-          </div>
+          <blockquote className={styles.aboutPage__quoteText}>
+            "I want the work to feel like a held breath — bold, alive, and a little unresolved."
+          </blockquote>
         </div>
       </section>
 
       <section className="container container--narrow section">
-        <h2 className="section-title">
-          The journey so far
-        </h2>
-        <ol className="about-page__timeline">
+        <h2 className="section-title">The journey so far</h2>
+        <ol className={styles.aboutPage__timeline}>
           {timeline.map((item) => (
-            <li key={item.year} className="about-page__timeline-item">
-              <span className="about-page__timeline-year">
-                {item.year}
-              </span>
-              <p className="about-page__body">{item.text}</p>
+            <li key={item.year} className={styles.aboutPage__timelineItem}>
+              <span className={styles.aboutPage__timelineYear}>{item.year}</span>
+              <p className={styles.aboutPage__body}>{item.text}</p>
             </li>
           ))}
         </ol>
@@ -111,21 +96,19 @@ export default function AboutPage() {
 
       <section className="container container--narrow section">
         <div className="stack stack--sm" style={{ textAlign: 'center' }}>
-        <h2 className="section-title">
-          Let&apos;s make something happen
-        </h2>
-        <p className="about-page__body">
-          Interested in an original, a commission, or stocking the merch? I&apos;d love to hear
-          from you.
-        </p>
-        <div className="about-page__cta" style={{ marginTop: '1.5rem' }}>
-          <Button asChild size="lg">
-            <a href="/contact">Get in touch</a>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <a href="/marketplace">View available work</a>
-          </Button>
-        </div>
+          <h2 className="section-title">Let's make something happen</h2>
+          <p className={styles.aboutPage__body}>
+            Interested in an original, a commission, or stocking the merch? I'd love to hear
+            from you.
+          </p>
+          <div className={styles.aboutPage__cta}>
+            <a href="/contact" className="button button--default button--lg">
+              Get in touch
+            </a>
+            <a href="/marketplace" className="button button--outline button--lg">
+              View available work
+            </a>
+          </div>
         </div>
       </section>
     </div>

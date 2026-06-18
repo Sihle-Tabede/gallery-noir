@@ -1,54 +1,175 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { artworks } from '../../lib/data';
+import styles from '../../styles/home/FeaturedWork.module.css'; 
 
 export function FeaturedWork() {
-  const featured = artworks.slice(0, 4);
+  const itemsPerPage = 4;
+  const totalItems = artworks.length;
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [selectedArt, setSelectedArt] = useState(null);
+
+  const startIndex = currentPage * itemsPerPage;
+  const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+  const currentItems = artworks.slice(startIndex, endIndex);
+
+  const goToPrev = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 0));
+  };
+
+  const goToNext = () => {
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages - 1));
+  };
+
+  const openModal = (art) => setSelectedArt(art);
+  const closeModal = () => setSelectedArt(null);
+
+  const isFirstPage = currentPage === 0;
+  const isLastPage = currentPage === totalPages - 1;
+  const showNav = totalPages > 1;
 
   return (
-    <section className="section section--divider feature-section">
-      <div className="container container--wide section--lg">
-        <div className="feature-section__header">
-          <div>
-            <p className="eyebrow">
-              Selected work
-            </p>
-            <h2 className="feature-section__title">
-              Recent paintings &amp; drawings
-            </h2>
+    <>
+      <section className="section section--divider feature-section">
+        <div className="container container--wide section--lg">
+          {/* Header */}
+          <div className={styles.featureHeader}>
+            <div>
+              <p className="eyebrow">Selected work</p>
+              <h2 className="feature-section__title">
+                Recent paintings &amp; drawings
+              </h2>
+            </div>
+            <Link to="/gallery" className={styles.featureLink}>
+              See all work
+              <ArrowUpRight className="icon icon--sm" />
+            </Link>
           </div>
-          <Link
-            to="/gallery"
-            className="feature-section__link"
-          >
-            See all work
-            <ArrowUpRight className="icon icon--sm" />
-          </Link>
-        </div>
 
-        <div className="feature-grid" style={{ marginTop: '2.5rem' }}>
-          {featured.map((art) => (
-            <Link key={art.slug} to={`/gallery/${art.slug}`} className="feature-card">
-              <div className="media-frame media-frame--portrait">
+          {/* Grid */}
+          <div className={styles.featureGrid}>
+            {currentItems.map((art) => (
+              <button
+                key={art.slug}
+                onClick={() => openModal(art)}
+                className={styles.featureCard}
+              >
+                <div className="media-frame media-frame--portrait">
+                  <img
+                    src={art.image || '/placeholder.svg'}
+                    alt={`${art.title}, ${art.medium}`}
+                    className={`media-frame__image ${styles.featureCard__image}`}
+                  />
+                </div>
+                <div className="stack stack--xs" style={{ marginTop: '0.85rem' }}>
+                  <p className={styles.featureCard__title}>{art.title}</p>
+                  <p className={styles.featureCard__meta}>{art.medium} · {art.year}</p>
+                </div>
+                <p
+                  className={styles.featureCard__meta}
+                  style={{ textTransform: 'capitalize', marginTop: '0.35rem' }}
+                >
+                  {art.category}
+                </p>
+              </button>
+            ))}
+          </div>
+
+          {/* Centered Navigation */}
+          {showNav && (
+            <div className={styles.navContainer}>
+              <button
+                onClick={goToPrev}
+                disabled={isFirstPage}
+                aria-label="Previous artworks"
+                className="button button--icon button--outline"
+              >
+                <ChevronLeft className="icon icon--md" />
+              </button>
+              <button
+                onClick={goToNext}
+                disabled={isLastPage}
+                aria-label="Next artworks"
+                className="button button--icon button--outline"
+              >
+                <ChevronRight className="icon icon--md" />
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Modal – using your existing global dialog/gallery classes */}
+      {selectedArt && (
+        <>
+          <div
+            className="dialog__overlay"
+            onClick={closeModal}
+            style={{ zIndex: 100 }}
+          />
+          <div className="dialog__panel dialog__panel--wide" style={{ zIndex: 101 }}>
+            <button
+              className="button button--icon dialog__close"
+              onClick={closeModal}
+              aria-label="Close modal"
+            >
+              <X className="icon" />
+            </button>
+
+            <div className="gallery-modal__layout">
+              <div className="gallery-modal__media">
                 <img
-                  src={art.image || '/placeholder.svg'}
-                  alt={`${art.title}, ${art.medium}`}
-                  className="media-frame__image feature-card__image"
+                  src={selectedArt.image || '/placeholder.svg'}
+                  alt={selectedArt.title}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                  }}
                 />
               </div>
-              <div className="stack stack--xs" style={{ marginTop: '0.85rem' }}>
-                <p className="feature-card__title">
-                  {art.title}
+              <div className="gallery-modal__content">
+                <h3
+                  className="gallery-card__title"
+                  style={{
+                    margin: 0,
+                    fontFamily: 'var(--font-heading)',
+                    fontSize: '1.5rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  {selectedArt.title}
+                </h3>
+                <p className="gallery-card__meta" style={{ margin: '0.25rem 0' }}>
+                  {selectedArt.medium} · {selectedArt.year}
                 </p>
-                <p className="feature-card__meta">{art.medium} · {art.year}</p>
+                <p
+                  className="gallery-card__meta"
+                  style={{ textTransform: 'capitalize', margin: '0.25rem 0' }}
+                >
+                  {selectedArt.category}
+                </p>
+                {selectedArt.description && (
+                  <p
+                    style={{
+                      marginTop: '0.75rem',
+                      lineHeight: 1.6,
+                      color: 'var(--muted-foreground)',
+                    }}
+                  >
+                    {selectedArt.description}
+                  </p>
+                )}
+                <div className="gallery-modal__footer">
+                  <span className="gallery-modal__status">Status: Available</span>
+                </div>
               </div>
-              <p className="feature-card__meta" style={{ textTransform: 'capitalize', marginTop: '0.35rem' }}>
-                {art.category}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
+            </div>
+          </div>
+        </>
+      )}
+    </>
   );
 }

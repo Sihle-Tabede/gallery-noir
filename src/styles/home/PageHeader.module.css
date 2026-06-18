@@ -1,0 +1,34 @@
+/* src/styles/common/PageHeader.module.css */
+
+.pageHeader {
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  border-radius: 0;
+}
+
+.pageHeader__inner {
+  padding-block: 3.75rem;
+}
+
+.pageHeader__eyebrow {
+  margin-bottom: 0.9rem;
+}
+
+.pageHeader__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.97;
+  font-size: clamp(2.9rem, 6vw, 4.5rem);
+  color: var(--foreground);
+}
+
+.pageHeader__description {
+  margin-top: 1.1rem;
+  max-width: 34rem;
+  font-size: 1.08rem;
+  line-height: 1.8;
+  color: color-mix(in oklab, var(--foreground) 70%, var(--background));
+}

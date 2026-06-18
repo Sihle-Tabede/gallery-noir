@@ -58,19 +58,6 @@ export const artworks = [
       'Interlocking planes of muted color that leave a bright residual trace after the eye moves away.',
   },
   {
-    slug: 'small-breath',
-    title: 'Small Breath',
-    medium: 'Charcoal on paper',
-    category: 'drawing',
-    year: '2024',
-    dimensions: '12 x 16 in',
-    price: 'R950.00',
-    status: 'sold',
-    image: '/art/drawing-2.png',
-    description:
-      'A restrained drawing that balances pressure, friction and open space.',
-  },
-  {
     slug: 'ember-study',
     title: 'Ember Study',
     medium: 'Acrylic on canvas',
@@ -239,19 +226,7 @@ export const artworks = [
     description:
       'A decisive edge of color that feels like the start of a larger field off-frame.',
   },
-  {
-    slug: 'paper-signal',
-    title: 'Paper Signal',
-    medium: 'Mixed media on paper',
-    category: 'drawing',
-    year: '2024',
-    dimensions: '16 x 22 in',
-    price: 'R1,150.00',
-    status: 'available',
-    image: '/art/painting-1.png',
-    description:
-      'A bright, compressed paper work that carries the same energy as the larger paintings.',
-  },
+
 ];
 
 export const products = [
