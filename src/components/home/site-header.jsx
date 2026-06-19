@@ -4,10 +4,10 @@ import { Menu, X } from 'lucide-react';
 import styles from '../../styles/home/SiteHeader.module.css';
 
 const links = [
-  { href: '/gallery', label: 'Gallery' },
+  { href: '/about', label: 'About' },
   { href: '/shop', label: 'Shop' },
   { href: '/marketplace', label: 'Originals' },
-  { href: '/about', label: 'About' },
+  { href: '/gallery', label: 'Gallery' },
   { href: '/contact', label: 'Contact' },
 ];
 

@@ -70,6 +70,18 @@
   border-radius: 1rem;
 }
 
+.aboutPage__quoteImage {
+  position: absolute;
+  inset: 1.25rem;
+  width: auto;
+  height: auto;
+  max-width: calc(100% - 2.5rem);
+  max-height: calc(100% - 2.5rem);
+  object-fit: cover;
+  z-index: 0;
+  border-radius: 0.85rem;
+}
+
 .aboutPage__quote::before {
   content: '';
   position: absolute;

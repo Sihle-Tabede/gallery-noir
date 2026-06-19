@@ -6,6 +6,7 @@ import {
 } from '../ui/dialog';
 import { InquiryDialog } from '../home/inquiry-dialog';
 import { cn } from '../../lib/utils';
+import styles from '../../styles/ui/GalleryGrid.module.css';
 
 const filters = [
   { value: 'all', label: 'All work' },
@@ -24,46 +25,48 @@ export function GalleryGrid({ artworks }) {
 
   return (
     <div className="container container--wide section">
-      <div className="gallery-toolbar">
+      <div className={styles.galleryToolbar}>
         {filters.map((f) => (
           <button
             key={f.value}
             type="button"
             onClick={() => setFilter(f.value)}
-            className={cn('filter-chip', filter === f.value && 'filter-chip--active')}
+            aria-pressed={filter === f.value}
+            className={cn(
+              styles.filterChip,
+              filter === f.value && styles.filterChipActive
+            )}
           >
             {f.label}
           </button>
         ))}
       </div>
 
-      <div className="gallery-grid" style={{ marginTop: '2.5rem' }}>
+      <div className={styles.galleryGrid}>
         {visible.map((art) => (
           <button
             key={art.slug}
             type="button"
             onClick={() => setActive(art)}
-            className="gallery-card"
+            className={styles.galleryCard}
           >
-            <div className="media-frame media-frame--portrait">
+            <div className={styles.mediaFrame}>
               <img
                 src={art.image || '/placeholder.svg'}
-                alt={`${art.title}, ${art.medium}`}
-                className="media-frame__image gallery-card__image"
+                alt={`${art.title} (${art.medium}, ${art.year})`}
+                className={styles.galleryCardImage}
               />
               {art.status === 'sold' && (
-                <span className="gallery-card__badge">
-                  Sold
-                </span>
+                <span className={styles.badge}>Sold</span>
               )}
             </div>
-            <div className="stack stack--xs" style={{ marginTop: '0.85rem' }}>
-              <h2 className="gallery-card__title">
-                {art.title}
-              </h2>
-              <span className="gallery-card__price">{art.price}</span>
+            <div className={styles.cardBody}>
+              <h2 className={styles.cardTitle}>{art.title}</h2>
+              <span className={styles.cardPrice}>
+                {art.price || 'Price on request'}
+              </span>
             </div>
-            <p className="gallery-card__meta">
+            <p className={styles.cardMeta}>
               {art.medium} · {art.year}
             </p>
           </button>
@@ -71,31 +74,65 @@ export function GalleryGrid({ artworks }) {
       </div>
 
       <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>
-        <DialogContent className="dialog__panel--wide dialog__panel--flush">
+        <DialogContent
+          className={cn(
+            'dialog__panel--wide dialog__panel--flush',
+            styles.dialogPanel
+          )}
+        >
           {active && (
-            <div className="gallery-modal__layout">
-              <div className="gallery-modal__media media-frame media-frame--portrait">
+            <div className={styles.modalLayout}>
+              <div className={cn('media-frame media-frame--portrait', styles.modalMedia)}>
                 <img
                   src={active.image || '/placeholder.svg'}
-                  alt={`${active.title}, ${active.medium}`}
+                  alt={`${active.title} (${active.medium}, ${active.year})`}
                   className="media-frame__image"
                 />
+                {/* Image caption overlay */}
+                <div className={styles.modalMediaCaption}>
+                  <span className={styles.modalCaptionLabel}>Gallery view</span>
+                  <span className={styles.modalCaptionText}>{active.category}</span>
+                </div>
               </div>
-              <div className="gallery-modal__content">
-                <DialogTitle>
-                  {active.title}
-                </DialogTitle>
-                <p className="gallery-modal__meta">
-                  {active.medium} · {active.dimensions} · {active.year}
-                </p>
-                <p className="text-prose">
-                  {active.description}
-                </p>
-                <div className="gallery-modal__footer">
-                  <div className="marketplace-page__actions">
-                    <div>
-                      <p className="section-title" style={{ fontSize: '1.45rem' }}>{active.price}</p>
-                      <p className="gallery-modal__status">
+              <div className={styles.modalContent}>
+                <div className={styles.modalHeader}>
+                  <p className={styles.modalEyebrow}>Selected work</p>
+                  <DialogTitle className={styles.modalTitle}>
+                    {active.title}
+                  </DialogTitle>
+                  <p className={styles.modalLead}>
+                    {active.medium} · {active.dimensions} · {active.year}
+                  </p>
+                </div>
+
+                <div className={styles.modalStats}>
+                  <div className={styles.statCard}>
+                    <span className={styles.statLabel}>Medium</span>
+                    <span className={styles.statValue}>{active.medium}</span>
+                  </div>
+                  <div className={styles.statCard}>
+                    <span className={styles.statLabel}>Dimensions</span>
+                    <span className={styles.statValue}>{active.dimensions}</span>
+                  </div>
+                  <div className={styles.statCard}>
+                    <span className={styles.statLabel}>Year</span>
+                    <span className={styles.statValue}>{active.year}</span>
+                  </div>
+                  <div className={styles.statCard}>
+                    <span className={styles.statLabel}>Category</span>
+                    <span className={styles.statValue}>{active.category}</span>
+                  </div>
+                </div>
+
+                <p className={styles.modalDescription}>{active.description}</p>
+
+                <div className={styles.modalFooter}>
+                  <div className={styles.modalActions}>
+                    <div className={styles.purchaseBlock}>
+                      <p className={styles.modalPrice}>
+                        {active.price || 'Price on request'}
+                      </p>
+                      <p className={styles.modalStatus}>
                         {active.status === 'available'
                           ? 'Available — original'
                           : 'Sold — prints may be available'}
@@ -105,7 +142,9 @@ export function GalleryGrid({ artworks }) {
                       itemTitle={active.title}
                       itemMeta={`${active.medium} · ${active.dimensions} · ${active.price}`}
                       triggerLabel={
-                        active.status === 'available' ? 'Inquire to buy' : 'Ask about prints'
+                        active.status === 'available'
+                          ? 'Inquire to buy'
+                          : 'Ask about prints'
                       }
                     />
                   </div>

@@ -29,13 +29,13 @@ export default function AboutPage() {
       <PageHeader
         eyebrow="About & Vision"
         title="Painting is how I make sense of the noise."
-        description="I'm an independent artist working across abstract painting, drawing, and wearable art. This is the studio, the process, and where it's all headed."
+        description="I'm an independent artist working across abstract painting, drawing, and wearable art. This is the studio gallery, the process, and where it's all headed."
       />
 
       <section className={`container container--medium section ${styles.aboutPage__layout}`}>
         <div className={`media-frame media-frame--portrait ${styles.aboutPage__image}`}>
           <img
-            src="/the_artist/Artist_2.jpeg"
+            src="/the_artist/mncaerh.jpeg"
             alt="The artist at work in the studio, surrounded by canvases"
             className="media-frame__image"
           />
@@ -44,7 +44,7 @@ export default function AboutPage() {
           <h2 className="section-title">The studio</h2>
           <p className={styles.aboutPage__body}>
             My work lives at the meeting point of control and accident. I build surfaces in
-            layers — gestural underpaintings, scraped-back color fields, and final marks made
+            layers - gestural underpaintings, scraped-back color fields, and final marks made
             fast and instinctively. The paintings are big and loud; the drawings are quiet and
             exact. Together they map the same restless curiosity.
           </p>
@@ -71,9 +71,9 @@ export default function AboutPage() {
       <section className="section">
         <div className={styles.aboutPage__quote}>
           <img
-            src="/art/studio.png"
+            src="/the_artist/Thee_Artist.jpeg"
             alt="The artist's studio interior with paintings and easels"
-            className="media-frame__image"
+            className={styles.aboutPage__quoteImage}
           />
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(10, 10, 12, 0.42)' }} />
           <blockquote className={styles.aboutPage__quoteText}>
@@ -95,7 +95,7 @@ export default function AboutPage() {
       </section>
 
       <section className="container container--narrow section">
-        <div className="stack stack--sm" style={{ textAlign: 'center' }}>
+        <div className="stack stack--sm">
           <h2 className="section-title">Let's make something happen</h2>
           <p className={styles.aboutPage__body}>
             Interested in an original, a commission, or stocking the merch? I'd love to hear
