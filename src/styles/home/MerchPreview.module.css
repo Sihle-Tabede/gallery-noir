@@ -1,11 +1,9 @@
 /* src/styles/home/MerchPreview.module.css */
 
-/* --- Wrapper --- */
 .merchPreview {
-  /* No extra styles needed; the global .section handles padding/borders */
+  /* global section styles apply */
 }
 
-/* --- Header --- */
 .merchHeader {
   display: flex;
   flex-wrap: wrap;
@@ -22,73 +20,268 @@
   font-weight: 600;
   color: var(--foreground);
   transition: color 160ms ease;
+  text-decoration: none;
 }
-
 .merchLink:hover {
   color: var(--accent);
 }
 
-/* --- Grid --- */
 .merchGrid {
   display: grid;
   gap: 1.5rem;
   margin-top: 2.5rem;
 }
-
 @media (min-width: 40rem) {
   .merchGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
 @media (min-width: 64rem) {
   .merchGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-/* --- Card --- */
 .merchCard {
   display: block;
-  background: var(--card);
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
   overflow: hidden;
-  text-decoration: none;
-  color: inherit;
+  transition: box-shadow 200ms ease, transform 200ms ease;
+  cursor: pointer;
+}
+.merchCard:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
 }
 
-/* Image wrapper uses global .media-frame, but we style the image itself */
 .merchCard__image {
-  transition: transform 220ms ease;
+  transition: transform 300ms ease;
+  border-radius: 0.5rem 0.5rem 0 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-
 .merchCard:hover .merchCard__image {
   transform: scale(1.04);
 }
 
-/* Details container (replaces inline stack) */
 .merchCard__details {
-  margin-top: 0.85rem;
+  padding: 0.85rem 1rem 0.5rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem; /* stack--xs */
+  gap: 0.25rem;
 }
-
 .merchCard__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.2;
+  color: var(--foreground);
 }
-
 .merchCard__price {
   font-size: 0.95rem;
   color: var(--muted-foreground);
+  margin: 0;
+}
+.merchCard__type {
+  padding: 0 1rem 1rem 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  text-transform: capitalize;
+  margin: 0;
+  letter-spacing: 0.02em;
 }
 
-.merchCard__type {
-  margin-top: 0.35rem;
+.dialogOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);        /* 👈 adds blur */
+  -webkit-backdrop-filter: blur(6px); /* Safari support */
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+/* ----- Modal styles – smaller & elegant ----- */
+.dialogOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem; /* keep some margin */
+}
+
+.dialogPanel {
+  position: relative;
+  z-index: 1001;
+  max-width: 850px;   /* 👈 about 850px – fits your design */
+  width: 100%;
+  max-height: 80vh;   /* not too tall */
+  background: var(--background);
+  border-radius: 0.75rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  outline: none;
+  display: flex;
+  flex-direction: column; /* fallback */
+}
+
+/* Two‑column layout */
+.modalLayout {
+  display: flex;
+  flex-wrap: wrap;
+  height: 100%;
+  max-height: 80vh;
+}
+
+/* Left: image – fills its container */
+.modalMedia {
+  flex: 0 0 45%;      /* take 45% of the panel */
+  min-height: 280px;   /* ensures a decent height */
+  max-height: 80vh;
+  overflow: hidden;
+  background: var(--card-bg);
+}
+
+.modalMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;   /* perfectly fills the area */
+  display: block;
+}
+
+/* Right: product details */
+.modalContent {
+  flex: 1 1 55%;
+  padding: 2rem 1.8rem 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-y: auto;
+  max-height: 80vh;
+}
+
+/* Typography – slightly smaller for elegance */
+.modalTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.modalPrice {
+  font-size: 1.1rem;
+  color: var(--muted-foreground);
+  margin: 0.25rem 0;
+}
+
+.modalCategory {
+  text-transform: capitalize;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  margin: 0.25rem 0;
+}
+
+.modalDescription {
+  margin-top: 0.75rem;
+  line-height: 1.6;
   color: var(--muted-foreground);
   font-size: 0.95rem;
-  line-height: 1.75;
+}
+
+.modalMaterial,
+.modalSize {
+  margin: 0.2rem 0;
+  font-size: 0.9rem;
+}
+
+.modalFooter {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.modalStatus {
+  display: inline-block;
+  padding: 0.2rem 0.8rem;
+  border-radius: 2rem;
+  background: var(--accent-bg, #eef);
+  color: var(--accent, #333);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.modalShopLink {
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.2s;
+}
+.modalShopLink:hover {
+  text-decoration: underline;
+}
+
+/* Close button – subtle */
+.dialogClose {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 1002;
+  background: rgba(0, 0, 0, 0.3);
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  padding: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.dialogClose:hover {
+  background: rgba(0, 0, 0, 0.6);
+}
+.dialogClose:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+/* Responsive: stack on smaller screens */
+@media (max-width: 40rem) {
+  .dialogOverlay {
+    padding: 1rem;
+  }
+  .dialogPanel {
+    max-width: 95vw;
+    max-height: 90vh;
+    border-radius: 0.5rem;
+  }
+  .modalLayout {
+    flex-direction: column;
+  }
+  .modalMedia {
+    flex: 0 0 40vh;
+    min-height: 200px;
+    max-height: 40vh;
+  }
+  .modalContent {
+    padding: 1.5rem;
+    max-height: 60vh;
+  }
+  .modalTitle {
+    font-size: 1.3rem;
+  }
 }

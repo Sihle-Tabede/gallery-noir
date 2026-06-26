@@ -4,26 +4,175 @@
   border-bottom: 1px solid var(--border);
   background: var(--foreground);
   color: var(--background);
+  overflow: visible;
+  position: relative;
 }
 
-.visionStrip__content {
-  padding: 3.5rem 1.5rem;
+/* Optional: subtle grain overlay on the whole section (artistic) */
+.visionStrip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.3;
 }
 
-.visionStrip__quote {
-  margin: 1rem 0 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.9rem, 4vw, 3rem);
-  line-height: 1.08;
-  font-weight: 600;
-}
-
-.visionStrip__lead {
-  max-width: 30rem;
-  margin-top: 1.3rem;
-  color: color-mix(in oklab, var(--background) 70%, transparent);
+.visionStrip__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  align-items: stretch;
+  overflow: visible;
+  max-height: none;
+  position: relative;
+  z-index: 1;
 }
 
 .visionStrip__media {
-  min-height: 18rem;
+  position: relative;
+  overflow: hidden;
+  height: auto;
+  min-height: 100%;
+}
+
+.visionStrip__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 30%; /* better focus – adjust to taste */
+  transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  filter: saturate(1.1) contrast(1.05);
+}
+
+.visionStrip__media:hover .visionStrip__image {
+  transform: scale(1.04);
+}
+
+/* Artistic gradient overlay – richer & more dramatic */
+.visionStrip__overlay {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 30% 40%, transparent 50%, color-mix(in oklab, var(--foreground) 40%, transparent) 100%),
+    linear-gradient(to bottom, transparent 20%, color-mix(in oklab, var(--foreground) 70%, transparent) 95%);
+  pointer-events: none;
+  opacity: 0.6; /* more pronounced */
+}
+
+/* --- TEXT COLUMN --- */
+.visionStrip__content {
+  padding: 5rem 4.5rem; /* more breathing */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: visible;
+  height: 100%;
+  max-height: none;
+  position: relative;
+  background: var(--foreground); /* ensure text side is solid */
+  border-left: 2px solid color-mix(in oklab, var(--background) 15%, transparent);
+}
+
+/* Decorative quote mark – smaller & more refined */
+.visionStrip__content::before {
+  content: "“";
+  position: absolute;
+  top: 0.2rem;
+  left: 1.2rem;
+  font-family: var(--font-heading);
+  font-size: 4.5rem;
+  line-height: 1;
+  color: color-mix(in oklab, var(--background) 10%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+
+.visionStrip__quote {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  z-index: 1;
+  text-shadow: 0 2px 12px color-mix(in oklab, var(--background) 5%, transparent);
+}
+
+.visionStrip__lead {
+  position: relative;
+  max-width: 32rem;
+  margin-top: 1.8rem;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  font-weight: 400;
+  color: color-mix(in oklab, var(--background) 70%, transparent);
+  z-index: 1;
+}
+
+/* Eyebrow – make it stand out */
+.visionStrip__content .eyebrow {
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--background) 50%, transparent);
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .visionStrip__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .visionStrip__media {
+    min-height: 50vh;
+  }
+
+  .visionStrip__content {
+    padding: 2.5rem 1.8rem;
+    border-left: none;
+    border-top: 2px solid color-mix(in oklab, var(--background) 15%, transparent);
+  }
+
+  .visionStrip__content::before {
+    font-size: 3.5rem;
+    top: -0.2rem;
+    left: 0.8rem;
+  }
+
+  .visionStrip__quote {
+    font-size: clamp(1.8rem, 7vw, 2.6rem);
+  }
+
+  .visionStrip__lead {
+    font-size: 1rem;
+    max-width: 100%;
+  }
+}
+
+.visionStrip__media {
+  position: relative;
+  overflow: hidden;
+  height: auto;
+  background: var(--foreground);
+}
+
+.visionStrip__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+  transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  filter: saturate(1.1) contrast(1.05);
+}
+
+.visionStrip__media:hover .visionStrip__image {
+  transform: scale(1.04);
 }

@@ -3,13 +3,15 @@ import styles from '../../styles/home/VisionStrip.module.css';
 export function VisionStrip() {
   return (
     <section className={styles.visionStrip}>
-      <div className="container container--wide grid-2" style={{ gap: 0 }}>
+      <div className={`container container--wide grid-2 ${styles.visionStrip__grid}`}>
         <div className={`media-frame media-frame--landscape ${styles.visionStrip__media}`}>
           <img
             src="/the_artist/Thee_Artist.jpeg"
             alt="Mara Voss's studio interior filled with canvases and warm light"
-            className="media-frame__image"
+            className={styles.visionStrip__image}
           />
+          {/* Optional overlay for artistic effect */}
+          <div className={styles.visionStrip__overlay} />
         </div>
         <div className={styles.visionStrip__content}>
           <p className="eyebrow">The vision</p>
