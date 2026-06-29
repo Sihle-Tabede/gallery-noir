@@ -1,4 +1,112 @@
-/* src/styles/pages/ShopPage.module.css */
+
+/* ============================================
+   SHOP PAGE
+   ============================================ */
+.shopPage__filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.shopPage__filterChip {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.shopPage__filterChip:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 15%, transparent);
+}
+
+.shopPage__filterChipActive {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* --- Product grid --- */
+.shopPage__grid {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+@media (min-width: 40rem) {
+  .shopPage__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .shopPage__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --- "How ordering works" panel --- */
+.shopPage__panel {
+  padding: 1.5rem 2rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-sm);
+  margin-top: 2rem;
+}
+
+.shopPage__panelTitle {
+  font-size: 1.65rem; /* moved from inline style */
+  margin-bottom: 1.5rem;
+}
+
+.shopPage__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.shopPage__step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.shopPage__stepIcon {
+  flex: 0 0 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.shopPage__stepContent {
+  flex: 1;
+}
+
+.shopPage__stepNumber {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--foreground);
+}
+
+.shopPage__stepContent p {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
 
 .shopPage__grid {
   display: grid;

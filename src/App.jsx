@@ -1,15 +1,49 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
 import { SiteHeader } from './components/home/site-header.jsx';
 import { SiteFooter } from './components/home/site-footer.jsx';
 import { Toaster } from './components/ui/sonner';
+import { PageTransition } from './components/ui/page-transition';
 import AboutPage from './app/about/about';
 import ContactPage from './app/contacts/contact';
 import GalleryPage from './app/gallery/gallery';
 import MarketplacePage from './app/marketplace/marketplace';
 import ShopPage from './app/shop/shop';
-
-import HomePage from './pages/homepage/HomePage';   // adjust path if needed
+import ProductDetail from './app/shop/ProductDetail';
+import HomePage from './pages/homepage/HomePage';
 import './styles/global.css';
+
+function AnimatedRoutes() {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={
+          <PageTransition><HomePage /></PageTransition>
+        } />
+        <Route path="/about" element={
+          <PageTransition><AboutPage /></PageTransition>
+        } />
+        <Route path="/contact" element={
+          <PageTransition><ContactPage /></PageTransition>
+        } />
+        <Route path="/gallery" element={
+          <PageTransition><GalleryPage /></PageTransition>
+        } />
+        <Route path="/marketplace" element={
+          <PageTransition><MarketplacePage /></PageTransition>
+        } />
+        <Route path="/shop" element={
+          <PageTransition><ShopPage /></PageTransition>
+        } />
+        <Route path="/shop/:slug" element={
+          <PageTransition><ProductDetail /></PageTransition>
+        } />
+      </Routes>
+    </AnimatePresence>
+  );
+}
 
 export default function App() {
   return (
@@ -18,17 +52,7 @@ export default function App() {
         <SiteHeader />
         <div className="app-shell__main">
           <main>
-            <Routes>
-
-              {/* Home route */}
-              <Route path="/" element={<HomePage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/gallery" element={<GalleryPage />} />
-              <Route path="/marketplace" element={<MarketplacePage />} />
-              <Route path="/shop" element={<ShopPage />} />
-              
-            </Routes>
+            <AnimatedRoutes />
           </main>
           <SiteFooter />
         </div>

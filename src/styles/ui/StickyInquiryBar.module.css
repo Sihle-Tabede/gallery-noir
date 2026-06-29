@@ -1,0 +1,52 @@
+.stickyBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+
+.stickyBarVisible {
+  transform: translateY(0);
+}
+
+.stickyBarContent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+.stickyBarInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.stickyBarTitle {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.stickyBarPrice {
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+@media (min-width: 48rem) {
+  .stickyBarInfo {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+}

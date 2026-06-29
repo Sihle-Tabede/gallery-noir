@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { artworks } from '../../lib/data';
-import styles from '../../styles/home/FeaturedWork.module.css'; 
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { artworks } from "../../lib/data";
+import styles from "../../styles/home/FeaturedWork.module.css";
+import { WishlistButton } from "../ui/wishlist-button";
 
 export function FeaturedWork() {
   const itemsPerPage = 4;
@@ -56,20 +57,34 @@ export function FeaturedWork() {
                 onClick={() => openModal(art)}
                 className={styles.featureCard}
               >
-                <div className="media-frame media-frame--portrait">
+                {/* relative and WishlistButton */}
+                <div
+                  className="media-frame media-frame--portrait"
+                  style={{ position: "relative" }}
+                >
                   <img
-                    src={art.image || '/placeholder.svg'}
+                    src={art.image || "/placeholder.svg"}
                     alt={`${art.title}, ${art.medium}`}
                     className={`media-frame__image ${styles.featureCard__image}`}
                   />
+                  <WishlistButton
+                    slug={art.slug}
+                    className={styles.wishlistOverlay}
+                    size="small"
+                  />
                 </div>
-                <div className="stack stack--xs" style={{ marginTop: '0.85rem' }}>
+                <div
+                  className="stack stack--xs"
+                  style={{ marginTop: "0.85rem" }}
+                >
                   <p className={styles.featureCard__title}>{art.title}</p>
-                  <p className={styles.featureCard__meta}>{art.medium} · {art.year}</p>
+                  <p className={styles.featureCard__meta}>
+                    {art.medium} · {art.year}
+                  </p>
                 </div>
                 <p
                   className={styles.featureCard__meta}
-                  style={{ textTransform: 'capitalize', marginTop: '0.35rem' }}
+                  style={{ textTransform: "capitalize", marginTop: "0.35rem" }}
                 >
                   {art.category}
                 </p>
@@ -109,7 +124,10 @@ export function FeaturedWork() {
             onClick={closeModal}
             style={{ zIndex: 100 }}
           />
-          <div className="dialog__panel dialog__panel--wide" style={{ zIndex: 101 }}>
+          <div
+            className="dialog__panel dialog__panel--wide"
+            style={{ zIndex: 101 }}
+          >
             <button
               className="button button--icon dialog__close"
               onClick={closeModal}
@@ -121,12 +139,12 @@ export function FeaturedWork() {
             <div className="gallery-modal__layout">
               <div className="gallery-modal__media">
                 <img
-                  src={selectedArt.image || '/placeholder.svg'}
+                  src={selectedArt.image || "/placeholder.svg"}
                   alt={selectedArt.title}
                   style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
                   }}
                 />
               </div>
@@ -135,35 +153,40 @@ export function FeaturedWork() {
                   className="gallery-card__title"
                   style={{
                     margin: 0,
-                    fontFamily: 'var(--font-heading)',
-                    fontSize: '1.5rem',
+                    fontFamily: "var(--font-heading)",
+                    fontSize: "1.5rem",
                     fontWeight: 600,
                   }}
                 >
                   {selectedArt.title}
                 </h3>
-                <p className="gallery-card__meta" style={{ margin: '0.25rem 0' }}>
+                <p
+                  className="gallery-card__meta"
+                  style={{ margin: "0.25rem 0" }}
+                >
                   {selectedArt.medium} · {selectedArt.year}
                 </p>
                 <p
                   className="gallery-card__meta"
-                  style={{ textTransform: 'capitalize', margin: '0.25rem 0' }}
+                  style={{ textTransform: "capitalize", margin: "0.25rem 0" }}
                 >
                   {selectedArt.category}
                 </p>
                 {selectedArt.description && (
                   <p
                     style={{
-                      marginTop: '0.75rem',
+                      marginTop: "0.75rem",
                       lineHeight: 1.6,
-                      color: 'var(--muted-foreground)',
+                      color: "var(--muted-foreground)",
                     }}
                   >
                     {selectedArt.description}
                   </p>
                 )}
                 <div className="gallery-modal__footer">
-                  <span className="gallery-modal__status">Status: Available</span>
+                  <span className="gallery-modal__status">
+                    Status: Available
+                  </span>
                 </div>
               </div>
             </div>

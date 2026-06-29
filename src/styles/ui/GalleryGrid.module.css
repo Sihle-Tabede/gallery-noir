@@ -365,3 +365,34 @@
   color: var(--muted-foreground);
   font-size: 0.9rem;
 }
+
+.filterCount {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  background: var(--secondary);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+}
+
+@media (max-width: 40rem) {
+  .filterCount {
+    margin-left: 0;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+.mediaFrame {
+  position: relative; /* ensures absolute children are positioned correctly */
+}
+
+.wishlistOverlay {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: var(--card);
+  border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+  z-index: 2;
+}

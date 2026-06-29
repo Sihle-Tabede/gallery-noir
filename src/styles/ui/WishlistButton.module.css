@@ -1,0 +1,37 @@
+.wishlistButton {
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s;
+  padding: 0.25rem;
+}
+
+.wishlistButton:hover {
+  color: var(--foreground);
+  transform: scale(1.1);
+}
+
+.wishlistButton:active {
+  transform: scale(0.9);
+}
+
+.wishlistButtonActive {
+  color: #e74c3c;
+}
+
+.wishlistButtonActive:hover {
+  color: #c0392b;
+}
+
+.wishlistButton[data-size='small'] {
+  width: 2rem;
+  height: 2rem;
+}
+
+.wishlistButton[data-size='default'] {
+  width: 2.5rem;
+  height: 2.5rem;
+}

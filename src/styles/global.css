@@ -233,7 +233,6 @@ button {
   line-height: 1.8;
 }
 
-/* Shared heading utilities (used by multiple components) */
 .feature-section__title {
   margin: 0;
   font-family: var(--font-heading);
@@ -466,7 +465,7 @@ button {
 }
 
 /* ============================================
-   SELECT (dropdown) – used globally
+   SELECT (dropdown)
    ============================================ */
 
 .select__trigger,
@@ -538,7 +537,7 @@ button {
 }
 
 /* ============================================
-   DIALOG (modal) – used by multiple modals
+   DIALOG (modal)
    ============================================ */
 
 .dialog__overlay {
@@ -566,15 +565,50 @@ button {
 
 .dialog__panel--wide {
   width: min(100% - 2rem, 64rem);
-  padding: 0;
+  padding: 3.5rem 0.75rem 0.75rem 0.75rem; /* top padding for close button */
 }
 
 .dialog__panel--compact {
   width: min(100% - 2rem, 28rem);
+  padding: 1rem;
 }
 
 .dialog__panel--flush {
   padding: 0;
+}
+
+/* Close button – global, positioned absolutely */
+.dialog__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 20;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: background 0.2s, transform 0.2s;
+  cursor: pointer;
+}
+
+.dialog__close:hover {
+  background: var(--secondary);
+  transform: scale(1.05);
+}
+
+.dialog__close:active {
+  transform: scale(0.95);
+}
+
+.dialog__close .icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  display: block;
 }
 
 .dialog__header {
@@ -617,14 +651,8 @@ button {
   }
 }
 
-.dialog__close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-}
-
 /* ============================================
-   GALLERY MODAL (used in FeaturedWork & Gallery)
+   GALLERY MODAL (used in FeaturedWork, GalleryGrid, Marketplace)
    ============================================ */
 
 .gallery-modal__layout {
@@ -642,39 +670,80 @@ button {
   min-height: 20rem;
   overflow: hidden;
   border-radius: 1.25rem 0 0 1.25rem;
-  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(0,0,0,0.14));
+  background: var(--secondary);
+}
+
+.gallery-modal__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .gallery-modal__content {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 0.75rem;
   padding: 1.65rem;
-  background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.34));
+  background: var(--card);
+}
+
+.gallery-modal__eyebrow {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.gallery-modal__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.gallery-modal__meta {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.gallery-modal__description {
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  margin: 0.5rem 0 0;
 }
 
 .gallery-modal__footer {
   margin-top: auto;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
-.gallery-modal__meta {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.gallery-modal__price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.gallery-modal__price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .gallery-modal__status {
+  font-size: 0.85rem;
   color: var(--muted-foreground);
-  font-size: 0.9rem;
 }
 
 /* ============================================
-   GALLERY TOOLBAR (filters) – shared
+   GALLERY TOOLBAR (filters)
    ============================================ */
 
 .gallery-toolbar {
@@ -701,16 +770,14 @@ button {
 }
 
 /* ============================================
-   UTILITY CLASSES (tailwind-like helpers)
+   UTILITY CLASSES (Tailwind-like helpers)
    ============================================ */
 
-/* Background & text */
 .bg-accent { background: var(--accent); }
 .text-accent-foreground { color: var(--accent-foreground); }
 .bg-accent-foreground { background: var(--accent-foreground); }
 .text-accent { color: var(--accent); }
 
-/* Layout */
 .mx-auto { margin-left: auto; margin-right: auto; }
 .flex { display: flex; }
 .inline-flex { display: inline-flex; }
@@ -720,7 +787,6 @@ button {
 .justify-between { justify-content: space-between; }
 .shrink-0 { flex-shrink: 0; }
 
-/* Spacing */
 .gap-2 { gap: 0.5rem; }
 .gap-6 { gap: 1.5rem; }
 .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
@@ -728,7 +794,6 @@ button {
 .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
 .py-16 { padding-top: 4rem; padding-bottom: 4rem; }
 
-/* Typography */
 .font-heading { font-family: var(--font-heading); }
 .text-balance { text-wrap: balance; }
 .text-3xl { font-size: 1.875rem; }
@@ -737,17 +802,12 @@ button {
 .font-medium { font-weight: 500; }
 .leading-tight { line-height: 1.25; }
 
-/* Max width */
 .max-w-7xl { max-width: 80rem; }
-
-/* Border radius */
 .rounded-sm { border-radius: var(--radius); }
 
-/* Transitions */
 .transition-opacity { transition: opacity 0.15s ease; }
 .hover\:opacity-90:hover { opacity: 0.9; }
 
-/* Responsive */
 @media (min-width: 48rem) {
   .md\:flex-row { flex-direction: row; }
   .md\:items-center { align-items: center; }
@@ -758,10 +818,9 @@ button {
 }
 
 /* ============================================
-   SHARED COMPONENT STYLES (used across pages)
+   SHARED COMPONENT STYLES
    ============================================ */
 
-/* Card/panel base (used by various page components) */
 .card,
 .card--panel {
   border: 1px solid var(--border);

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Mail, MapPin, AtSign, Clock } from 'lucide-react';
+import { SEO } from '../../components/ui/seo';
 import { PageHeader } from '../../components/home/page-header';
 import styles from '../../styles/app/ContactPage.module.css';
 
@@ -29,110 +30,117 @@ export default function ContactPage() {
   }
 
   return (
-    <div className={`section ${styles.contactPage}`}>
-      <PageHeader
-        eyebrow="Contact"
-        title="Start a conversation."
-        description="Questions about a piece, a commission, wholesale, or press? Send a note and I'll personally reply."
+    <>
+      <SEO
+        title="Contact – Get in Touch"
+        description="Reach out to the studio for inquiries about original works, commissions, merch, or press. I personally reply to every message."
+        url="https://gallery-noir.art/contact"
       />
+      <div className={`section ${styles.contactPage}`}>
+        <PageHeader
+          eyebrow="Contact"
+          title="Start a conversation."
+          description="Questions about a piece, a commission, wholesale, or press? Send a note and I'll personally reply."
+        />
 
-      <div className={`container container--medium ${styles.contactPage__layout}`}>
-        <div className={styles.contactPage__info}>
-          <div className={styles.contactPage__details}>
-            {details.map((d) => (
-              <div key={d.label} className={styles.contactPage__detail}>
-                <span className={styles.contactPage__icon}>
-                  <d.icon className="icon" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className={styles.contactPage__meta}>{d.label}</p>
-                  <p>{d.value}</p>
+        <div className={`container container--medium ${styles.contactPage__layout}`}>
+          <div className={styles.contactPage__info}>
+            <div className={styles.contactPage__details}>
+              {details.map((d) => (
+                <div key={d.label} className={styles.contactPage__detail}>
+                  <span className={styles.contactPage__icon}>
+                    <d.icon className="icon" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className={styles.contactPage__meta}>{d.label}</p>
+                    <p>{d.value}</p>
+                  </div>
                 </div>
+              ))}
+            </div>
+            <div className={styles.contactPage__note}>
+              <h2 className="section-title" style={{ fontSize: '1.45rem' }}>
+                Commissions
+              </h2>
+              <p className="text-prose" style={{ marginTop: '0.65rem' }}>
+                I take on a limited number of commissions each year. Tell me about the space,
+                scale, and palette you have in mind and we&apos;ll take it from there.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className={styles.contactPage__form}>
+            <div className={styles.contactPage__row}>
+              <div className={styles.contactPage__field}>
+                <label htmlFor="name" className="form-label">
+                  Name
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  required
+                  placeholder="Your name"
+                  className="form-field"
+                />
               </div>
-            ))}
-          </div>
-          <div className={styles.contactPage__note}>
-            <h2 className="section-title" style={{ fontSize: '1.45rem' }}>
-              Commissions
-            </h2>
-            <p className="text-prose" style={{ marginTop: '0.65rem' }}>
-              I take on a limited number of commissions each year. Tell me about the space,
-              scale, and palette you have in mind and we&apos;ll take it from there.
-            </p>
-          </div>
-        </div>
+              <div className={styles.contactPage__field}>
+                <label htmlFor="email" className="form-label">
+                  Email
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="you@email.com"
+                  className="form-field"
+                />
+              </div>
+            </div>
 
-        <form onSubmit={handleSubmit} className={styles.contactPage__form}>
-          <div className={styles.contactPage__row}>
             <div className={styles.contactPage__field}>
-              <label htmlFor="name" className="form-label">
-                Name
+              <label htmlFor="topic" className="form-label">
+                What&apos;s this about?
               </label>
-              <input
-                id="name"
-                name="name"
+              <select
+                id="topic"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                className={styles.contactPage__select}
+              >
+                <option value="">Choose a topic</option>
+                <option value="purchase">Purchasing a piece</option>
+                <option value="commission">Commission inquiry</option>
+                <option value="merch">Merch / wholesale</option>
+                <option value="press">Press / exhibition</option>
+                <option value="other">Something else</option>
+              </select>
+            </div>
+
+            <div className={styles.contactPage__field}>
+              <label htmlFor="message" className="form-label">
+                Message
+              </label>
+              <textarea
+                id="message"
+                name="message"
                 required
-                placeholder="Your name"
-                className="form-field"
+                rows={6}
+                placeholder="Tell me what you have in mind..."
+                className="form-field form-field--textarea"
               />
             </div>
-            <div className={styles.contactPage__field}>
-              <label htmlFor="email" className="form-label">
-                Email
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                placeholder="you@email.com"
-                className="form-field"
-              />
-            </div>
-          </div>
 
-          <div className={styles.contactPage__field}>
-            <label htmlFor="topic" className="form-label">
-              What&apos;s this about?
-            </label>
-            <select
-              id="topic"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              className={styles.contactPage__select}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="button button--default button--lg button--full"
             >
-              <option value="">Choose a topic</option>
-              <option value="purchase">Purchasing a piece</option>
-              <option value="commission">Commission inquiry</option>
-              <option value="merch">Merch / wholesale</option>
-              <option value="press">Press / exhibition</option>
-              <option value="other">Something else</option>
-            </select>
-          </div>
-
-          <div className={styles.contactPage__field}>
-            <label htmlFor="message" className="form-label">
-              Message
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              required
-              rows={6}
-              placeholder="Tell me what you have in mind..."
-              className="form-field form-field--textarea"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="button button--default button--lg button--full"
-          >
-            {submitting ? 'Sending...' : 'Send message'}
-          </button>
-        </form>
+              {submitting ? 'Sending...' : 'Send message'}
+            </button>
+          </form>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

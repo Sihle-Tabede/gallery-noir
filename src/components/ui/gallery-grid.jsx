@@ -1,27 +1,23 @@
-import { useState } from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from '../ui/dialog';
-import { InquiryDialog } from '../home/inquiry-dialog';
-import { cn } from '../../lib/utils';
-import styles from '../../styles/ui/GalleryGrid.module.css';
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
+import { InquiryDialog } from "../home/inquiry-dialog";
+import { cn } from "../../lib/utils";
+import styles from "../../styles/ui/GalleryGrid.module.css";
+import { WishlistButton } from '../ui/wishlist-button';
+import { StickyInquiryBar } from './sticky-inquiry-bar';
 
 const filters = [
-  { value: 'all', label: 'All work' },
-  { value: 'painting', label: 'Paintings' },
-  { value: 'drawing', label: 'Drawings' },
+  { value: "all", label: "All work" },
+  { value: "painting", label: "Paintings" },
+  { value: "drawing", label: "Drawings" },
 ];
 
 export function GalleryGrid({ artworks }) {
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState("all");
   const [active, setActive] = useState(null);
 
   const visible =
-    filter === 'all'
-      ? artworks
-      : artworks.filter((a) => a.category === filter);
+    filter === "all" ? artworks : artworks.filter((a) => a.category === filter);
 
   return (
     <div className="container container--wide section">
@@ -34,12 +30,17 @@ export function GalleryGrid({ artworks }) {
             aria-pressed={filter === f.value}
             className={cn(
               styles.filterChip,
-              filter === f.value && styles.filterChipActive
+              filter === f.value && styles.filterChipActive,
             )}
           >
             {f.label}
           </button>
         ))}
+
+        {/* filter count */}
+        <span className={styles.filterCount}>
+          {visible.length} {visible.length === 1 ? "piece" : "pieces"}
+        </span>
       </div>
 
       <div className={styles.galleryGrid}>
@@ -50,20 +51,25 @@ export function GalleryGrid({ artworks }) {
             onClick={() => setActive(art)}
             className={styles.galleryCard}
           >
-            <div className={styles.mediaFrame}>
+            <div className={styles.mediaFrame} style={{ position: 'relative' }}>
               <img
-                src={art.image || '/placeholder.svg'}
+                src={art.image || "/placeholder.svg"}
                 alt={`${art.title} (${art.medium}, ${art.year})`}
                 className={styles.galleryCardImage}
               />
-              {art.status === 'sold' && (
+              {art.status === "sold" && (
                 <span className={styles.badge}>Sold</span>
               )}
+              <WishlistButton
+                slug={art.slug}
+                className={styles.wishlistOverlay}
+                size="small"
+              />
             </div>
             <div className={styles.cardBody}>
               <h2 className={styles.cardTitle}>{art.title}</h2>
               <span className={styles.cardPrice}>
-                {art.price || 'Price on request'}
+                {art.price || "Price on request"}
               </span>
             </div>
             <p className={styles.cardMeta}>
@@ -76,22 +82,28 @@ export function GalleryGrid({ artworks }) {
       <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>
         <DialogContent
           className={cn(
-            'dialog__panel--wide dialog__panel--flush',
-            styles.dialogPanel
+            "dialog__panel--wide dialog__panel--flush",
+            styles.dialogPanel,
           )}
         >
           {active && (
             <div className={styles.modalLayout}>
-              <div className={cn('media-frame media-frame--portrait', styles.modalMedia)}>
+              <div
+                className={cn(
+                  "media-frame media-frame--portrait",
+                  styles.modalMedia,
+                )}
+              >
                 <img
-                  src={active.image || '/placeholder.svg'}
+                  src={active.image || "/placeholder.svg"}
                   alt={`${active.title} (${active.medium}, ${active.year})`}
                   className="media-frame__image"
                 />
-                {/* Image caption overlay */}
                 <div className={styles.modalMediaCaption}>
                   <span className={styles.modalCaptionLabel}>Gallery view</span>
-                  <span className={styles.modalCaptionText}>{active.category}</span>
+                  <span className={styles.modalCaptionText}>
+                    {active.category}
+                  </span>
                 </div>
               </div>
               <div className={styles.modalContent}>
@@ -112,7 +124,9 @@ export function GalleryGrid({ artworks }) {
                   </div>
                   <div className={styles.statCard}>
                     <span className={styles.statLabel}>Dimensions</span>
-                    <span className={styles.statValue}>{active.dimensions}</span>
+                    <span className={styles.statValue}>
+                      {active.dimensions}
+                    </span>
                   </div>
                   <div className={styles.statCard}>
                     <span className={styles.statLabel}>Year</span>
@@ -130,27 +144,35 @@ export function GalleryGrid({ artworks }) {
                   <div className={styles.modalActions}>
                     <div className={styles.purchaseBlock}>
                       <p className={styles.modalPrice}>
-                        {active.price || 'Price on request'}
+                        {active.price || "Price on request"}
                       </p>
                       <p className={styles.modalStatus}>
-                        {active.status === 'available'
-                          ? 'Available — original'
-                          : 'Sold — prints may be available'}
+                        {active.status === "available"
+                          ? "Available — original"
+                          : "Sold — prints may be available"}
                       </p>
                     </div>
                     <InquiryDialog
                       itemTitle={active.title}
                       itemMeta={`${active.medium} · ${active.dimensions} · ${active.price}`}
                       triggerLabel={
-                        active.status === 'available'
-                          ? 'Inquire to buy'
-                          : 'Ask about prints'
+                        active.status === "available"
+                          ? "Inquire to buy"
+                          : "Ask about prints"
                       }
                     />
                   </div>
                 </div>
               </div>
             </div>
+          )}
+          
+          {/* ✅ StickyInquiryBar rendered here */}
+          {active && (
+            <StickyInquiryBar 
+              item={active} 
+              triggerLabel={active.status === 'available' ? 'Inquire to buy' : 'Ask about prints'} 
+            />
           )}
         </DialogContent>
       </Dialog>

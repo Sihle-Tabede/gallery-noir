@@ -23,15 +23,14 @@ export function InquiryDialog({
     });
   };
 
-  // Map trigger variant to button classes
   const variantClass =
     triggerVariant === 'default'
       ? 'button--default'
       : triggerVariant === 'outline'
-        ? 'button--outline'
-        : triggerVariant === 'secondary'
-          ? 'button--secondary'
-          : 'button--ghost';
+      ? 'button--outline'
+      : triggerVariant === 'secondary'
+      ? 'button--secondary'
+      : 'button--ghost';
 
   const handleOverlayClick = (e) => {
     if (e.target === e.currentTarget) closeDialog();
@@ -39,7 +38,6 @@ export function InquiryDialog({
 
   return (
     <>
-      {/* Trigger Button */}
       <button
         onClick={openDialog}
         className={`button ${variantClass} ${triggerClassName || ''}`}
@@ -47,19 +45,10 @@ export function InquiryDialog({
         {triggerLabel}
       </button>
 
-      {/* Modal */}
       {open && (
         <>
-          <div
-            className="dialog__overlay"
-            onClick={handleOverlayClick}
-            style={{ zIndex: 100 }}
-          />
-          <div
-            className={`dialog__panel dialog__panel--compact ${styles.inquiryDialog}`}
-            style={{ zIndex: 101 }}
-          >
-            {/* Close button */}
+          <div className="dialog__overlay" onClick={handleOverlayClick} />
+          <div className={`dialog__panel dialog__panel--compact ${styles.inquiryDialog}`}>
             <button
               className="button button--icon dialog__close"
               onClick={closeDialog}
@@ -68,7 +57,6 @@ export function InquiryDialog({
               <X className="icon" />
             </button>
 
-            {/* Header */}
             <div className="dialog__header">
               <h2 className="dialog__title">Inquire about {itemTitle}</h2>
               <p className="dialog__description">
@@ -77,7 +65,6 @@ export function InquiryDialog({
               </p>
             </div>
 
-            {/* Form */}
             <form onSubmit={handleSubmit} className={styles.inquiryForm}>
               <div className={styles.inquiryField}>
                 <label className={styles.inquiryLabel} htmlFor="inq-name">

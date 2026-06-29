@@ -1,11 +1,70 @@
-/* src/styles/pages/MarketplacePage.module.css */
+/* ============================================
+   MARKETPLACE PAGE
+   ============================================ */
 
+/* --- Filter bar --- */
+.marketplacePage__filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 2.5rem;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.marketplacePage__filterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.marketplacePage__filterLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+  margin-right: 0.25rem;
+}
+
+.marketplacePage__filterChip {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.marketplacePage__filterChip:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 15%, transparent);
+}
+
+.marketplacePage__filterChipActive {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* --- List --- */
 .marketplacePage__list {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
+.marketplacePage__empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--muted-foreground);
+}
+
+/* --- Card --- */
 .marketplacePage__item {
   display: grid;
   gap: 1.5rem;
@@ -14,6 +73,13 @@
   background: var(--card);
   border-radius: 1rem;
   box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  cursor: pointer;
+}
+
+.marketplacePage__item:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 @media (min-width: 64rem) {
@@ -27,46 +93,58 @@
   width: 100%;
   max-width: 14rem;
   overflow: hidden;
-  border-radius: 1rem;
+  border-radius: 0.75rem;
 }
 
 .marketplacePage__image {
-  transition: transform 220ms ease;
+  transition: transform 0.4s ease;
 }
 
 .marketplacePage__item:hover .marketplacePage__image {
   transform: scale(1.04);
 }
 
+/* --- Content --- */
 .marketplacePage__content {
   display: flex;
   flex-direction: column;
+  gap: 0.5rem;
+}
+
+.marketplacePage__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.75rem;
 }
 
 .marketplacePage__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 600;
   line-height: 1.1;
 }
 
 .marketplacePage__meta {
   color: var(--muted-foreground);
-  line-height: 1.75;
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
-.marketplacePage__price {
-  font-size: 0.95rem;
-  font-weight: 600;
+.marketplacePage__description {
+  color: var(--muted-foreground);
+  line-height: 1.7;
+  max-width: 42rem;
 }
 
+/* --- Actions --- */
 .marketplacePage__actions {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   align-items: flex-start;
+  min-width: 9rem;
 }
 
 @media (min-width: 64rem) {
@@ -75,14 +153,23 @@
   }
 }
 
-/* Status pills – these are global, but we keep them here for consistency */
-.statusPill {
-  display: inline-block;
-  border-radius: 999px;
-  padding: 0.34rem 0.65rem;
-  font-size: 0.75rem;
+.marketplacePage__price {
+  font-size: 1.1rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+/* --- Status pill --- */
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem 0.3rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   background: var(--foreground);
   color: var(--background);
 }
@@ -95,4 +182,43 @@
 .statusPill--sold {
   background: var(--foreground);
   color: var(--background);
+}
+
+.statusDot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+.marketplacePage__resultCount {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  background: var(--secondary);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+}
+
+@media (max-width: 40rem) {
+  .marketplacePage__resultCount {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+.marketplacePage__media {
+  position: relative;
+}
+
+.wishlistOverlay {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: var(--card);
+  border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+  z-index: 2;
 }

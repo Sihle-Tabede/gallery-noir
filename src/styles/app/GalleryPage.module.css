@@ -1,0 +1,68 @@
+/* ============================================
+   GALLERY PAGE
+   ============================================ */
+
+.galleryPage {
+  padding-bottom: 3rem;
+}
+
+/* --- Filter bar --- */
+.galleryPage__filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.galleryPage__filterLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+  margin-right: 0.25rem;
+}
+
+.galleryPage__filterChip {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.galleryPage__filterChip:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 15%, transparent);
+}
+
+.galleryPage__filterChipActive {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.galleryPage__resultCount {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+/* --- Responsive tweaks for the filter bar --- */
+@media (max-width: 40rem) {
+  .galleryPage__filterBar {
+    gap: 0.4rem;
+  }
+  .galleryPage__resultCount {
+    margin-left: 0;
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+}

@@ -82,3 +82,15 @@
   gap: 0.5rem;
   margin-top: 2rem;
 }
+
+/* Add this at the bottom of the file */
+
+.wishlistOverlay {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: var(--card);
+  border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+  z-index: 2;
+}
