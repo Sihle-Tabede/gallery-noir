@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { products } from '../../lib/data';
 import styles from '../../styles/home/MerchPreview.module.css';
 
 export function MerchPreview() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const itemsPerPage = 3;
+
+  const totalPages = Math.ceil(products.length / itemsPerPage);
 
   const openModal = (product) => {
     setSelectedProduct(product);
@@ -24,6 +28,20 @@ export function MerchPreview() {
     if (e.key === 'Escape') closeModal();
   };
 
+  const goToPrev = () => {
+    setCurrentIndex((prev) => (prev === 0 ? totalPages - 1 : prev - 1));
+  };
+
+  const goToNext = () => {
+    setCurrentIndex((prev) => (prev === totalPages - 1 ? 0 : prev + 1));
+  };
+
+  // Show all products if fewer than 3, else slice 3 per page
+  const visibleProducts = products.slice(
+    currentIndex * itemsPerPage,
+    currentIndex * itemsPerPage + itemsPerPage
+  );
+
   return (
     <>
       <section className={`section section--divider ${styles.merchPreview}`}>
@@ -39,38 +57,80 @@ export function MerchPreview() {
             </Link>
           </div>
 
-          <div className={styles.merchGrid}>
-            {products.map((product) => (
+          {/* Carousel */}
+          <div className={styles.carouselWrapper}>
+            <button
+              className={`${styles.carouselButton} ${styles.carouselButtonLeft}`}
+              onClick={goToPrev}
+              aria-label="Previous products"
+              disabled={products.length <= itemsPerPage}
+            >
+              <ChevronLeft size={28} />
+            </button>
+
+            <div className={styles.carouselContainer}>
               <div
-                key={product.slug}
-                className={styles.merchCard}
-                onClick={() => openModal(product)}
-                role="button"
-                tabIndex={0}
-                aria-label={`View details for ${product.name}`}
-                title={`View ${product.name}`}
-                onKeyDown={(e) => e.key === 'Enter' && openModal(product)}
+                className={styles.carouselTrack}
+                style={{
+                  transform: `translateX(-${currentIndex * 100}%)`,
+                }}
               >
-                <div className="media-frame media-frame--square">
-                  <img
-                    src={product.image || '/placeholder.svg'}
-                    alt={`${product.name} — ${product.type}`}
-                    className={`media-frame__image ${styles.merchCard__image}`}
-                    loading="lazy"
-                  />
-                </div>
-                <div className={styles.merchCard__details}>
-                  <p className={styles.merchCard__title}>{product.name}</p>
-                  <p className={styles.merchCard__price}>{product.price}</p>
-                </div>
-                <p className={styles.merchCard__type}>{product.type}</p>
+                {products.map((product) => (
+                  <div
+                    key={product.slug}
+                    className={styles.merchCard}
+                    onClick={() => openModal(product)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View details for ${product.name}`}
+                    title={`View ${product.name}`}
+                    onKeyDown={(e) => e.key === 'Enter' && openModal(product)}
+                  >
+                    <div className="media-frame media-frame--square">
+                      <img
+                        src={product.image || '/placeholder.svg'}
+                        alt={`${product.name} — ${product.type}`}
+                        className={`media-frame__image ${styles.merchCard__image}`}
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className={styles.merchCard__details}>
+                      <p className={styles.merchCard__title}>{product.name}</p>
+                      <p className={styles.merchCard__price}>{product.price}</p>
+                    </div>
+                    <p className={styles.merchCard__type}>{product.type}</p>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
+
+            <button
+              className={`${styles.carouselButton} ${styles.carouselButtonRight}`}
+              onClick={goToNext}
+              aria-label="Next products"
+              disabled={products.length <= itemsPerPage}
+            >
+              <ChevronRight size={28} />
+            </button>
           </div>
+
+          {/* Dots */}
+          {totalPages > 1 && (
+            <div className={styles.carouselDots}>
+              {Array.from({ length: totalPages }).map((_, idx) => (
+                <button
+                  key={idx}
+                  className={`${styles.dot} ${idx === currentIndex ? styles.dotActive : ''}`}
+                  onClick={() => setCurrentIndex(idx)}
+                  aria-label={`Go to page ${idx + 1}`}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Modal */}
+      {/* Modal (unchanged) */}
       {isModalOpen && selectedProduct && (
         <div
           className={styles.dialogOverlay}
@@ -92,30 +152,23 @@ export function MerchPreview() {
             >
               <X size={24} />
             </button>
-
             <div className={styles.modalLayout}>
-              {/* Image – fills the left side */}
               <div className={styles.modalMedia}>
                 <img
                   src={selectedProduct.image || '/placeholder.svg'}
                   alt={selectedProduct.name}
                 />
               </div>
-
-              {/* Product details – right side */}
               <div className={styles.modalContent}>
                 <h2 id="modal-title" className={styles.modalTitle}>
                   {selectedProduct.name}
                 </h2>
                 <p className={styles.modalPrice}>{selectedProduct.price}</p>
-                <p className={styles.modalCategory}>
-                  {selectedProduct.type}
-                </p>
+                <p className={styles.modalCategory}>{selectedProduct.type}</p>
                 <p className={styles.modalDescription}>
-                  {selectedProduct.description || 'A stunning piece from the limited collection. Each item is made with care and intention.'}
+                  {selectedProduct.description ||
+                    'A stunning piece from the limited collection. Each item is made with care and intention.'}
                 </p>
-
-                {/* Additional details – if available */}
                 {selectedProduct.material && (
                   <p className={styles.modalMaterial}>
                     <strong>Material:</strong> {selectedProduct.material}
@@ -126,7 +179,6 @@ export function MerchPreview() {
                     <strong>Size:</strong> {selectedProduct.size}
                   </p>
                 )}
-
                 <div className={styles.modalFooter}>
                   <span className={styles.modalStatus}>
                     {selectedProduct.inStock ? 'In stock' : 'Sold out'}

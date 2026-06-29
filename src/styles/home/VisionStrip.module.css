@@ -23,11 +23,38 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0;
-  align-items: stretch;
   overflow: visible;
   max-height: none;
   position: relative;
   z-index: 1;
+}
+
+.visionStrip__media {
+  position: relative;
+  overflow: hidden;
+  background: var(--foreground);
+}
+
+.visionStrip__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  filter: saturate(1.1) contrast(1.05);
+}
+
+.visionStrip__media:hover .visionStrip__image {
+  transform: scale(1.04);
+}
+
+/* Text column – keep as before */
+.visionStrip__content {
+  padding: 5rem 4.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%; /* will stretch to match image height if grid rows are equal */
+  /* ... rest unchanged */
 }
 
 .visionStrip__media {
