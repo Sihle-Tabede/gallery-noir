@@ -99,7 +99,7 @@ export function MerchPreview() {
                     <div className="media-frame media-frame--square">
                       <img
                         src={product.image || '/placeholder.svg'}
-                        alt={`${product.name} — ${product.type}`}
+                        alt={`${product.name} — ${product.type}. ${product.description}`}
                         className={`media-frame__image ${styles.merchCard__image}`}
                         loading="lazy"
                       />
@@ -166,7 +166,7 @@ export function MerchPreview() {
               <div className={styles.modalMedia}>
                 <img
                   src={selectedProduct.image || '/placeholder.svg'}
-                  alt={selectedProduct.name}
+                  alt={`${selectedProduct.name} — ${selectedProduct.type}. ${selectedProduct.description}`}
                 />
               </div>
               <div className={styles.modalContent}>

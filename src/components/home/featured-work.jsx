@@ -64,7 +64,7 @@ export function FeaturedWork() {
                 >
                   <img
                     src={art.image || "/placeholder.svg"}
-                    alt={`${art.title}, ${art.medium}`}
+                    alt={`${art.title} — ${art.medium}. ${art.description}`}
                     className={`media-frame__image ${styles.featureCard__image}`}
                   />
                   <WishlistButton
@@ -140,7 +140,7 @@ export function FeaturedWork() {
               <div className="gallery-modal__media">
                 <img
                   src={selectedArt.image || "/placeholder.svg"}
-                  alt={selectedArt.title}
+                  alt={`${selectedArt.title} — ${selectedArt.medium}. ${selectedArt.description}`}
                   style={{
                     width: "100%",
                     height: "100%",

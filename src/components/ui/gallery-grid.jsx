@@ -68,7 +68,7 @@ export function GalleryGrid({ artworks }) {
             <div className={styles.mediaFrame} style={{ position: 'relative' }}>
               <img
                 src={art.image || "/placeholder.svg"}
-                alt={`${art.title} (${art.medium}, ${art.year})`}
+                alt={`${art.title} — ${art.medium}, ${art.year}. ${art.description}`}
                 className={styles.galleryCardImage}
               />
               {art.status === "sold" && (

@@ -4,7 +4,7 @@ export function VisionStrip() {
   return (
     <section className={styles.visionStrip}>
       <div className={`container container--wide grid-2 ${styles.visionStrip__grid}`}>
-        <div className={`media-frame media-frame--landscape ${styles.visionStrip__media}`}>
+        <div className={`media-frame ${styles.visionStrip__media}`}>
           <img
             src="/the_artist/Thee_Artist.jpeg"
             alt="Mara Voss's studio interior filled with canvases and warm light"

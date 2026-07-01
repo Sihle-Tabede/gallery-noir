@@ -44,7 +44,7 @@ export default function AboutPage() {
           <figure className={`media-frame media-frame--portrait ${styles.aboutPage__image}`}>
             <img
               src="/the_artist/mncaerh.jpeg"
-              alt="The artist at work in the studio, surrounded by canvases"
+              alt="Studio portrait of Mncedisi Simelane working among canvases and layered paintings"
               className="media-frame__image"
               loading="lazy"
             />
@@ -83,7 +83,7 @@ export default function AboutPage() {
           <div className={styles.aboutPage__quote}>
             <img
               src="/the_artist/Thee_Artist.jpeg"
-              alt="The artist's studio interior with paintings and easels"
+              alt="Warm studio interior with paintings, easels, and the layered atmosphere of the artist's process"
               className={styles.aboutPage__quoteImage}
               loading="lazy"
             />

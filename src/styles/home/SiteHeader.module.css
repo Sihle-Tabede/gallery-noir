@@ -44,12 +44,16 @@
   color: var(--foreground);
   font-size: 0.92rem;
   letter-spacing: 0.04em;
-  transition: color 160ms ease;
+  transition: color 160ms ease, border-color 160ms ease;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 0.12rem;
 }
 
 .siteHeader__link:hover,
 .siteHeader__link.isActive {
   color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
 }
 
 .siteHeader__toggle {

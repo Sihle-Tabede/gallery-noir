@@ -9,7 +9,10 @@ export const blogPosts = [
     content: `
       <p>The studio has been busy these past few weeks. I'm working on a new series that explores...</p>
       <p>These pieces are larger than my usual scale, pushing into 60×72 inches...</p>
-      <img src="/blog/studio-2.jpg" alt="Work in progress" />
+      <img
+        src="/blog/studio-2.jpg"
+        alt="Work in progress from the studio, showing canvases, brushes, and layered surfaces in an abstract practice"
+      />
       <p>The palette is shifting towards warmer earth tones...</p>
     `,
     readTime: '3 min read',

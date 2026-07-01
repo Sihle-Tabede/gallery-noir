@@ -7,7 +7,7 @@ export function ProductCard({ product }) {
       <div className="media-frame media-frame--square">
         <img
           src={product.image || '/placeholder.svg'}
-          alt={`${product.name} — ${product.type}`}
+          alt={`${product.name} — ${product.type}. ${product.description}`}
           className={`media-frame__image ${styles.productCard__image}`}
         />
       </div>

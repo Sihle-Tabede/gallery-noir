@@ -41,7 +41,7 @@ export function Hero() {
           <div className={`media-frame media-frame--portrait ${styles.heroFrame}`}>
             <img
               src="/the_artist/Artist_1.jpeg"
-              alt="Portrait of the artist in the studio"
+              alt="Studio portrait of the artist in front of an abstract canvas, capturing the hand-made energy of the practice"
               className="media-frame__image"
             />
           </div>

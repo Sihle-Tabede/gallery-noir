@@ -59,7 +59,7 @@ export default function ProductDetail() {
               >
                 <img
                   src={product.image || "/placeholder.svg"}
-                  alt={product.name}
+                  alt={`${product.name} — ${product.type}. ${product.description}`}
                   className="media-frame__image"
                   onError={(e) => {
                     console.error("Image failed to load:", e.target.src);
