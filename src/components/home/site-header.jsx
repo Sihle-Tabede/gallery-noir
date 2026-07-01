@@ -8,6 +8,7 @@ const links = [
   { href: '/shop', label: 'Shop' },
   { href: '/marketplace', label: 'Originals' },
   { href: '/gallery', label: 'Gallery' },
+  { href: '/blog', label: 'Journal' },    // ✅ ADD THIS
   { href: '/contact', label: 'Contact' },
 ];
 

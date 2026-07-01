@@ -11,6 +11,8 @@ import MarketplacePage from './app/marketplace/marketplace';
 import ShopPage from './app/shop/shop';
 import ProductDetail from './app/shop/ProductDetail';
 import HomePage from './pages/homepage/HomePage';
+import BlogPage from './app/blog/blog';           
+import BlogPost from './app/blog/blog-post';     
 import './styles/global.css';
 
 function AnimatedRoutes() {
@@ -39,6 +41,12 @@ function AnimatedRoutes() {
         } />
         <Route path="/shop/:slug" element={
           <PageTransition><ProductDetail /></PageTransition>
+        } />
+        <Route path="/blog" element={
+          <PageTransition><BlogPage /></PageTransition>
+        } />
+        <Route path="/blog/:slug" element={
+          <PageTransition><BlogPost /></PageTransition>
         } />
       </Routes>
     </AnimatePresence>

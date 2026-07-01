@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { products } from '../../lib/data';
@@ -15,14 +15,24 @@ export function MerchPreview() {
   const openModal = (product) => {
     setSelectedProduct(product);
     setIsModalOpen(true);
-    document.body.style.overflow = 'hidden';
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
     setSelectedProduct(null);
-    document.body.style.overflow = 'auto';
   };
+
+  useEffect(() => {
+    if (isModalOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'auto';
+    }
+
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, [isModalOpen]);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') closeModal();
@@ -75,7 +85,7 @@ export function MerchPreview() {
                   transform: `translateX(-${currentIndex * 100}%)`,
                 }}
               >
-                {products.map((product) => (
+                {visibleProducts.map((product) => (
                   <div
                     key={product.slug}
                     className={styles.merchCard}

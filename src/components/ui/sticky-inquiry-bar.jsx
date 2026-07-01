@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { InquiryDialog } from '../home/inquiry-dialog';
-import styles from './StickyInquiryBar.module.css';
+import styles from '../../styles/ui/StickyInquiryBar.module.css';
 
 export function StickyInquiryBar({ item, triggerLabel = 'Inquire to buy' }) {
   const [isVisible, setIsVisible] = useState(false);

@@ -20,7 +20,7 @@ export function Newsletter({ variant = 'footer', className = '' }) {
         description: 'Welcome to the Gallery Noir studio list. Pongolas and early access, straight to your inbox.',
       });
       setEmail('');
-    } catch (error) {
+    } catch {
       toast.error('Something went wrong', {
         description: 'Please try again or contact us directly.',
       });

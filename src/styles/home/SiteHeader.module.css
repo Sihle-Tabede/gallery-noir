@@ -82,3 +82,12 @@
 .siteHeader__mobileLink:last-child {
   border-bottom: 0;
 }
+
+/* Optional: Style the Journal link differently */
+.siteHeader__link[href="/blog"] {
+  color: var(--accent);
+}
+
+.siteHeader__link[href="/blog"]:hover {
+  color: color-mix(in oklab, var(--accent) 80%, white);
+}

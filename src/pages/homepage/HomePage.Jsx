@@ -1,18 +1,42 @@
 // src/app/home/HomePage.jsx
+import { useState } from 'react';
+import { Palette } from 'lucide-react'; // ✅ ADDED – proper icon
 import { SEO } from '../../components/ui/seo';
 import { Hero } from '../../components/home/hero';
 import { FeaturedWork } from '../../components/home/featured-work';
 import { VisionStrip } from '../../components/home/vision-strip';
 import { MerchPreview } from '../../components/home/merch-preview';
+import { VirtualGallery } from '../../components/ui/virtual-gallery';
+import { artworks } from '../../lib/data';
 
 export default function HomePage() {
+  const [showVirtualGallery, setShowVirtualGallery] = useState(false);
+
   return (
     <>
-     <SEO />
+      <SEO />
       <Hero />
       <FeaturedWork />
       <VisionStrip />
       <MerchPreview />
+
+      {/* Virtual Gallery Button */}
+      <div className="container container--wide section" style={{ paddingTop: '0' }}>
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'center', 
+          gap: '1rem',
+          flexWrap: 'wrap',
+        }}>
+          <button
+            onClick={() => setShowVirtualGallery(true)}
+            className="button button--default button--lg"
+          >
+            <Palette className="icon icon--sm" />
+            Explore Virtual Gallery
+          </button>
+        </div>
+      </div>
 
       {/* Uses the existing utility classes – all defined in global.css */}
       <section className="bg-accent text-accent-foreground">
@@ -28,6 +52,14 @@ export default function HomePage() {
           </a>
         </div>
       </section>
+
+      {/* Virtual Gallery Modal */}
+      {showVirtualGallery && (
+        <VirtualGallery
+          artworks={artworks}
+          onClose={() => setShowVirtualGallery(false)}
+        />
+      )}
     </>
   );
 }

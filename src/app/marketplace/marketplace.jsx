@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
 import { SEO } from '../../components/ui/seo';
 import { PageHeader } from '../../components/home/page-header';
 import { InquiryDialog } from '../../components/home/inquiry-dialog';
 import { artworks } from '../../lib/data';
 import styles from '../../styles/app/MarketplacePage.module.css';
 import { WishlistButton } from '../../components/ui/wishlist-button';
-import { StickyInquiryBar } from '../../components/ui/sticky-inquiry-bar'; // ✅ Added import
+import { ImageLightbox } from '../../components/ui/image-lightbox';
 
 // Extract unique categories
 const allCategories = ['All', ...new Set(artworks.map((a) => a.category))];
@@ -15,7 +14,8 @@ const availabilityOptions = ['All', 'available', 'sold'];
 export default function MarketplacePage() {
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
-  const [selectedArt, setSelectedArt] = useState(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   const filteredArtworks = artworks.filter((art) => {
     const matchesCategory = categoryFilter === 'All' || art.category === categoryFilter;
@@ -23,8 +23,13 @@ export default function MarketplacePage() {
     return matchesCategory && matchesStatus;
   });
 
-  const openModal = (art) => setSelectedArt(art);
-  const closeModal = () => setSelectedArt(null);
+  const allImages = filteredArtworks.map((art) => art.image || '/placeholder.svg');
+
+  // Open lightbox function
+  const openLightbox = (index) => {
+    setLightboxIndex(index);
+    setLightboxOpen(true);
+  };
 
   return (
     <>
@@ -81,16 +86,16 @@ export default function MarketplacePage() {
           {filteredArtworks.length === 0 ? (
             <p className={styles.marketplacePage__empty}>No artworks match your filters.</p>
           ) : (
-            filteredArtworks.map((art) => {
+            filteredArtworks.map((art, index) => { 
               const isAvailable = art.status === 'available';
               return (
                 <div
                   key={art.slug}
                   className={styles.marketplacePage__item}
-                  onClick={() => openModal(art)}
+                  onClick={() => openLightbox(index)} 
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && openModal(art)}
+                  onKeyDown={(e) => e.key === 'Enter' && openLightbox(index)} 
                 >
                   <div 
                     className={`media-frame media-frame--portrait ${styles.marketplacePage__media}`} 
@@ -143,83 +148,13 @@ export default function MarketplacePage() {
         </div>
       </div>
 
-      {/* Modal – exactly as pasted from featured-work.jsx */}
-      {selectedArt && (
-        <>
-          <div
-            className="dialog__overlay"
-            onClick={closeModal}
-            style={{ zIndex: 100 }}
-          />
-          <div className="dialog__panel dialog__panel--wide" style={{ zIndex: 101 }}>
-            <button
-              className="button button--icon dialog__close"
-              onClick={closeModal}
-              aria-label="Close modal"
-            >
-              <X className="icon" />
-            </button>
-
-            <div className="gallery-modal__layout">
-              <div className="gallery-modal__media">
-                <img
-                  src={selectedArt.image || '/placeholder.svg'}
-                  alt={selectedArt.title}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                  }}
-                />
-              </div>
-              <div className="gallery-modal__content">
-                <h3
-                  className="gallery-card__title"
-                  style={{
-                    margin: 0,
-                    fontFamily: 'var(--font-heading)',
-                    fontSize: '1.5rem',
-                    fontWeight: 600,
-                  }}
-                >
-                  {selectedArt.title}
-                </h3>
-                <p className="gallery-card__meta" style={{ margin: '0.25rem 0' }}>
-                  {selectedArt.medium} · {selectedArt.year}
-                </p>
-                <p
-                  className="gallery-card__meta"
-                  style={{ textTransform: 'capitalize', margin: '0.25rem 0' }}
-                >
-                  {selectedArt.category}
-                </p>
-                {selectedArt.description && (
-                  <p
-                    style={{
-                      marginTop: '0.75rem',
-                      lineHeight: 1.6,
-                      color: 'var(--muted-foreground)',
-                    }}
-                  >
-                    {selectedArt.description}
-                  </p>
-                )}
-                <div className="gallery-modal__footer">
-                  <span className="gallery-modal__status">Status: Available</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* ✅ StickyInquiryBar rendered here */}
-      {selectedArt && (
-        <StickyInquiryBar 
-          item={selectedArt} 
-          triggerLabel={selectedArt.status === 'available' ? 'Inquire to buy' : 'Ask about prints'} 
-        />
-      )}
+      {/* NEW – Image Lightbox */}
+      <ImageLightbox
+        images={allImages}
+        open={lightboxOpen}
+        onClose={() => setLightboxOpen(false)}
+        initialIndex={lightboxIndex}
+      />
     </>
   );
 }

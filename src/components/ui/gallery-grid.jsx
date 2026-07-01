@@ -5,6 +5,7 @@ import { cn } from "../../lib/utils";
 import styles from "../../styles/ui/GalleryGrid.module.css";
 import { WishlistButton } from '../ui/wishlist-button';
 import { StickyInquiryBar } from './sticky-inquiry-bar';
+import { ImageLightbox } from './image-lightbox'; 
 
 const filters = [
   { value: "all", label: "All work" },
@@ -15,9 +16,22 @@ const filters = [
 export function GalleryGrid({ artworks }) {
   const [filter, setFilter] = useState("all");
   const [active, setActive] = useState(null);
+  
+  // NEW – Lightbox state
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   const visible =
     filter === "all" ? artworks : artworks.filter((a) => a.category === filter);
+
+  // NEW – Get all images from filtered artworks
+  const allImages = visible.map((art) => art.image || '/placeholder.svg');
+
+  // NEW – Open lightbox function
+  const openLightbox = (index) => {
+    setLightboxIndex(index);
+    setLightboxOpen(true);
+  };
 
   return (
     <div className="container container--wide section">
@@ -44,11 +58,11 @@ export function GalleryGrid({ artworks }) {
       </div>
 
       <div className={styles.galleryGrid}>
-        {visible.map((art) => (
+        {visible.map((art, index) => ( 
           <button
             key={art.slug}
             type="button"
-            onClick={() => setActive(art)}
+            onClick={() => openLightbox(index)} // ✅ CHANGED from setActive
             className={styles.galleryCard}
           >
             <div className={styles.mediaFrame} style={{ position: 'relative' }}>
@@ -79,6 +93,7 @@ export function GalleryGrid({ artworks }) {
         ))}
       </div>
 
+      {/* MODAL – Keep the inquiry dialog modal */}
       <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>
         <DialogContent
           className={cn(
@@ -167,7 +182,7 @@ export function GalleryGrid({ artworks }) {
             </div>
           )}
           
-          {/* ✅ StickyInquiryBar rendered here */}
+          {/* StickyInquiryBar */}
           {active && (
             <StickyInquiryBar 
               item={active} 
@@ -176,6 +191,14 @@ export function GalleryGrid({ artworks }) {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* NEW – Image Lightbox */}
+      <ImageLightbox
+        images={allImages}
+        open={lightboxOpen}
+        onClose={() => setLightboxOpen(false)}
+        initialIndex={lightboxIndex}
+      />
     </div>
   );
 }

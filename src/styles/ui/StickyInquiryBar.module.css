@@ -1,3 +1,5 @@
+/* src/components/ui/StickyInquiryBar.module.css */
+
 .stickyBar {
   position: fixed;
   bottom: 0;
@@ -46,6 +48,7 @@
 @media (min-width: 48rem) {
   .stickyBarInfo {
     flex-direction: row;
+    
     align-items: baseline;
     gap: 0.5rem;
   }

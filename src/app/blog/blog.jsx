@@ -1,0 +1,63 @@
+import { Link } from 'react-router-dom';
+import { Calendar, Clock, ArrowUpRight } from 'lucide-react';
+import { SEO } from '../../components/ui/seo';
+import { PageHeader } from '../../components/home/page-header';
+import { blogPosts } from '../../lib/blog-data';
+import styles from '../../styles/app/BlogPage.module.css';
+
+export default function BlogPage() {
+  return (
+    <>
+      <SEO
+        title="Studio Journal – Artist Blog"
+        description="Behind-the-scenes studio updates, process notes, and new works from the Gallery Noir studio."
+        url="https://gallery-noir.art/blog"
+      />
+      <PageHeader
+        eyebrow="Studio Journal"
+        title="Notes from the studio"
+        description="Behind-the-scenes updates, process notes, and new works — straight from the easel."
+      />
+
+      <div className="container container--wide section">
+        <div className={styles.blogPage__grid}>
+          {blogPosts.map((post) => (
+            <article key={post.slug} className={styles.blogPage__card}>
+              <Link to={`/blog/${post.slug}`} className={styles.blogPage__link}>
+                <div className={styles.blogPage__image}>
+                  <img
+                    src={post.image || '/placeholder.svg'}
+                    alt={post.title}
+                    loading="lazy"
+                  />
+                  <span className={styles.blogPage__category}>{post.category}</span>
+                </div>
+                <div className={styles.blogPage__content}>
+                  <h2 className={styles.blogPage__title}>{post.title}</h2>
+                  <p className={styles.blogPage__excerpt}>{post.excerpt}</p>
+                  <div className={styles.blogPage__meta}>
+                    <span className={styles.blogPage__date}>
+                      <Calendar size={14} />
+                      {new Date(post.date).toLocaleDateString('en-US', {
+                        month: 'long',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </span>
+                    <span className={styles.blogPage__readTime}>
+                      <Clock size={14} />
+                      {post.readTime}
+                    </span>
+                  </div>
+                  <span className={styles.blogPage__readMore}>
+                    Read more <ArrowUpRight size={16} />
+                  </span>
+                </div>
+              </Link>
+            </article>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
