@@ -30,7 +30,7 @@ export function Hero() {
             </Link>
             <Link
               to="/shop"
-              className="button button--outline button--lg"
+              className={`button button--outline button--lg ${styles.heroShopButton}`}
             >
               Shop merch
             </Link>

@@ -59,6 +59,20 @@
   padding-top: 0.35rem;
 }
 
+.heroShopButton {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.heroShopButton:hover,
+.heroShopButton:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px rgba(246, 145, 73, 0.12);
+}
+
 /* --- Media Column --- */
 .heroMedia {
   position: relative;
