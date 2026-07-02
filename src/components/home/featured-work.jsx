@@ -1,17 +1,37 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { artworks } from "../../lib/data";
+import { getFeaturedArtworks } from "../../api/services"; // ✅ Added
 import styles from "../../styles/home/FeaturedWork.module.css";
 import { WishlistButton } from "../ui/wishlist-button";
+import { LoadingSpinner } from "../ui/loading-spinner";
 
 export function FeaturedWork() {
+  const [artworks, setArtworks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const itemsPerPage = 4;
-  const totalItems = artworks.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
   const [currentPage, setCurrentPage] = useState(0);
   const [selectedArt, setSelectedArt] = useState(null);
 
+  // ✅ Fetch featured artworks from API
+  useEffect(() => {
+    const fetchFeatured = async () => {
+      try {
+        const data = await getFeaturedArtworks(12); // Fetch 12, we'll paginate
+        setArtworks(data);
+      } catch (err) {
+        console.error('Featured fetch error:', err);
+        setError('Failed to load featured works');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchFeatured();
+  }, []);
+
+  const totalItems = artworks.length;
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
   const startIndex = currentPage * itemsPerPage;
   const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
   const currentItems = artworks.slice(startIndex, endIndex);
@@ -29,7 +49,27 @@ export function FeaturedWork() {
 
   const isFirstPage = currentPage === 0;
   const isLastPage = currentPage === totalPages - 1;
-  const showNav = totalPages > 1;
+  const showNav = totalPages > 1 && !loading;
+
+  if (loading) {
+    return (
+      <section className="section section--divider feature-section">
+        <div className="container container--wide section--lg" style={{ textAlign: 'center' }}>
+          <LoadingSpinner message="Loading featured work..." />
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="section section--divider feature-section">
+        <div className="container container--wide section--lg" style={{ textAlign: 'center' }}>
+          <p className="error-message">{error}</p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <>
@@ -53,22 +93,21 @@ export function FeaturedWork() {
           <div className={styles.featureGrid}>
             {currentItems.map((art) => (
               <button
-                key={art.slug}
+                key={art.id || art.slug}
                 onClick={() => openModal(art)}
                 className={styles.featureCard}
               >
-                {/* relative and WishlistButton */}
                 <div
                   className="media-frame media-frame--portrait"
                   style={{ position: "relative" }}
                 >
                   <img
-                    src={art.image || "/placeholder.svg"}
-                    alt={`${art.title} — ${art.medium}. ${art.description}`}
+                    src={art.image_url || "/placeholder.svg"}
+                    alt={`${art.title} — ${art.category || 'Artwork'}. ${art.description}`}
                     className={`media-frame__image ${styles.featureCard__image}`}
                   />
                   <WishlistButton
-                    slug={art.slug}
+                    slug={art.id || art.slug}
                     className={styles.wishlistOverlay}
                     size="small"
                   />
@@ -79,14 +118,14 @@ export function FeaturedWork() {
                 >
                   <p className={styles.featureCard__title}>{art.title}</p>
                   <p className={styles.featureCard__meta}>
-                    {art.medium} · {art.year}
+                    {art.category || 'Artwork'} · {art.year || '2026'}
                   </p>
                 </div>
                 <p
                   className={styles.featureCard__meta}
                   style={{ textTransform: "capitalize", marginTop: "0.35rem" }}
                 >
-                  {art.category}
+                  ${art.price}
                 </p>
               </button>
             ))}
@@ -139,8 +178,8 @@ export function FeaturedWork() {
             <div className="gallery-modal__layout">
               <div className="gallery-modal__media">
                 <img
-                  src={selectedArt.image || "/placeholder.svg"}
-                  alt={`${selectedArt.title} — ${selectedArt.medium}. ${selectedArt.description}`}
+                  src={selectedArt.image_url || "/placeholder.svg"}
+                  alt={`${selectedArt.title} — ${selectedArt.category || 'Artwork'}. ${selectedArt.description}`}
                   style={{
                     width: "100%",
                     height: "100%",
@@ -164,13 +203,13 @@ export function FeaturedWork() {
                   className="gallery-card__meta"
                   style={{ margin: "0.25rem 0" }}
                 >
-                  {selectedArt.medium} · {selectedArt.year}
+                  {selectedArt.category || 'Artwork'} · {selectedArt.year || '2026'}
                 </p>
                 <p
                   className="gallery-card__meta"
                   style={{ textTransform: "capitalize", margin: "0.25rem 0" }}
                 >
-                  {selectedArt.category}
+                  ${selectedArt.price}
                 </p>
                 {selectedArt.description && (
                   <p
@@ -185,7 +224,7 @@ export function FeaturedWork() {
                 )}
                 <div className="gallery-modal__footer">
                   <span className="gallery-modal__status">
-                    Status: Available
+                    Status: {selectedArt.is_available !== false ? 'Available' : 'Sold'}
                   </span>
                 </div>
               </div>

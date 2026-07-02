@@ -1,35 +1,71 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SEO } from '../../components/ui/seo';
 import { PageHeader } from '../../components/home/page-header';
 import { InquiryDialog } from '../../components/home/inquiry-dialog';
-import { artworks } from '../../lib/data';
+import { getArtworks } from '../../api/services'; // ✅ Added
 import styles from '../../styles/app/MarketplacePage.module.css';
 import { WishlistButton } from '../../components/ui/wishlist-button';
 import { ImageLightbox } from '../../components/ui/image-lightbox';
-
-// Extract unique categories
-const allCategories = ['All', ...new Set(artworks.map((a) => a.category))];
-const availabilityOptions = ['All', 'available', 'sold'];
+import { LoadingSpinner } from '../../components/ui/loading-spinner';
 
 export default function MarketplacePage() {
+  const [artworks, setArtworks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [allCategories, setAllCategories] = useState(['All']);
+
+  // ✅ Fetch artworks from API
+  useEffect(() => {
+    const fetchArtworks = async () => {
+      try {
+        const data = await getArtworks();
+        setArtworks(data);
+        // Extract unique categories
+        const categories = ['All', ...new Set(data.map((a) => a.category || 'Artwork'))];
+        setAllCategories(categories);
+      } catch (err) {
+        console.error('Artworks fetch error:', err);
+        setError('Failed to load artworks');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchArtworks();
+  }, []);
 
   const filteredArtworks = artworks.filter((art) => {
-    const matchesCategory = categoryFilter === 'All' || art.category === categoryFilter;
-    const matchesStatus = statusFilter === 'All' || art.status === statusFilter;
+    const matchesCategory = categoryFilter === 'All' || (art.category || 'Artwork') === categoryFilter;
+    const matchesStatus = statusFilter === 'All' || 
+      (statusFilter === 'available' ? art.is_available : !art.is_available);
     return matchesCategory && matchesStatus;
   });
 
-  const allImages = filteredArtworks.map((art) => art.image || '/placeholder.svg');
+  const allImages = filteredArtworks.map((art) => art.image_url || '/placeholder.svg');
 
-  // Open lightbox function
   const openLightbox = (index) => {
     setLightboxIndex(index);
     setLightboxOpen(true);
   };
+
+  if (loading) {
+    return (
+      <div className="container section" style={{ textAlign: 'center', paddingTop: '6rem' }}>
+        <LoadingSpinner message="Loading marketplace..." />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container section" style={{ textAlign: 'center', paddingTop: '6rem' }}>
+        <p className="error-message">{error}</p>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -65,7 +101,7 @@ export default function MarketplacePage() {
           </div>
           <div className={styles.marketplacePage__filterGroup}>
             <span className={styles.marketplacePage__filterLabel}>Status</span>
-            {availabilityOptions.map((status) => (
+            {['All', 'available', 'sold'].map((status) => (
               <button
                 key={status}
                 type="button"
@@ -87,10 +123,10 @@ export default function MarketplacePage() {
             <p className={styles.marketplacePage__empty}>No artworks match your filters.</p>
           ) : (
             filteredArtworks.map((art, index) => { 
-              const isAvailable = art.status === 'available';
+              const isAvailable = art.is_available !== undefined ? art.is_available : true;
               return (
                 <div
-                  key={art.slug}
+                  key={art.id}
                   className={styles.marketplacePage__item}
                   onClick={() => openLightbox(index)} 
                   role="button"
@@ -102,13 +138,13 @@ export default function MarketplacePage() {
                     style={{ position: 'relative' }}
                   >
                     <img
-                      src={art.image || '/placeholder.svg'}
-                      alt={`${art.title}, ${art.medium}`}
+                      src={art.image_url || '/placeholder.svg'}
+                      alt={`${art.title}, ${art.category || 'Artwork'}`}
                       className={`media-frame__image ${styles.marketplacePage__image}`}
                       loading="lazy"
                     />
                     <WishlistButton
-                      slug={art.slug}
+                      slug={art.id}
                       className={styles.wishlistOverlay}
                       size="small"
                     />
@@ -127,16 +163,16 @@ export default function MarketplacePage() {
                       </span>
                     </div>
                     <p className={styles.marketplacePage__meta}>
-                      {art.medium} · {art.dimensions} · {art.year}
+                      {art.category || 'Artwork'} · {art.year || '2026'}
                     </p>
                     <p className={styles.marketplacePage__description}>{art.description}</p>
                   </div>
 
                   <div className={styles.marketplacePage__actions}>
-                    <span className={styles.marketplacePage__price}>{art.price}</span>
+                    <span className={styles.marketplacePage__price}>${art.price}</span>
                     <InquiryDialog
                       itemTitle={art.title}
-                      itemMeta={`${art.medium} · ${art.dimensions} · ${art.price}`}
+                      itemMeta={`${art.category || 'Artwork'} · $${art.price}`}
                       triggerLabel={isAvailable ? 'Inquire to buy' : 'Join waitlist'}
                       triggerVariant={isAvailable ? 'default' : 'outline'}
                     />
@@ -148,7 +184,7 @@ export default function MarketplacePage() {
         </div>
       </div>
 
-      {/* NEW – Image Lightbox */}
+      {/* Image Lightbox */}
       <ImageLightbox
         images={allImages}
         open={lightboxOpen}

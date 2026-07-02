@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { Mail, MapPin, AtSign, Clock } from 'lucide-react';
 import { SEO } from '../../components/ui/seo';
 import { PageHeader } from '../../components/home/page-header';
+import { submitContact } from '../../api/services'; // ✅ Added
 import styles from '../../styles/app/ContactPage.module.css';
 
 const details = [
@@ -13,20 +14,33 @@ const details = [
 ];
 
 export default function ContactPage() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [topic, setTopic] = useState('');
+  const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
-      e.target.reset();
+    setError('');
+
+    try {
+      await submitContact(name, email, message);
+      setName('');
+      setEmail('');
       setTopic('');
+      setMessage('');
       toast.success('Message sent', {
         description: "Thanks for reaching out — I'll get back to you soon.",
       });
-    }, 700);
+    } catch (err) {
+      console.error('Contact submit error:', err);
+      setError(err.response?.data?.message || 'Failed to send message. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -81,6 +95,8 @@ export default function ContactPage() {
                   required
                   placeholder="Your name"
                   className="form-field"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                 />
               </div>
               <div className={styles.contactPage__field}>
@@ -94,6 +110,8 @@ export default function ContactPage() {
                   required
                   placeholder="you@email.com"
                   className="form-field"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
             </div>
@@ -128,8 +146,12 @@ export default function ContactPage() {
                 rows={6}
                 placeholder="Tell me what you have in mind..."
                 className="form-field form-field--textarea"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
               />
             </div>
+
+            {error && <p className="error-message" style={{ color: 'var(--destructive)' }}>{error}</p>}
 
             <button
               type="submit"

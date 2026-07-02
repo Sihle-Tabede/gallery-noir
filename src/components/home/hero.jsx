@@ -21,11 +21,12 @@ export function Hero() {
             straight from the studio.
           </p>
           <div className={styles.heroActions}>
+            {/* ✅ CHANGED: Now links to /register */}
             <Link
-              to="/gallery"
+              to="/register"
               className="button button--default button--lg"
             >
-              View the gallery
+              Join Gallery Noir
               <ArrowUpRight className="icon icon--sm" />
             </Link>
             <Link

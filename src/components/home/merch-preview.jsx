@@ -1,14 +1,34 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { products } from '../../lib/data';
+import { getProducts } from '../../api/services'; // ✅ Added
 import styles from '../../styles/home/MerchPreview.module.css';
+import { LoadingSpinner } from '../ui/loading-spinner';
 
 export function MerchPreview() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const itemsPerPage = 3;
+
+  // ✅ Fetch products from API
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const data = await getProducts();
+        setProducts(data.slice(0, 6)); // Show first 6 products
+      } catch (err) {
+        console.error('Merch fetch error:', err);
+        setError('Failed to load merch');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
 
   const totalPages = Math.ceil(products.length / itemsPerPage);
 
@@ -46,11 +66,24 @@ export function MerchPreview() {
     setCurrentIndex((prev) => (prev === totalPages - 1 ? 0 : prev + 1));
   };
 
-  // Show all products if fewer than 3, else slice 3 per page
   const visibleProducts = products.slice(
     currentIndex * itemsPerPage,
     currentIndex * itemsPerPage + itemsPerPage
   );
+
+  if (loading) {
+    return (
+      <section className={`section section--divider ${styles.merchPreview}`}>
+        <div className="container container--wide section--lg" style={{ textAlign: 'center' }}>
+          <LoadingSpinner message="Loading merch..." />
+        </div>
+      </section>
+    );
+  }
+
+  if (error || products.length === 0) {
+    return null; // Or show a message
+  }
 
   return (
     <>
@@ -87,7 +120,7 @@ export function MerchPreview() {
               >
                 {visibleProducts.map((product) => (
                   <div
-                    key={product.slug}
+                    key={product.id}
                     className={styles.merchCard}
                     onClick={() => openModal(product)}
                     role="button"
@@ -98,17 +131,17 @@ export function MerchPreview() {
                   >
                     <div className="media-frame media-frame--square">
                       <img
-                        src={product.image || '/placeholder.svg'}
-                        alt={`${product.name} — ${product.type}. ${product.description}`}
+                        src={product.image_url || '/placeholder.svg'}
+                        alt={`${product.name} — ${product.category || 'Product'}. ${product.description}`}
                         className={`media-frame__image ${styles.merchCard__image}`}
                         loading="lazy"
                       />
                     </div>
                     <div className={styles.merchCard__details}>
                       <p className={styles.merchCard__title}>{product.name}</p>
-                      <p className={styles.merchCard__price}>{product.price}</p>
+                      <p className={styles.merchCard__price}>${product.price}</p>
                     </div>
-                    <p className={styles.merchCard__type}>{product.type}</p>
+                    <p className={styles.merchCard__type}>{product.category || 'Product'}</p>
                   </div>
                 ))}
               </div>
@@ -140,7 +173,7 @@ export function MerchPreview() {
         </div>
       </section>
 
-      {/* Modal (unchanged) */}
+      {/* Modal */}
       {isModalOpen && selectedProduct && (
         <div
           className={styles.dialogOverlay}
@@ -165,36 +198,26 @@ export function MerchPreview() {
             <div className={styles.modalLayout}>
               <div className={styles.modalMedia}>
                 <img
-                  src={selectedProduct.image || '/placeholder.svg'}
-                  alt={`${selectedProduct.name} — ${selectedProduct.type}. ${selectedProduct.description}`}
+                  src={selectedProduct.image_url || '/placeholder.svg'}
+                  alt={`${selectedProduct.name} — ${selectedProduct.category || 'Product'}. ${selectedProduct.description}`}
                 />
               </div>
               <div className={styles.modalContent}>
                 <h2 id="modal-title" className={styles.modalTitle}>
                   {selectedProduct.name}
                 </h2>
-                <p className={styles.modalPrice}>{selectedProduct.price}</p>
-                <p className={styles.modalCategory}>{selectedProduct.type}</p>
+                <p className={styles.modalPrice}>${selectedProduct.price}</p>
+                <p className={styles.modalCategory}>{selectedProduct.category || 'Product'}</p>
                 <p className={styles.modalDescription}>
                   {selectedProduct.description ||
                     'A stunning piece from the limited collection. Each item is made with care and intention.'}
                 </p>
-                {selectedProduct.material && (
-                  <p className={styles.modalMaterial}>
-                    <strong>Material:</strong> {selectedProduct.material}
-                  </p>
-                )}
-                {selectedProduct.size && (
-                  <p className={styles.modalSize}>
-                    <strong>Size:</strong> {selectedProduct.size}
-                  </p>
-                )}
                 <div className={styles.modalFooter}>
                   <span className={styles.modalStatus}>
-                    {selectedProduct.inStock ? 'In stock' : 'Sold out'}
+                    {selectedProduct.stock > 0 ? 'In stock' : 'Sold out'}
                   </span>
                   <Link
-                    to={`/shop/${selectedProduct.slug}`}
+                    to={`/shop/${selectedProduct.id}`}
                     className={styles.modalShopLink}
                   >
                     View full details →

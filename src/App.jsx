@@ -11,9 +11,14 @@ import MarketplacePage from './app/marketplace/marketplace';
 import ShopPage from './app/shop/shop';
 import ProductDetail from './app/shop/ProductDetail';
 import HomePage from './pages/homepage/HomePage';
-import BlogPage from './app/blog/blog';           
-import BlogPost from './app/blog/blog-post';     
+import RegisterPage from './pages/RegisterPage/RegisterPage';
+import LoginPage from './pages/LoginPage/LoginPage';
+import BlogPage from './app/blog/blog';
+import BlogPost from './app/blog/blog-post';
 import './styles/global.css';
+
+// ✅ IMPORT AuthProvider
+import { AuthProvider } from './context/AuthContext';
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -48,6 +53,12 @@ function AnimatedRoutes() {
         <Route path="/blog/:slug" element={
           <PageTransition><BlogPost /></PageTransition>
         } />
+        <Route path="/register" element={
+          <PageTransition><RegisterPage /></PageTransition>
+        } />
+        <Route path="/login" element={
+          <PageTransition><LoginPage /></PageTransition>
+        } />
       </Routes>
     </AnimatePresence>
   );
@@ -55,17 +66,20 @@ function AnimatedRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <div className="app-shell">
-        <SiteHeader />
-        <div className="app-shell__main">
-          <main>
-            <AnimatedRoutes />
-          </main>
-          <SiteFooter />
+    //WRAP EVERYTHING WITH AuthProvider
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="app-shell">
+          <SiteHeader />
+          <div className="app-shell__main">
+            <main>
+              <AnimatedRoutes />
+            </main>
+            <SiteFooter />
+          </div>
+          <Toaster position="bottom-right" />
         </div>
-        <Toaster position="bottom-right" />
-      </div>
-    </BrowserRouter>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

@@ -1,19 +1,56 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SEO } from '../../components/ui/seo';
 import { PageHeader } from '../../components/home/page-header';
 import { ProductCard } from '../../components/home/product-card';
-import { products } from '../../lib/data';
+import { getProducts } from '../../api/services'; // ✅ Added
 import { Send, CheckCircle, Truck } from 'lucide-react';
 import styles from '../../styles/app/ShopPage.module.css';
-
-// Get unique product types for filter
-const allTypes = ['All', ...new Set(products.map((p) => p.type))];
+import { LoadingSpinner } from '../../components/ui/loading-spinner';
 
 export default function ShopPage() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [filter, setFilter] = useState('All');
+  const [allTypes, setAllTypes] = useState(['All']);
+
+  // ✅ Fetch products from API
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const data = await getProducts();
+        setProducts(data);
+        // Extract unique categories/types
+        const types = ['All', ...new Set(data.map((p) => p.category || 'Product'))];
+        setAllTypes(types);
+      } catch (err) {
+        console.error('Products fetch error:', err);
+        setError('Failed to load products');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
 
   const filteredProducts =
-    filter === 'All' ? products : products.filter((p) => p.type === filter);
+    filter === 'All' ? products : products.filter((p) => (p.category || 'Product') === filter);
+
+  if (loading) {
+    return (
+      <div className="container section" style={{ textAlign: 'center', paddingTop: '6rem' }}>
+        <LoadingSpinner message="Loading products..." />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container section" style={{ textAlign: 'center', paddingTop: '6rem' }}>
+        <p className="error-message">{error}</p>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -48,9 +85,13 @@ export default function ShopPage() {
 
         {/* Product grid */}
         <div className={styles.shopPage__grid}>
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.slug} product={product} />
-          ))}
+          {filteredProducts.length === 0 ? (
+            <p>No products found in this category.</p>
+          ) : (
+            filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))
+          )}
         </div>
 
         {/* How ordering works panel */}

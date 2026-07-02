@@ -1,0 +1,92 @@
+/* src/pages/RegisterPage/RegisterPage.module.css */
+
+.registerPage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(170, 59, 255, 0.08), transparent 40%),
+    radial-gradient(circle at 20% 80%, rgba(255, 128, 0, 0.05), transparent 40%),
+    var(--background);
+  padding: 2rem 1rem;
+}
+
+.registerCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  padding: 2.5rem 2rem;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(2px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative accent line */
+.registerCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 60%, #ffaa66));
+  border-radius: 1.5rem 1.5rem 0 0;
+}
+
+.registerCard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--accent) inset;
+}
+
+.registerHeader {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.registerHeader .section-title {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.errorMessage {
+  color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 15%, transparent);
+  padding: 0.6rem 1rem;
+  border-radius: 0.6rem;
+  border-left: 4px solid var(--destructive);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.loginLink {
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+  margin-top: 1rem;
+}
+
+.loginLink a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  transition: color 0.2s;
+}
+
+.loginLink a:hover {
+  color: color-mix(in oklab, var(--accent) 80%, white);
+}
+
+.form-field.invalid {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+}
+
+/* Responsive tweaks */
+@media (max-width: 480px) {
+  .registerCard {
+    padding: 1.5rem 1rem;
+    border-radius: 1rem;
+  }
+}

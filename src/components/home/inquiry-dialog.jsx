@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { toast } from 'sonner';
+import { submitInquiry } from '../../api/services'; // ✅ Added
 import styles from '../../styles/home/InquiryDialog.module.css';
 
 export function InquiryDialog({
@@ -11,16 +12,38 @@ export function InquiryDialog({
   triggerVariant = 'default',
 }) {
   const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const openDialog = () => setOpen(true);
-  const closeDialog = () => setOpen(false);
+  const closeDialog = () => {
+    setOpen(false);
+    setName('');
+    setEmail('');
+    setMessage('');
+    setError('');
+  };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    closeDialog();
-    toast.success('Inquiry sent', {
-      description: `Thanks for your interest in "${itemTitle}". Mara will reply within 1–2 business days.`,
-    });
+    setSubmitting(true);
+    setError('');
+
+    try {
+      await submitInquiry(email, `Inquiry about ${itemTitle}`, message);
+      closeDialog();
+      toast.success('Inquiry sent', {
+        description: `Thanks for your interest in "${itemTitle}". Mara will reply within 1–2 business days.`,
+      });
+    } catch (err) {
+      console.error('Inquiry submit error:', err);
+      setError(err.response?.data?.message || 'Failed to send inquiry. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const variantClass =
@@ -76,6 +99,8 @@ export function InquiryDialog({
                   required
                   placeholder="Your name"
                   className={styles.inquiryInput}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                 />
               </div>
               <div className={styles.inquiryField}>
@@ -89,6 +114,8 @@ export function InquiryDialog({
                   required
                   placeholder="you@email.com"
                   className={styles.inquiryInput}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
               <div className={styles.inquiryField}>
@@ -101,10 +128,17 @@ export function InquiryDialog({
                   rows={3}
                   placeholder={`I'm interested in "${itemTitle}". Is it still available?`}
                   className={styles.inquiryTextarea}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
                 />
               </div>
-              <button type="submit" className={styles.inquirySubmit}>
-                Send inquiry
+              {error && <p className="error-message" style={{ color: 'var(--destructive)' }}>{error}</p>}
+              <button 
+                type="submit" 
+                className={styles.inquirySubmit}
+                disabled={submitting}
+              >
+                {submitting ? 'Sending...' : 'Send inquiry'}
               </button>
             </form>
           </div>
