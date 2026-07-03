@@ -1,7 +1,6 @@
 // src/pages/LoginPage/LoginPage.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { loginUser } from '../../api/services';
 import { useAuth } from '../../context/AuthContext'; // ✅ Integrated
 import styles from '../../styles/LoginPage/LoginPage.module.css';
 
@@ -19,11 +18,7 @@ const LoginPage = () => {
     setError('');
 
     try {
-      // 1. Call the API service
-      const user = await loginUser(email, password);
-      // 2. Update the global auth state via AuthContext
-      await login(email, password); // or login(user) if your context supports it
-      // 3. Redirect to home
+      await login(email, password);
       navigate('/');
     } catch (err) {
       const msg = err.response?.data?.message || 'Login failed. Please check your credentials.';

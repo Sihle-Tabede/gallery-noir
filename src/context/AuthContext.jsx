@@ -1,5 +1,6 @@
 // src/context/AuthContext.jsx
-import React, { createContext, useState, useEffect, useContext } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useState, useEffect, useContext } from 'react';
 import { getCurrentUser, loginUser, registerUser, logoutUser } from '../api/services';
 
 const AuthContext = createContext();
@@ -9,18 +10,23 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      getCurrentUser()
-        .then(setUser)
-        .catch(() => {
+    const initializeAuth = async () => {
+      const token = localStorage.getItem('token');
+
+      if (token) {
+        try {
+          const currentUser = await getCurrentUser();
+          setUser(currentUser);
+        } catch {
           localStorage.removeItem('token');
           setUser(null);
-        })
-        .finally(() => setLoading(false));
-    } else {
+        }
+      }
+
       setLoading(false);
-    }
+    };
+
+    initializeAuth();
   }, []);
 
   const login = async (email, password) => {
@@ -29,8 +35,8 @@ export const AuthProvider = ({ children }) => {
     return userData;
   };
 
-  const register = async (email, password, fullName) => {
-    const userData = await registerUser(email, password, fullName);
+  const register = async (email, password, fullName, phone) => {
+    const userData = await registerUser(email, password, fullName, phone);
     setUser(userData);
     return userData;
   };

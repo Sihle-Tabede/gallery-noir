@@ -1,7 +1,6 @@
 // src/pages/RegisterPage/RegisterPage.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { registerUser } from '../../api/services';
 import { useAuth } from '../../context/AuthContext'; // ✅ Integrated
 import styles from '../../styles/RegisterPage/RegisterPage.module.css';
 
@@ -38,7 +37,7 @@ const RegisterPage = () => {
   const [passwordTouched, setPasswordTouched] = useState(false);
 
   const navigate = useNavigate();
-  const { login } = useAuth(); // ✅ AuthContext login function
+  const { register } = useAuth();
 
   // Password strength
   const strengthScore = getPasswordStrength(password);
@@ -80,13 +79,7 @@ const RegisterPage = () => {
 
     try {
       const fullName = `${firstName} ${lastName}`.trim();
-      // 1. Call the API service
-      const user = await registerUser(email, password, fullName, phone);
-      // 2. Update the global auth state via AuthContext
-      // Since login expects email/password, we can log them in directly.
-      // Alternatively, we could set the user manually if AuthContext had a setUser method.
-      await login(email, password);
-      // 3. Redirect to home
+      await register(email, password, fullName, phone);
       navigate('/');
     } catch (err) {
       const msg = err.response?.data?.message || 'Registration failed. Please try again.';

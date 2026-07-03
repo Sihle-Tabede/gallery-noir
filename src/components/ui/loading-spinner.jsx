@@ -1,5 +1,4 @@
 // src/components/ui/loading-spinner.jsx
-import React from 'react';
 import styles from '../../styles/ui/loading-spinner.module.css';
 
 export const LoadingSpinner = ({ 
