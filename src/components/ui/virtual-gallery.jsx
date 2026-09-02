@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Image, Environment, ScrollControls, useScroll } from '@react-three/drei';
 import { X } from 'lucide-react';
@@ -9,16 +9,14 @@ function GalleryImages({ artworks }) {
   const group = useRef();
 
   useFrame(() => {
-    // Scroll through gallery
-    const progress = scroll.offset;
-    group.current.position.x = -progress * 40;
+    if (group.current) group.current.position.x = -scroll.offset * 40;
   });
 
   return (
     <group ref={group} position={[0, 0, 0]}>
       {artworks.map((art, i) => (
         <Image
-          key={i}
+          key={art.slug || i}
           url={art.image}
           position={[i * 8, 0, 0]}
           scale={[4, 4, 1]}
@@ -31,37 +29,37 @@ function GalleryImages({ artworks }) {
 }
 
 export function VirtualGallery({ artworks, onClose }) {
-  const [isLoading, setIsLoading] = useState(true);
-
   useEffect(() => {
-    // Simulate loading
-    const timer = setTimeout(() => setIsLoading(false), 1000);
-    return () => clearTimeout(timer);
-  }, []);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = (event) => event.key === 'Escape' && onClose();
+    window.addEventListener('keydown', closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [onClose]);
 
   return (
     <div className={styles.virtualGallery}>
-      <button className={styles.closeButton} onClick={onClose}>
+      <div className={styles.galleryLabel}>Gallery Noir · Digital viewing room</div>
+      <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close virtual gallery">
         <X size={24} />
       </button>
-      {isLoading ? (
-        <div className={styles.loading}>
-          <p>Loading virtual gallery...</p>
-          <div className={styles.spinner} />
-        </div>
-      ) : (
-        <Canvas camera={{ position: [0, 0, 10], fov: 75 }}>
-          <color attach="background" args={['#0d0d0d']} />
-          <ambientLight intensity={0.5} />
-          <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} />
-          <pointLight position={[-10, -10, -10]} />
-          <ScrollControls pages={Math.ceil(artworks.length / 4)} damping={0.1}>
+      <Canvas camera={{ position: [0, 0, 10], fov: 75 }}>
+        <color attach="background" args={['#1b1d19']} />
+        <ambientLight intensity={0.5} />
+        <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} />
+        <pointLight position={[-10, -10, -10]} />
+        <Suspense fallback={null}>
+          <ScrollControls pages={Math.max(2, Math.ceil(artworks.length / 4))} damping={0.12}>
             <GalleryImages artworks={artworks} />
-            <OrbitControls enableZoom={true} />
+            <OrbitControls enableZoom />
           </ScrollControls>
           <Environment preset="city" />
-        </Canvas>
-      )}
+        </Suspense>
+      </Canvas>
       <div className={styles.instructions}>
         <p>Scroll to navigate · Drag to rotate · Zoom to explore</p>
       </div>

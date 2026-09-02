@@ -1,0 +1,113 @@
+.authPage {
+  min-height: calc(100svh - 5rem);
+  background:
+    linear-gradient(90deg, transparent 49.95%, var(--border) 50%, transparent 50.05%),
+    radial-gradient(circle at 75% 18%, rgba(198, 154, 91, 0.09), transparent 28%);
+}
+
+.authLayout {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+  padding-block: clamp(3.5rem, 9vw, 7rem);
+}
+
+.authIntro {
+  display: grid;
+  gap: 1rem;
+}
+
+.authIntro h1 {
+  max-width: 10ch;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(3.2rem, 7vw, 5rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.authIntro > p:last-child {
+  max-width: 30rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 1.75;
+}
+
+.authCard {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--border-strong);
+  background: rgba(20, 20, 17, 0.82);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(16px);
+}
+
+.authForm {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.nameRow {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fieldHint,
+.authSwitch {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+
+.authSwitch {
+  text-align: center;
+}
+
+.authSwitch a {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.passwordStrength {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+}
+
+.strengthTrack {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  background: var(--secondary);
+}
+
+.strengthTrack span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--destructive);
+  transition: width 180ms ease, background-color 180ms ease;
+}
+
+.passwordStrength[data-score='1'] .strengthTrack span { width: 25%; }
+.passwordStrength[data-score='2'] .strengthTrack span { width: 50%; background: #d7a848; }
+.passwordStrength[data-score='3'] .strengthTrack span { width: 75%; background: #aab66b; }
+.passwordStrength[data-score='4'] .strengthTrack span { width: 100%; background: #78ad7d; }
+
+@media (min-width: 40rem) {
+  .nameRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 56rem) {
+  .authLayout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(24rem, 1fr);
+    gap: clamp(3rem, 8vw, 7rem);
+  }
+}

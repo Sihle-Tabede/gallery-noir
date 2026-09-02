@@ -7,33 +7,30 @@ export function Hero() {
     <section className={`${styles.hero} section--divider`}>
       <div className={`container container--wide ${styles.heroInner}`}>
         <div className={styles.heroCopy}>
-          <p className={styles.heroBadge}>
-            Contemporary artist · Pongola, South Africa
-          </p>
+          <div className={styles.heroIndex} aria-hidden="true">01 / Studio</div>
+          <p className={styles.heroBadge}>Mncedisi Simelane · Pongola, South Africa</p>
           <h1 className="hero__title">
-            Paint loud.
+            Art that refuses
             <br />
-            Draw <span className="text-accent">honest.</span>
+            to <span className="text-accent">whisper.</span>
           </h1>
           <p className={styles.heroLead}>
-            I&apos;m Mncedisi Simelane. I make bold, gestural paintings and drawings —
-            and turn them into wearable, limited-run pieces. Originals and merch,
-            straight from the studio.
+            Mixed-media portraits and story-led drawings shaped in KwaZulu-Natal. Collect
+            an original or discover limited studio editions made from the work.
           </p>
           <div className={styles.heroActions}>
-            {/* ✅ CHANGED: Now links to /register */}
             <Link
-              to="/register"
+              to="/marketplace"
               className="button button--default button--lg"
             >
-              Join Gallery Noir
+              View available works
               <ArrowUpRight className="icon icon--sm" />
             </Link>
             <Link
-              to="/shop"
+              to="/gallery"
               className={`button button--outline button--lg ${styles.heroShopButton}`}
             >
-              Shop merch
+              Enter the gallery
             </Link>
           </div>
         </div>
@@ -41,18 +38,15 @@ export function Hero() {
         <div className={styles.heroMedia}>
           <div className={`media-frame media-frame--portrait ${styles.heroFrame}`}>
             <img
-              src="/the_artist/Artist_1.jpeg"
-              alt="Studio portrait of the artist in front of an abstract canvas, capturing the hand-made energy of the practice"
+              src="/media/studio/artist/artist-above-pongola-portrait.webp"
+              alt="Mncedisi Simelane presenting a framed portrait above Pongola"
               className="media-frame__image"
+              fetchPriority="high"
             />
           </div>
           <div className={styles.heroCaption}>
-            <p className="section-title" style={{ fontSize: '1.2rem' }}>
-              Gallery Noir
-            </p>
-            <p className="section-lead" style={{ fontSize: '0.8rem' }}>
-              Studio portrait · 2026
-            </p>
+            <p className={styles.heroCaptionTitle}>Inside the practice</p>
+            <p className={styles.heroCaptionMeta}>Pongola studio · 2026</p>
           </div>
         </div>
       </div>

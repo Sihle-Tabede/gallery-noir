@@ -10,9 +10,10 @@ export default function BlogPost() {
 
   if (!post) {
     return (
-      <div className="container section" style={{ paddingTop: '6rem' }}>
-        <h2>Post not found</h2>
-        <Link to="/blog" className="button button--default">
+      <div className={`container container--narrow ${styles.blogPost__state}`}>
+        <p className="eyebrow">Journal entry not found</p>
+        <h1 className="section-title">This note is no longer in the archive.</h1>
+        <Link to="/blog" className="button button--outline">
           ← Back to blog
         </Link>
       </div>
@@ -45,7 +46,7 @@ export default function BlogPost() {
               <div className={styles.blogPost__meta}>
                 <span className={styles.blogPost__date}>
                   <Calendar size={16} />
-                  {new Date(post.date).toLocaleDateString('en-US', {
+                  {new Date(post.date).toLocaleDateString('en-ZA', {
                     month: 'long',
                     day: 'numeric',
                     year: 'numeric',
@@ -59,7 +60,7 @@ export default function BlogPost() {
             </div>
 
             <div className={styles.blogPost__image}>
-              <img src={post.image || '/placeholder.svg'} alt={post.title} />
+              <img src={post.image || '/media/artworks/portraits/fragmented-gaze.webp'} alt={post.title} />
             </div>
 
             <div
@@ -76,7 +77,7 @@ export default function BlogPost() {
                   rel="noopener noreferrer"
                   className={styles.blogPost__shareLink}
                 >
-                  Twitter
+                  X
                 </a>
                 <a
                   href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`https://gallery-noir.art/blog/${post.slug}`)}`}

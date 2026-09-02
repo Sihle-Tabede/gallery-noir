@@ -1,37 +1,51 @@
+import { ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { InquiryDialog } from './inquiry-dialog';
 import styles from '../../styles/home/ProductCard.module.css';
 
 export function ProductCard({ product }) {
   return (
     <article className={styles.productCard}>
-      <div className="media-frame media-frame--square">
+      <Link to={`/shop/${product.slug}`} className={`media-frame media-frame--square ${styles.productCard__media}`}>
         <img
-          src={product.image || '/placeholder.svg'}
+          src={product.image}
           alt={`${product.name} — ${product.type}. ${product.description}`}
           className={`media-frame__image ${styles.productCard__image}`}
+          loading="lazy"
         />
-      </div>
-      <div className="stack stack--xs" style={{ marginTop: '1rem' }}>
-        <h2 className={styles.productCard__title}>{product.name}</h2>
+      </Link>
+      <div className={styles.productCard__heading}>
+        <div>
+          <p className={styles.productCard__type}>{product.type}</p>
+          <h2 className={styles.productCard__title}>
+            <Link to={`/shop/${product.slug}`}>{product.name}</Link>
+          </h2>
+        </div>
         <span className={styles.productCard__price}>{product.price}</span>
       </div>
       <p className={styles.productCard__description}>{product.description}</p>
       <dl className={styles.productCard__details}>
-        <div className={styles.productCard__row}>
-          <dt>Colors:</dt>
-          <dd>{product.colors.join(', ')}</dd>
-        </div>
-        <div className={styles.productCard__row}>
-          <dt>Sizes:</dt>
-          <dd>{product.sizes.join(', ')}</dd>
-        </div>
+        {product.colors.length > 0 && (
+          <div className={styles.productCard__row}>
+            <dt>Colours</dt>
+            <dd>{product.colors.join(', ')}</dd>
+          </div>
+        )}
+        {product.sizes.length > 0 && (
+          <div className={styles.productCard__row}>
+            <dt>Sizes</dt>
+            <dd>{product.sizes.join(', ')}</dd>
+          </div>
+        )}
       </dl>
       <div className={styles.productCard__actions}>
+        <Link to={`/shop/${product.slug}`} className="button button--outline">
+          Details <ArrowUpRight className="icon icon--sm" />
+        </Link>
         <InquiryDialog
           itemTitle={product.name}
           itemMeta={`${product.type} · ${product.price} · Sizes: ${product.sizes.join(', ')}`}
-          triggerLabel="Inquire to order"
-          triggerClassName="button--full"
+          triggerLabel="Inquire"
         />
       </div>
     </article>

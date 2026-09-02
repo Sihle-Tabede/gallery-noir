@@ -1,81 +1,59 @@
-/* ============================================
-   Gallery Grid – Filter toolbar
-   ============================================ */
+.galleryCollection {
+  padding-block: 2rem clamp(4rem, 8vw, 7rem);
+}
+
 .galleryToolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  justify-content: center;
-  margin-bottom: 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.filterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .filterChip {
+  min-height: 2.45rem;
+  padding: 0.6rem 0.9rem;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.7rem 1.4rem;
-  background: color-mix(in oklab, var(--card) 88%, var(--background));
-  color: var(--foreground);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 650;
   cursor: pointer;
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  transition: transform 180ms ease, background-color 180ms ease,
-              color 180ms ease, border-color 180ms ease,
-              box-shadow 180ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
 
 .filterChip:hover,
 .filterChipActive {
-  transform: translateY(-1px);
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-foreground);
-  box-shadow: var(--shadow-sm);
 }
 
-/* ============================================
-   Gallery Grid – the cards grid
-   ============================================ */
+.filterCount {
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .galleryGrid {
   display: grid;
-  gap: 1.5rem;
   grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem 1rem;
 }
 
-@media (min-width: 42rem) {
-  .galleryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 72rem) {
-  .galleryGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* ============================================
-   Gallery Card
-   ============================================ */
 .galleryCard {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 220ms ease;
-}
-
-.galleryCard:hover {
-  transform: translateY(-4px);
-}
-
-.galleryCard:hover .galleryCardImage {
-  transform: scale(1.04);
+  min-width: 0;
 }
 
 .mediaFrame {
@@ -83,316 +61,207 @@
   overflow: hidden;
   aspect-ratio: 4 / 5;
   border: 1px solid var(--border);
-  border-radius: 1.1rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.04)),
-              var(--card);
-  box-shadow: var(--shadow-sm);
+  background: var(--secondary);
+}
+
+.galleryImageButton {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
 }
 
 .galleryCardImage {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-  transition: transform 400ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
 }
 
+.galleryCard:hover .galleryCardImage {
+  transform: scale(1.035);
+  filter: saturate(1.05);
+}
+
+.index,
 .badge {
   position: absolute;
-  top: 0.85rem;
-  left: 0.85rem;
-  z-index: 1;
-  padding: 0.42rem 0.72rem;
-  border-radius: 999px;
-  background: var(--badge-bg, rgba(13, 15, 23, 0.82));
-  color: white;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  bottom: 0.65rem;
+  z-index: 2;
+  padding: 0.32rem 0.48rem;
+  background: var(--surface-overlay);
+  color: var(--muted-foreground);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(8px);
+}
+
+.index { left: 0.65rem; }
+.badge { right: 0.65rem; color: var(--foreground); }
+
+.wishlistOverlay {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 2;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-overlay);
+  backdrop-filter: blur(8px);
 }
 
 .cardBody {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.9rem 0 0;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardBody > span:first-child {
+  display: grid;
+  gap: 0.22rem;
 }
 
 .cardTitle {
-  margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size: 1.2rem;
+  font-weight: 500;
   line-height: 1.12;
-  letter-spacing: -0.02em;
+}
+
+.cardMeta {
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
 }
 
 .cardPrice {
   flex: none;
   color: var(--accent);
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 650;
 }
-
-.cardMeta {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.94rem;
-  line-height: 1.7;
-}
-
-/* ============================================
-   Dialog / Modal
-   ============================================ */
 
 .dialogPanel {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1.25rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06)),
-              var(--popover);
-  box-shadow: var(--shadow-lg);
-  padding: 0.75rem; /* gives space for the close button */
+  border-radius: calc(var(--radius) * 2);
 }
 
-/* Close button – adjust selector to match your Dialog component */
-.dialogPanel [aria-label="Close"] {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 10;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.06);
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: var(--foreground);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s, transform 0.2s;
-  cursor: pointer;
-}
-
-.dialogPanel [aria-label="Close"]:hover {
-  background: rgba(0, 0, 0, 0.12);
-  transform: scale(1.05);
-}
-
-/* If your Dialog uses a class instead, replace the selector, e.g.:
-   .dialogPanel .dialog__close { ... }
-   .dialogPanel .DialogClose { ... }
-*/
-
-/* Modal layout – grid with two columns on desktop */
 .modalLayout {
   display: grid;
-  gap: 0;
-}
-
-@media (min-width: 48rem) {
-  .modalLayout {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  }
 }
 
 .modalMedia {
   position: relative;
-  min-height: 20rem;
-  overflow: hidden;
-  border-radius: 1.25rem 0 0 1.25rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.14));
+  min-height: 24rem;
+  padding: 0;
+  background: var(--surface-canvas);
+  color: var(--foreground);
+  cursor: zoom-in;
+}
+
+.modalMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.modalMedia span {
+  position: absolute;
+  bottom: 0.8rem;
+  left: 50%;
+  padding: 0.45rem 0.65rem;
+  transform: translateX(-50%);
+  background: var(--surface-overlay);
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
 }
 
 .modalContent {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
-  padding: 2.5rem 1.65rem 1.25rem; /* extra top padding avoids overlap with close button */
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.34));
-}
-
-@media (prefers-color-scheme: dark) {
-  .modalContent {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-  }
-}
-
-/* Image caption overlay */
-.modalMediaCaption {
-  position: absolute;
-  left: 1rem;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  background: rgba(13, 15, 23, 0.45);
-  color: rgba(255, 255, 255, 0.94);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-
-.modalCaptionLabel {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.modalCaptionText {
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-
-.modalHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.modalEyebrow {
-  margin: 0;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--accent);
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 5vw, 3rem);
 }
 
 .modalTitle {
-  margin: 0;
+  margin-top: 0.65rem;
   font-family: var(--font-heading);
-  font-size: 1.6rem;
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.35rem, 5vw, 4rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
 }
 
-.modalLead {
+.modalLead,
+.modalDescription,
+.modalStatus {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 0.98rem;
-  line-height: 1.65;
 }
+
+.modalLead { margin-top: 0.65rem; font-size: 0.86rem; }
+.modalDescription { line-height: 1.75; }
 
 .modalStats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  margin: 0;
+  border-top: 1px solid var(--border);
 }
 
-@media (min-width: 60rem) {
-  .modalStats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.modalStats div {
+  display: grid;
+  gap: 0.2rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.statCard {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.95rem;
-  background: color-mix(in oklab, var(--card) 82%, var(--background));
-  box-shadow: var(--shadow-sm);
-}
-
-.statLabel {
+.modalStats dt {
   color: var(--muted-foreground);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.statValue {
-  color: var(--foreground);
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.modalDescription {
+.modalStats dd {
   margin: 0;
-  color: var(--muted-foreground);
-  font-size: 1rem;
-  line-height: 1.85;
+  font-size: 0.84rem;
+  text-transform: capitalize;
 }
 
 .modalFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
   margin-top: auto;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
 }
 
-.modalActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.purchaseBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
 .modalPrice {
   margin: 0;
+  color: var(--accent);
   font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 2vw, 1.9rem);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--foreground);
+  font-size: 1.45rem;
 }
 
-.modalStatus {
-  color: var(--muted-foreground);
-  font-size: 0.9rem;
+.modalStatus { font-size: 0.72rem; }
+
+@media (min-width: 40rem) {
+  .galleryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.filterCount {
-  margin-left: auto;
-  font-size: 0.8rem;
-  color: var(--muted-foreground);
-  background: var(--secondary);
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
-}
-
-@media (max-width: 40rem) {
-  .filterCount {
-    margin-left: 0;
-    width: 100%;
-    text-align: center;
-  }
-}
-
-.mediaFrame {
-  position: relative; /* ensures absolute children are positioned correctly */
-}
-
-.wishlistOverlay {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  background: var(--card);
-  border-radius: 50%;
-  box-shadow: var(--shadow-sm);
-  z-index: 2;
+@media (min-width: 64rem) {
+  .galleryGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .modalLayout { grid-template-columns: minmax(0, 1.12fr) minmax(22rem, 0.88fr); }
 }

@@ -10,14 +10,12 @@ export function SiteFooter() {
         <div className={styles.siteFooter__grid}>
           <div>
             <p className={styles.siteFooter__headline}>
-              Let&apos;s make
-              <br />
-              something
-              <span className="text-accent"> bold.</span>
+              Art for spaces
+              <br />that expect <span className="text-accent">more.</span>
             </p>
             <p className={styles.siteFooter__lead}>
-              Original paintings, drawings and limited-run merch from the studio
-              of Gallery Noir. Commissions and collector inquiries welcome.
+              Original paintings, works on paper and limited studio editions by
+              Mncedisi Simelane.
             </p>
           </div>
 
@@ -31,23 +29,25 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link to="/marketplace" className={styles.siteFooter__link}>
-                  Original Works
+                  Available works
                 </Link>
               </li>
               <li>
                 <Link to="/shop" className={styles.siteFooter__link}>
-                  Merch Shop
+                  Studio editions
                 </Link>
               </li>
               <li>
                 <Link to="/about" className={styles.siteFooter__link}>
-                  About &amp; Vision
+                  The artist
                 </Link>
               </li>
             </ul>
           </div>
 
           <div className={styles.footerNewsletter}>
+            <h3 className={styles.siteFooter__title}>Collector notes</h3>
+            <p>Request new-work previews and exhibition notes from the studio.</p>
             <Newsletter variant="footer" />
           </div>
 
@@ -65,13 +65,13 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
-                  href="https://instagram.com"
+                  href="https://instagram.com/mncaerh_simelane"
                   target="_blank"
                   rel="noreferrer"
                   className={styles.siteFooter__link}
                 >
                   <AtSign className="icon icon--sm" />
-                  Gallery_Noir
+                  @mncaerh_simelane
                 </a>
               </li>
               <li>
@@ -84,8 +84,8 @@ export function SiteFooter() {
         </div>
 
         <div className={styles.siteFooter__meta}>
-          <p>© {new Date().getFullYear()} Gallery Noir. All works protected.</p>
-          <p>Studio based in Pongola · Shipping worldwide</p>
+          <p>© {new Date().getFullYear()} Gallery Noir · Mncedisi Simelane</p>
+          <p>Pongola, KwaZulu-Natal · Worldwide collector support</p>
         </div>
       </div>
     </footer>

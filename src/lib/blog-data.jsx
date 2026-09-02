@@ -1,45 +1,47 @@
 export const blogPosts = [
   {
     slug: 'new-works-in-progress',
-    title: 'New Works in Progress',
+    title: 'New portraits in progress',
     date: '2026-06-15',
-    category: 'Studio Update',
-    excerpt: 'A glimpse into what\'s currently on the easel – new paintings exploring light and texture.',
-    image: '/blog/studio-1.jpg',
+    category: 'Studio update',
+    excerpt: 'A closer look at the yellow portrait series and the layers of ink, charcoal, and colour taking shape in the studio.',
+    image: '/media/studio/artist/artist-at-work-portrait-series.webp',
     content: `
-      <p>The studio has been busy these past few weeks. I'm working on a new series that explores...</p>
-      <p>These pieces are larger than my usual scale, pushing into 60×72 inches...</p>
+      <p>The studio has been busy with a new group of portraits centred on childhood, confidence, and the small details that make a person immediately recognisable.</p>
+      <p>I begin with a loose ink structure before introducing charcoal and acrylic. Yellow has become an important ground in these works: it brings warmth, but it also gives the black line something strong to work against.</p>
       <img
-        src="/blog/studio-2.jpg"
-        alt="Work in progress from the studio, showing canvases, brushes, and layered surfaces in an abstract practice"
+        src="/media/studio/process/mark-making-process-01.webp"
+        alt="Mncedisi Simelane's paint-marked hand beside a portrait in progress"
       />
-      <p>The palette is shifting towards warmer earth tones...</p>
+      <p>I am keeping the revisions visible. Smudges, changes of direction, and handwritten fragments are part of the finished surface because they record how the image found its final form.</p>
     `,
     readTime: '3 min read',
   },
   {
     slug: 'the-merch-process',
-    title: 'The Merch Process – From Canvas to Wearable',
+    title: 'From portrait to wearable edition',
     date: '2026-06-01',
-    category: 'Behind the Scenes',
-    excerpt: 'How original paintings become limited-run apparel and accessories.',
-    image: '/blog/merch-process.jpg',
+    category: 'Process',
+    excerpt: 'How a finished portrait is prepared for a limited tee or tote without flattening the texture and character of the original.',
+    image: '/media/merch/process/portrait-back-print-production.webp',
     content: `
-      <p>Every piece of merch starts as an original painting...</p>
-      <p>The process involves careful scanning, color matching, and small-batch printing...</p>
+      <p>Every studio edition begins with one finished artwork. I test several placements before choosing the crop, scale, and garment colour that give the portrait enough space to breathe.</p>
+      <p>The irregular edges, pen marks, and shifts in tone are intentionally retained. The aim is not to turn the artwork into a logo, but to let the wearable piece carry the same hand-made character as the paper original.</p>
+      <p>Each release is produced in a small batch. That slower rhythm gives the studio time to check print quality and keep the edition connected to the work that inspired it.</p>
     `,
     readTime: '4 min read',
   },
   {
-    slug: 'studio-diary-june',
-    title: 'Studio Diary – June 2026',
+    slug: 'community-exhibition-diary',
+    title: 'A gallery built with community',
     date: '2026-06-20',
-    category: 'Studio Diary',
-    excerpt: 'A month of bold gestures, new materials, and the rhythm of daily practice.',
-    image: '/blog/studio-diary.jpg',
+    category: 'Exhibition diary',
+    excerpt: 'Reflections from an open display where portraits, collectors, friends, and new conversations shared the same space.',
+    image: '/media/studio/exhibitions/community-exhibition-group.webp',
     content: `
-      <p>June has been a month of rediscovery. I've been working with new materials...</p>
-      <p>The studio feels alive with energy and possibility...</p>
+      <p>Showing the work outside the studio changes it. People recognise gestures, places, and expressions that connect the portraits to their own memories.</p>
+      <p>The most valuable part of the day was hearing those stories. The exhibition became less about explaining the work and more about creating room for visitors to bring their own experiences to it.</p>
+      <p>That exchange is now shaping what comes next: more public displays, more drawings made from everyday encounters, and a growing archive that remains rooted in the people around it.</p>
     `,
     readTime: '5 min read',
   },

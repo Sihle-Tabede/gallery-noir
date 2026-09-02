@@ -118,3 +118,10 @@
   background: var(--accent);
   color: var(--accent-foreground);
 }
+.blogPost__state {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  min-height: 65vh;
+  padding-block: clamp(5rem, 11vw, 8rem);
+}

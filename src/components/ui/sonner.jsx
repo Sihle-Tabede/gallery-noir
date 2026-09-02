@@ -7,11 +7,10 @@ import {
   Loader2Icon,
 } from 'lucide-react';
 
-// Hardcode theme to 'light' (or pass as prop if needed)
 const Toaster = ({ ...props }) => {
   return (
     <Sonner
-      theme="light"
+      theme="dark"
       className="toast-host"
       icons={{
         success: <CircleCheckIcon className="icon icon--sm" />,
@@ -20,7 +19,6 @@ const Toaster = ({ ...props }) => {
         error: <OctagonXIcon className="icon icon--sm" />,
         loading: <Loader2Icon className="icon icon--sm icon--spin" />,
       }}
-      style={{}}
       toastOptions={{
         classNames: {
           toast: 'toast',

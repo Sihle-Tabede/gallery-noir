@@ -1,489 +1,128 @@
-/* src/styles/home/MerchPreview.module.css */
-
 .merchPreview {
-  /* global section styles apply */
+  background: var(--surface-deep);
+}
+
+.merchInner {
+  display: grid;
+  gap: 2.75rem;
 }
 
 .merchHeader {
+  display: grid;
+  gap: 1.25rem 3rem;
+}
+
+.merchHeader :global(.eyebrow) {
+  margin-bottom: 0.75rem;
+}
+
+.merchLead {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 1.75;
+}
+
+.loadingState {
+  display: grid;
+  min-height: 26rem;
+  place-items: center;
+}
+
+.merchGrid {
+  display: grid;
+  gap: 2rem 1rem;
+}
+
+.merchCard {
+  display: block;
+}
+
+.merchMedia {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+}
+
+.merchMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.merchCard:hover .merchMedia img {
+  transform: scale(1.045);
+}
+
+.merchIndex {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: 0.3rem 0.45rem;
+  background: var(--surface-overlay);
+  color: var(--muted-foreground);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(8px);
+}
+
+.merchDetails {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
+  padding-top: 0.9rem;
+}
+
+.merchDetails > span:first-child {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.merchTitle {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  line-height: 1.15;
+}
+
+.merchType {
+  color: var(--muted-foreground);
+  font-size: 0.74rem;
+}
+
+.merchPrice {
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 650;
 }
 
 .merchLink {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--foreground);
-  transition: color 160ms ease;
-  text-decoration: none;
+  gap: 0.45rem;
+  width: fit-content;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+  font-weight: 650;
 }
+
 .merchLink:hover {
+  border-color: var(--accent);
   color: var(--accent);
 }
 
-.merchGrid {
-  display: grid;
-  gap: 1.5rem;
-  margin-top: 2.5rem;
-}
-@media (min-width: 40rem) {
-  .merchGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 48rem) {
+  .merchHeader {
+    grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.65fr);
+    align-items: end;
   }
-}
-@media (min-width: 64rem) {
+
   .merchGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* ----- Carousel ----- */
-.carouselWrapper {
-  position: relative;
-  margin-top: 2.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.carouselContainer {
-  flex: 1;
-  overflow: hidden;
-  border-radius: 0.5rem;
-}
-
-.carouselTrack {
-  display: flex;
-  transition: transform 0.4s ease-in-out;
-  will-change: transform;
-}
-
-/* Each card takes 1/3 of the container width (3 items) */
-.carouselTrack .merchCard {
-  flex: 0 0 calc(100% / 3);
-  max-width: calc(100% / 3);
-  margin: 0 0.5rem;
-}
-
-.carouselButton {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--foreground);
-  color: var(--background);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
-  z-index: 2;
-}
-
-.carouselButton:hover {
-  background: var(--accent);
-  color: var(--background);
-  transform: scale(1.05);
-}
-
-.carouselButton:disabled {
-  opacity: 0.3;
-  pointer-events: none;
-}
-
-/* Dots indicator */
-.carouselDots {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--border);
-  border: none;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
-}
-
-.dotActive {
-  background: var(--accent);
-  transform: scale(1.3);
-}
-
-/* Responsive: show 2 items on medium screens, 1 on small */
-@media (max-width: 64rem) {
-  .carouselTrack .merchCard {
-    flex: 0 0 calc(100% / 2);
-    max-width: calc(100% / 2);
-  }
-}
-
-@media (max-width: 40rem) {
-  .carouselTrack .merchCard {
-    flex: 0 0 100%;
-    max-width: 100%;
-  }
-  .carouselButton {
-    width: 36px;
-    height: 36px;
-  }
-  .carouselButton svg {
-    width: 20px;
-    height: 20px;
-  }
-}
-
-/* Carousel */
-.carouselWrapper {
-  position: relative;
-  margin-top: 2.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.carouselContainer {
-  flex: 1;
-  overflow: hidden;
-  border-radius: 0.5rem;
-}
-
-.carouselTrack {
-  display: flex;
-  transition: transform 0.4s ease-in-out;
-  will-change: transform;
-}
-
-/* Each card takes 1/3 of the container */
-.carouselTrack .merchCard {
-  flex: 0 0 calc(100% / 3);
-  max-width: calc(100% / 3);
-  margin: 0 0.5rem;
-}
-
-.carouselButton {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--foreground);
-  color: var(--background);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
-  z-index: 2;
-}
-
-.carouselButton:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--background);
-  transform: scale(1.05);
-}
-
-.carouselButton:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-/* Dots */
-.carouselDots {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--border);
-  border: none;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
-}
-
-.dotActive {
-  background: var(--accent);
-  transform: scale(1.3);
-}
-
-/* Responsive – 2 items on tablet, 1 on mobile */
-@media (max-width: 64rem) {
-  .carouselTrack .merchCard {
-    flex: 0 0 calc(100% / 2);
-    max-width: calc(100% / 2);
-  }
-}
-
-@media (max-width: 40rem) {
-  .carouselTrack .merchCard {
-    flex: 0 0 100%;
-    max-width: 100%;
-  }
-  .carouselButton {
-    width: 36px;
-    height: 36px;
-  }
-  .carouselButton svg {
-    width: 20px;
-    height: 20px;
-  }
-}
-
-.merchCard {
-  display: block;
-  background: var(--card-bg, #fff);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  overflow: hidden;
-  transition: box-shadow 200ms ease, transform 200ms ease;
-  cursor: pointer;
-}
-.merchCard:hover {
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
-}
-
-.merchCard__image {
-  transition: transform 300ms ease;
-  border-radius: 0.5rem 0.5rem 0 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.merchCard:hover .merchCard__image {
-  transform: scale(1.04);
-}
-
-.merchCard__details {
-  padding: 0.85rem 1rem 0.5rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-.merchCard__title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 1.1rem;
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--foreground);
-}
-.merchCard__price {
-  font-size: 0.95rem;
-  color: var(--muted-foreground);
-  margin: 0;
-}
-.merchCard__type {
-  padding: 0 1rem 1rem 1rem;
-  color: var(--muted-foreground);
-  font-size: 0.85rem;
-  text-transform: capitalize;
-  margin: 0;
-  letter-spacing: 0.02em;
-}
-
-.dialogOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(6px);        /* 👈 adds blur */
-  -webkit-backdrop-filter: blur(6px); /* Safari support */
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-}
-
-/* ----- Modal styles – smaller & elegant ----- */
-.dialogOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem; /* keep some margin */
-}
-
-.dialogPanel {
-  position: relative;
-  z-index: 1001;
-  max-width: 850px;   /* 👈 about 850px – fits your design */
-  width: 100%;
-  max-height: 80vh;   /* not too tall */
-  background: var(--background);
-  border-radius: 0.75rem;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-  overflow: hidden;
-  outline: none;
-  display: flex;
-  flex-direction: column; /* fallback */
-}
-
-/* Two‑column layout */
-.modalLayout {
-  display: flex;
-  flex-wrap: wrap;
-  height: 100%;
-  max-height: 80vh;
-}
-
-/* Left: image – fills its container */
-.modalMedia {
-  flex: 0 0 45%;      /* take 45% of the panel */
-  min-height: 280px;   /* ensures a decent height */
-  max-height: 80vh;
-  overflow: hidden;
-  background: var(--card-bg);
-}
-
-.modalMedia img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;   /* perfectly fills the area */
-  display: block;
-}
-
-/* Right: product details */
-.modalContent {
-  flex: 1 1 55%;
-  padding: 2rem 1.8rem 2rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow-y: auto;
-  max-height: 80vh;
-}
-
-/* Typography – slightly smaller for elegance */
-.modalTitle {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 1.6rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.modalPrice {
-  font-size: 1.1rem;
-  color: var(--muted-foreground);
-  margin: 0.25rem 0;
-}
-
-.modalCategory {
-  text-transform: capitalize;
-  color: var(--muted-foreground);
-  font-size: 0.9rem;
-  margin: 0.25rem 0;
-}
-
-.modalDescription {
-  margin-top: 0.75rem;
-  line-height: 1.6;
-  color: var(--muted-foreground);
-  font-size: 0.95rem;
-}
-
-.modalMaterial,
-.modalSize {
-  margin: 0.2rem 0;
-  font-size: 0.9rem;
-}
-
-.modalFooter {
-  margin-top: auto;
-  padding-top: 1.25rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-}
-
-.modalStatus {
-  display: inline-block;
-  padding: 0.2rem 0.8rem;
-  border-radius: 2rem;
-  background: var(--accent-bg, #eef);
-  color: var(--accent, #333);
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.modalShopLink {
-  font-weight: 600;
-  color: var(--accent);
-  text-decoration: none;
-  font-size: 0.9rem;
-  transition: color 0.2s;
-}
-.modalShopLink:hover {
-  text-decoration: underline;
-}
-
-/* Close button – subtle */
-.dialogClose {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
-  z-index: 1002;
-  background: rgba(0, 0, 0, 0.3);
-  border: none;
-  cursor: pointer;
-  color: #fff;
-  padding: 0.35rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  transition: background 0.2s;
-}
-.dialogClose:hover {
-  background: rgba(0, 0, 0, 0.6);
-}
-.dialogClose:focus-visible {
-  outline: 2px solid var(--accent);
-}
-
-/* Responsive: stack on smaller screens */
-@media (max-width: 40rem) {
-  .dialogOverlay {
-    padding: 1rem;
-  }
-  .dialogPanel {
-    max-width: 95vw;
-    max-height: 90vh;
-    border-radius: 0.5rem;
-  }
-  .modalLayout {
-    flex-direction: column;
-  }
-  .modalMedia {
-    flex: 0 0 40vh;
-    min-height: 200px;
-    max-height: 40vh;
-  }
-  .modalContent {
-    padding: 1.5rem;
-    max-height: 60vh;
-  }
-  .modalTitle {
-    font-size: 1.3rem;
   }
 }

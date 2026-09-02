@@ -4,6 +4,7 @@
 .contactPage__layout {
   display: grid;
   gap: 2.5rem;
+  padding-block: clamp(3rem, 8vw, 6rem);
 }
 
 @media (min-width: 64rem) {
@@ -20,6 +21,8 @@
 }
 
 .contactPage__details {
+  display: grid;
+  gap: 1.25rem;
   margin-top: 0.35rem;
 }
 
@@ -35,9 +38,10 @@
   width: 2.75rem;
   height: 2.75rem;
   flex: none;
-  border-radius: 999px;
-  background: var(--secondary);
-  color: var(--secondary-foreground);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--accent);
 }
 
 .contactPage__meta {
@@ -48,8 +52,7 @@
   padding: 1.25rem;
   border: 1px solid var(--border);
   background: var(--card);
-  border-radius: 1rem;
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius);
 }
 
 /* --- Form column --- */
@@ -60,8 +63,7 @@
   padding: 1.25rem;
   border: 1px solid var(--border);
   background: var(--card);
-  border-radius: 1rem;
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius);
 }
 
 .contactPage__row {
@@ -86,8 +88,8 @@
   width: 100%;
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--input);
-  border-radius: 0.7rem;
-  background: color-mix(in oklab, var(--card) 70%, var(--background));
+  border-radius: var(--radius);
+  background-color: rgba(255, 255, 255, 0.025);
   color: var(--foreground);
   font-size: 0.95rem;
   appearance: none;
@@ -109,6 +111,16 @@
 }
 
 /* --- Page wrapper --- */
-.contactPage {
-  /* no extra styles needed, .section handles padding */
+.contactPage { min-height: 100vh; }
+.contactPage__noteTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.contactPage__noteText {
+  margin: 0.65rem 0 0;
+  color: var(--muted-foreground);
+  line-height: 1.75;
 }

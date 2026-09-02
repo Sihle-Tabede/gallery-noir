@@ -1,32 +1,18 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { Send } from 'lucide-react';
 import styles from '../../styles/ui/Newsletter.module.css';
 
 export function Newsletter({ variant = 'footer', className = '' }) {
   const [email, setEmail] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!email) return;
 
-    setIsSubmitting(true);
-    
-    // Simulate API call – replace with your actual endpoint
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      toast.success('You\'re in! 🎨', {
-        description: 'Welcome to the Gallery Noir studio list. Pongolas and early access, straight to your inbox.',
-      });
-      setEmail('');
-    } catch {
-      toast.error('Something went wrong', {
-        description: 'Please try again or contact us directly.',
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    const subject = encodeURIComponent('Join the Gallery Noir collector list');
+    const body = encodeURIComponent(`Please add ${email} to the Gallery Noir collector list.`);
+    window.location.href = `mailto:studio@gallerynoir.art?subject=${subject}&body=${body}`;
+    setEmail('');
   };
 
   const isFooter = variant === 'footer';
@@ -49,14 +35,13 @@ export function Newsletter({ variant = 'footer', className = '' }) {
           placeholder="Enter your email"
           required
           className={styles.newsletterInput}
-          disabled={isSubmitting}
         />
         <button
           type="submit"
           className={styles.newsletterButton}
-          disabled={isSubmitting}
+          aria-label="Request to join the collector list"
         >
-          {isSubmitting ? '…' : <Send size={18} />}
+          <Send size={18} />
         </button>
       </form>
     </div>

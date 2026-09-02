@@ -1,237 +1,152 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { getFeaturedArtworks } from "../../api/services"; // ✅ Added
-import styles from "../../styles/home/FeaturedWork.module.css";
-import { WishlistButton } from "../ui/wishlist-button";
-import { LoadingSpinner } from "../ui/loading-spinner";
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { getFeaturedArtworks } from '../../api/services';
+import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
+import { InquiryDialog } from './inquiry-dialog';
+import { LoadingSpinner } from '../ui/loading-spinner';
+import { WishlistButton } from '../ui/wishlist-button';
+import styles from '../../styles/home/FeaturedWork.module.css';
+
+const ITEMS_PER_PAGE = 4;
 
 export function FeaturedWork() {
   const [artworks, setArtworks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const itemsPerPage = 4;
   const [currentPage, setCurrentPage] = useState(0);
   const [selectedArt, setSelectedArt] = useState(null);
 
-  // ✅ Fetch featured artworks from API
   useEffect(() => {
-    const fetchFeatured = async () => {
-      try {
-        const data = await getFeaturedArtworks(12); // Fetch 12, we'll paginate
-        setArtworks(data);
-      } catch (err) {
-        console.error('Featured fetch error:', err);
-        setError('Failed to load featured works');
-      } finally {
-        setLoading(false);
-      }
+    let active = true;
+
+    getFeaturedArtworks(12)
+      .then((items) => active && setArtworks(items))
+      .finally(() => active && setLoading(false));
+
+    return () => {
+      active = false;
     };
-    fetchFeatured();
   }, []);
 
-  const totalItems = artworks.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
-  const startIndex = currentPage * itemsPerPage;
-  const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
-  const currentItems = artworks.slice(startIndex, endIndex);
-
-  const goToPrev = () => {
-    setCurrentPage((prev) => Math.max(prev - 1, 0));
-  };
-
-  const goToNext = () => {
-    setCurrentPage((prev) => Math.min(prev + 1, totalPages - 1));
-  };
-
-  const openModal = (art) => setSelectedArt(art);
-  const closeModal = () => setSelectedArt(null);
-
-  const isFirstPage = currentPage === 0;
-  const isLastPage = currentPage === totalPages - 1;
-  const showNav = totalPages > 1 && !loading;
-
-  if (loading) {
-    return (
-      <section className="section section--divider feature-section">
-        <div className="container container--wide section--lg" style={{ textAlign: 'center' }}>
-          <LoadingSpinner message="Loading featured work..." />
-        </div>
-      </section>
-    );
-  }
-
-  if (error) {
-    return (
-      <section className="section section--divider feature-section">
-        <div className="container container--wide section--lg" style={{ textAlign: 'center' }}>
-          <p className="error-message">{error}</p>
-        </div>
-      </section>
-    );
-  }
+  const totalPages = Math.max(1, Math.ceil(artworks.length / ITEMS_PER_PAGE));
+  const currentItems = artworks.slice(
+    currentPage * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE + ITEMS_PER_PAGE,
+  );
 
   return (
     <>
-      <section className="section section--divider feature-section">
-        <div className="container container--wide section--lg">
-          {/* Header */}
+      <section className="section--divider">
+        <div className={`container container--wide section--lg ${styles.featureSection}`}>
           <div className={styles.featureHeader}>
             <div>
               <p className="eyebrow">Selected work</p>
-              <h2 className="feature-section__title">
-                Recent paintings &amp; drawings
-              </h2>
+              <h2 className="feature-section__title">Recent paintings &amp; drawings</h2>
             </div>
             <Link to="/gallery" className={styles.featureLink}>
-              See all work
+              View the full archive
               <ArrowUpRight className="icon icon--sm" />
             </Link>
           </div>
 
-          {/* Grid */}
-          <div className={styles.featureGrid}>
-            {currentItems.map((art) => (
-              <button
-                key={art.id || art.slug}
-                onClick={() => openModal(art)}
-                className={styles.featureCard}
-              >
-                <div
-                  className="media-frame media-frame--portrait"
-                  style={{ position: "relative" }}
-                >
-                  <img
-                    src={art.image_url || "/placeholder.svg"}
-                    alt={`${art.title} — ${art.category || 'Artwork'}. ${art.description}`}
-                    className={`media-frame__image ${styles.featureCard__image}`}
-                  />
-                  <WishlistButton
-                    slug={art.id || art.slug}
-                    className={styles.wishlistOverlay}
-                    size="small"
-                  />
-                </div>
-                <div
-                  className="stack stack--xs"
-                  style={{ marginTop: "0.85rem" }}
-                >
-                  <p className={styles.featureCard__title}>{art.title}</p>
-                  <p className={styles.featureCard__meta}>
-                    {art.category || 'Artwork'} · {art.year || '2026'}
-                  </p>
-                </div>
-                <p
-                  className={styles.featureCard__meta}
-                  style={{ textTransform: "capitalize", marginTop: "0.35rem" }}
-                >
-                  ${art.price}
-                </p>
-              </button>
-            ))}
-          </div>
+          {loading ? (
+            <div className={styles.loadingState}>
+              <LoadingSpinner message="Preparing the collection…" />
+            </div>
+          ) : (
+            <div className={styles.featureGrid}>
+              {currentItems.map((art, index) => (
+                <article key={art.slug} className={styles.featureCard}>
+                  <div className={styles.featureMedia}>
+                    <button
+                      type="button"
+                      className={styles.featureImageButton}
+                      onClick={() => setSelectedArt(art)}
+                      aria-label={`View details for ${art.title}`}
+                    >
+                      <img
+                        src={art.image}
+                        alt={`${art.title}, ${art.medium}, ${art.year}`}
+                        className={styles.featureCard__image}
+                        loading={index < 4 ? 'eager' : 'lazy'}
+                      />
+                    </button>
+                    <span className={styles.featureNumber}>{String(index + 1 + currentPage * ITEMS_PER_PAGE).padStart(2, '0')}</span>
+                    <WishlistButton slug={art.slug} className={styles.wishlistOverlay} size="small" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedArt(art)}
+                    className={styles.featureDetails}
+                  >
+                    <span>
+                      <span className={styles.featureCard__title}>{art.title}</span>
+                      <span className={styles.featureCard__meta}>{art.medium} · {art.year}</span>
+                    </span>
+                    <span className={styles.featureCard__price}>{art.price}</span>
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
 
-          {/* Centered Navigation */}
-          {showNav && (
-            <div className={styles.navContainer}>
-              <button
-                onClick={goToPrev}
-                disabled={isFirstPage}
-                aria-label="Previous artworks"
-                className="button button--icon button--outline"
-              >
-                <ChevronLeft className="icon icon--md" />
-              </button>
-              <button
-                onClick={goToNext}
-                disabled={isLastPage}
-                aria-label="Next artworks"
-                className="button button--icon button--outline"
-              >
-                <ChevronRight className="icon icon--md" />
-              </button>
+          {totalPages > 1 && (
+            <div className={styles.pagination}>
+              <span>{String(currentPage + 1).padStart(2, '0')} / {String(totalPages).padStart(2, '0')}</span>
+              <div className={styles.paginationActions}>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.max(0, page - 1))}
+                  disabled={currentPage === 0}
+                  aria-label="Previous artworks"
+                  className="button button--icon button--outline"
+                >
+                  <ChevronLeft className="icon icon--md" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((page) => Math.min(totalPages - 1, page + 1))}
+                  disabled={currentPage === totalPages - 1}
+                  aria-label="Next artworks"
+                  className="button button--icon button--outline"
+                >
+                  <ChevronRight className="icon icon--md" />
+                </button>
+              </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* Modal – using your existing global dialog/gallery classes */}
-      {selectedArt && (
-        <>
-          <div
-            className="dialog__overlay"
-            onClick={closeModal}
-            style={{ zIndex: 100 }}
-          />
-          <div
-            className="dialog__panel dialog__panel--wide"
-            style={{ zIndex: 101 }}
-          >
-            <button
-              className="button button--icon dialog__close"
-              onClick={closeModal}
-              aria-label="Close modal"
-            >
-              <X className="icon" />
-            </button>
-
+      <Dialog open={Boolean(selectedArt)} onOpenChange={(open) => !open && setSelectedArt(null)}>
+        <DialogContent className="dialog__panel--wide dialog__panel--flush">
+          {selectedArt && (
             <div className="gallery-modal__layout">
               <div className="gallery-modal__media">
-                <img
-                  src={selectedArt.image_url || "/placeholder.svg"}
-                  alt={`${selectedArt.title} — ${selectedArt.category || 'Artwork'}. ${selectedArt.description}`}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                  }}
-                />
+                <img src={selectedArt.image} alt={`${selectedArt.title}, ${selectedArt.medium}`} />
               </div>
               <div className="gallery-modal__content">
-                <h3
-                  className="gallery-card__title"
-                  style={{
-                    margin: 0,
-                    fontFamily: "var(--font-heading)",
-                    fontSize: "1.5rem",
-                    fontWeight: 600,
-                  }}
-                >
-                  {selectedArt.title}
-                </h3>
-                <p
-                  className="gallery-card__meta"
-                  style={{ margin: "0.25rem 0" }}
-                >
-                  {selectedArt.category || 'Artwork'} · {selectedArt.year || '2026'}
-                </p>
-                <p
-                  className="gallery-card__meta"
-                  style={{ textTransform: "capitalize", margin: "0.25rem 0" }}
-                >
-                  ${selectedArt.price}
-                </p>
-                {selectedArt.description && (
-                  <p
-                    style={{
-                      marginTop: "0.75rem",
-                      lineHeight: 1.6,
-                      color: "var(--muted-foreground)",
-                    }}
-                  >
-                    {selectedArt.description}
-                  </p>
-                )}
+                <p className="gallery-modal__eyebrow">Selected work · {selectedArt.year}</p>
+                <DialogTitle className="gallery-modal__title">{selectedArt.title}</DialogTitle>
+                <p className="gallery-modal__meta">{selectedArt.medium} · {selectedArt.dimensions}</p>
+                <p className="gallery-modal__description">{selectedArt.description}</p>
                 <div className="gallery-modal__footer">
-                  <span className="gallery-modal__status">
-                    Status: {selectedArt.is_available !== false ? 'Available' : 'Sold'}
-                  </span>
+                  <div>
+                    <div className="gallery-modal__price">{selectedArt.price}</div>
+                    <div className="gallery-modal__status">{selectedArt.status}</div>
+                  </div>
+                  <InquiryDialog
+                    itemTitle={selectedArt.title}
+                    itemMeta={`${selectedArt.medium} · ${selectedArt.dimensions} · ${selectedArt.price}`}
+                    triggerLabel={selectedArt.status === 'available' ? 'Inquire to collect' : 'Ask about editions'}
+                    triggerVariant={selectedArt.status === 'available' ? 'default' : 'outline'}
+                  />
                 </div>
               </div>
             </div>
-          </div>
-        </>
-      )}
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

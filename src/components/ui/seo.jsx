@@ -3,10 +3,9 @@ import { Helmet } from 'react-helmet-async';
 const defaultMetadata = {
   title: 'Gallery Noir – Contemporary Art by Mncedisi Simelane',
   description: 'Original paintings, drawings and wearable art by South African artist Mncedisi Simelane.',
-  image: '/og-image.jpg',
   url: 'https://gallery-noir.art',
   siteName: 'Gallery Noir',
-  twitterHandle: '@gallerynoir',
+  twitterHandle: '@mncaerh_simelane',
 };
 
 export function SEO({ 
@@ -20,8 +19,28 @@ export function SEO({
 }) {
   const metaTitle = title ? `${title} – Gallery Noir` : defaultMetadata.title;
   const metaDescription = description || defaultMetadata.description;
-  const metaImage = image || defaultMetadata.image;
   const metaUrl = url || defaultMetadata.url;
+  const metaImage = image
+    ? image.startsWith('http') ? image : `${defaultMetadata.url}${image}`
+    : null;
+
+  const structuredData = article
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: title,
+        description: metaDescription,
+        datePublished: article.publishedTime,
+        author: { '@type': 'Person', name: article.author || 'Mncedisi Simelane' },
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'ArtGallery',
+        name: defaultMetadata.siteName,
+        description: metaDescription,
+        url: metaUrl,
+        artist: { '@type': 'Person', name: 'Mncedisi Simelane' },
+      };
 
   return (
     <Helmet>
@@ -31,15 +50,15 @@ export function SEO({
 
       <meta property="og:title" content={metaTitle} />
       <meta property="og:description" content={metaDescription} />
-      <meta property="og:image" content={metaImage} />
+      {metaImage && <meta property="og:image" content={metaImage} />}
       <meta property="og:url" content={metaUrl} />
       <meta property="og:type" content={type} />
       <meta property="og:site_name" content={defaultMetadata.siteName} />
 
-      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:card" content={metaImage ? 'summary_large_image' : 'summary'} />
       <meta name="twitter:title" content={metaTitle} />
       <meta name="twitter:description" content={metaDescription} />
-      <meta name="twitter:image" content={metaImage} />
+      {metaImage && <meta name="twitter:image" content={metaImage} />}
       {defaultMetadata.twitterHandle && (
         <meta name="twitter:site" content={defaultMetadata.twitterHandle} />
       )}
@@ -52,27 +71,7 @@ export function SEO({
       )}
 
       <script type="application/ld+json">
-        {JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'ArtGallery',
-          name: defaultMetadata.siteName,
-          description: metaDescription,
-          url: metaUrl,
-          image: metaImage,
-          artist: {
-            '@type': 'Person',
-            name: 'Mncedisi Simelane',
-          },
-          ...(article && {
-            '@type': 'Article',
-            headline: title,
-            datePublished: article.publishedTime,
-            author: {
-              '@type': 'Person',
-              name: article.author || 'Mncedisi Simelane',
-            },
-          }),
-        })}
+        {JSON.stringify(structuredData)}
       </script>
 
       {children}

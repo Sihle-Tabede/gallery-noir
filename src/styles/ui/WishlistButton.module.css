@@ -5,7 +5,7 @@
   background: transparent;
   color: var(--muted-foreground);
   cursor: pointer;
-  transition: color 0.2s, transform 0.2s;
+  transition: color 160ms ease, transform 160ms ease;
   padding: 0.25rem;
 }
 
@@ -19,11 +19,11 @@
 }
 
 .wishlistButtonActive {
-  color: #e74c3c;
+  color: var(--accent);
 }
 
 .wishlistButtonActive:hover {
-  color: #c0392b;
+  color: #ddb678;
 }
 
 .wishlistButton[data-size='small'] {

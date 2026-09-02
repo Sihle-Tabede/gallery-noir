@@ -1,106 +1,133 @@
-
-/* --- Hero Container --- */
 .hero {
-  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
 }
 
-/* --- Inner Layout (grid + spacing) --- */
+.hero::after {
+  content: 'NOIR';
+  position: absolute;
+  right: -0.03em;
+  bottom: -0.2em;
+  z-index: -1;
+  color: rgba(255, 255, 255, 0.025);
+  font-family: var(--font-heading);
+  font-size: clamp(10rem, 28vw, 28rem);
+  line-height: 0.72;
+  letter-spacing: -0.08em;
+  pointer-events: none;
+}
+
 .heroInner {
   display: grid;
-  gap: 2.5rem;
-  padding-block: 3.5rem;
+  gap: 3rem;
+  min-height: calc(100svh - 5rem);
+  padding-block: clamp(3rem, 7vw, 6rem);
 }
 
-@media (min-width: 48rem) {
-  .heroInner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-    padding-block: 5rem;
-  }
-}
-
-/* --- Copy Column --- */
 .heroCopy {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  justify-content: center;
+  gap: 1.35rem;
 }
 
-/* --- Badge (above title) --- */
+.heroIndex {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--muted-foreground);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .heroBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
   width: fit-content;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.45rem 0.8rem;
+  margin: 1.75rem 0 0;
+  color: var(--accent);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--muted-foreground);
 }
 
-/* --- Lead text --- */
 .heroLead {
-  max-width: 32rem;
-  font-size: 1.1rem;
+  max-width: 35rem;
   margin: 0;
-  color: color-mix(in oklab, var(--foreground) 70%, var(--background));
+  color: var(--muted-foreground);
+  font-size: clamp(1rem, 2vw, 1.12rem);
   line-height: 1.8;
 }
 
-/* --- Action Buttons Container --- */
 .heroActions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  padding-top: 0.35rem;
+  padding-top: 0.5rem;
 }
 
 .heroShopButton {
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.018);
 }
 
-.heroShopButton:hover,
-.heroShopButton:focus-visible {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px rgba(246, 145, 73, 0.12);
-}
-
-/* --- Media Column --- */
 .heroMedia {
   position: relative;
+  align-self: center;
 }
 
-/* --- Image Frame --- */
 .heroFrame {
-  border-radius: 1rem;
-  box-shadow: var(--shadow-md);
+  aspect-ratio: 4 / 5.2;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-lg);
 }
 
-/* --- Floating Caption --- */
+.heroFrame img {
+  filter: saturate(0.88) contrast(1.04);
+}
+
 .heroCaption {
   position: absolute;
-  left: -0.6rem;
-  bottom: -0.75rem;
-  display: none;
-  min-width: 11rem;
+  right: -1px;
+  bottom: -1px;
+  min-width: 13rem;
   padding: 1rem 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.85rem;
-  background: var(--card);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-overlay);
+  backdrop-filter: blur(16px);
 }
 
-@media (min-width: 42rem) {
-  .heroCaption {
-    display: block;
+.heroCaptionTitle,
+.heroCaptionMeta {
+  margin: 0;
+}
+
+.heroCaptionTitle {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+}
+
+.heroCaptionMeta {
+  margin-top: 0.15rem;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 52rem) {
+  .heroInner {
+    grid-template-columns: minmax(0, 1.08fr) minmax(22rem, 0.72fr);
+    align-items: center;
+  }
+
+  .heroMedia {
+    width: min(100%, 31rem);
+    justify-self: end;
   }
 }
 
+@media (max-width: 35rem) {
+  .heroActions :global(.button) {
+    width: 100%;
+  }
+}

@@ -1,16 +1,54 @@
-# React + Vite
+# Gallery Noir
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Gallery Noir is the digital studio of South African artist Mncedisi Simelane. The site presents the full artwork archive, available originals, studio editions, journal entries, collector inquiries and account access in one responsive React application.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+The application opens at `http://localhost:5173`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Connect the API
 
-## Expanding the ESLint configuration
+Copy `.env.example` to `.env` and set the backend URL:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Without an API URL, the public artwork and product catalogue uses the bundled studio data so every visitor still sees a complete portfolio. Authentication and form submissions require the backend.
+
+## Quality checks
+
+```bash
+npm run lint
+npm run build
+```
+
+## Main routes
+
+- `/` — studio home
+- `/gallery` — full artwork archive
+- `/marketplace` — available original works
+- `/shop` — studio editions
+- `/about` — artist profile and practice
+- `/blog` — journal
+- `/contact` — studio contact
+- `/login` and `/register` — collector accounts
+
+## Project structure
+
+- `src/app` — route-level pages
+- `src/components` — shared interface and home sections
+- `src/styles` — global design tokens and scoped CSS modules
+- `src/api` — API client, catalogue normalization and resilient fallbacks
+- `src/lib` — local artwork, product and journal data
+- `public/media/artworks` — portraits, narratives, places, sketchbook, and gestural works
+- `public/media/merch` — product, lifestyle campaign, and production imagery
+- `public/media/studio` — artist, exhibition, installation, process, and editorial photography
+- `docs/media-manifest.csv` — authoritative map from each supplied source image to its reviewed title and final path
+
+The media library contains one optimized WebP file per retained image. Timestamp filenames and exact duplicate uploads are not included in the final collection.

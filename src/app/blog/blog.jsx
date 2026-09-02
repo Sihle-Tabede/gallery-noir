@@ -9,12 +9,12 @@ export default function BlogPage() {
   return (
     <>
       <SEO
-        title="Studio Journal – Artist Blog"
+        title="Studio journal"
         description="Behind-the-scenes studio updates, process notes, and new works from the Gallery Noir studio."
         url="https://gallery-noir.art/blog"
       />
       <PageHeader
-        eyebrow="Studio Journal"
+        eyebrow="Studio journal"
         title="Notes from the studio"
         description="Behind-the-scenes updates, process notes, and new works — straight from the easel."
       />
@@ -26,7 +26,7 @@ export default function BlogPage() {
               <Link to={`/blog/${post.slug}`} className={styles.blogPage__link}>
                 <div className={styles.blogPage__image}>
                   <img
-                    src={post.image || '/placeholder.svg'}
+                    src={post.image || '/media/artworks/portraits/fragmented-gaze.webp'}
                     alt={post.title}
                     loading="lazy"
                   />
@@ -38,7 +38,7 @@ export default function BlogPage() {
                   <div className={styles.blogPage__meta}>
                     <span className={styles.blogPage__date}>
                       <Calendar size={14} />
-                      {new Date(post.date).toLocaleDateString('en-US', {
+                      {new Date(post.date).toLocaleDateString('en-ZA', {
                         month: 'long',
                         day: 'numeric',
                         year: 'numeric',

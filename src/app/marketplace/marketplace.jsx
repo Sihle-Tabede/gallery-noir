@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { SEO } from '../../components/ui/seo';
 import { PageHeader } from '../../components/home/page-header';
 import { InquiryDialog } from '../../components/home/inquiry-dialog';
-import { getArtworks } from '../../api/services'; // ✅ Added
+import { getArtworks } from '../../api/services';
 import styles from '../../styles/app/MarketplacePage.module.css';
 import { WishlistButton } from '../../components/ui/wishlist-button';
 import { ImageLightbox } from '../../components/ui/image-lightbox';
@@ -11,25 +11,19 @@ import { LoadingSpinner } from '../../components/ui/loading-spinner';
 export default function MarketplacePage() {
   const [artworks, setArtworks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [allCategories, setAllCategories] = useState(['All']);
 
-  // ✅ Fetch artworks from API
   useEffect(() => {
     const fetchArtworks = async () => {
       try {
         const data = await getArtworks();
         setArtworks(data);
-        // Extract unique categories
-        const categories = ['All', ...new Set(data.map((a) => a.category || 'Artwork'))];
+        const categories = ['All', ...new Set(data.map((a) => a.category))];
         setAllCategories(categories);
-      } catch (err) {
-        console.error('Artworks fetch error:', err);
-        setError('Failed to load artworks');
       } finally {
         setLoading(false);
       }
@@ -38,13 +32,13 @@ export default function MarketplacePage() {
   }, []);
 
   const filteredArtworks = artworks.filter((art) => {
-    const matchesCategory = categoryFilter === 'All' || (art.category || 'Artwork') === categoryFilter;
+    const matchesCategory = categoryFilter === 'All' || art.category === categoryFilter;
     const matchesStatus = statusFilter === 'All' || 
-      (statusFilter === 'available' ? art.is_available : !art.is_available);
+      art.status === statusFilter;
     return matchesCategory && matchesStatus;
   });
 
-  const allImages = filteredArtworks.map((art) => art.image_url || '/placeholder.svg');
+  const allImages = filteredArtworks.map((art) => art.image);
 
   const openLightbox = (index) => {
     setLightboxIndex(index);
@@ -53,16 +47,8 @@ export default function MarketplacePage() {
 
   if (loading) {
     return (
-      <div className="container section" style={{ textAlign: 'center', paddingTop: '6rem' }}>
-        <LoadingSpinner message="Loading marketplace..." />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="container section" style={{ textAlign: 'center', paddingTop: '6rem' }}>
-        <p className="error-message">{error}</p>
+      <div className={styles.marketplacePage__state}>
+        <LoadingSpinner message="Preparing available works…" />
       </div>
     );
   }
@@ -70,14 +56,14 @@ export default function MarketplacePage() {
   return (
     <>
       <SEO
-        title="Marketplace – Original Works for Sale"
+        title="Available original works"
         description="One-of-a-kind paintings and drawings available to collect directly from the artist's studio. Each piece includes a certificate of authenticity."
         url="https://gallery-noir.art/marketplace"
       />
       <PageHeader
         eyebrow="Marketplace"
-        title="Original works for sale"
-        description="One-of-a-kind paintings and drawings available to collect. Prices include a certificate of authenticity; shipping and framing quoted on inquiry."
+        title="Available original works"
+        description="One-of-a-kind paintings and drawings ready to collect. Every original includes a signed certificate of authenticity; delivery and framing are quoted personally."
       />
 
       <div className="container container--wide section">
@@ -95,7 +81,7 @@ export default function MarketplacePage() {
                   categoryFilter === cat ? styles.marketplacePage__filterChipActive : ''
                 }`}
               >
-                {cat}
+                {cat === 'All' ? 'All' : cat.charAt(0).toUpperCase() + cat.slice(1)}
               </button>
             ))}
           </div>
@@ -125,26 +111,26 @@ export default function MarketplacePage() {
             filteredArtworks.map((art, index) => { 
               const isAvailable = art.is_available !== undefined ? art.is_available : true;
               return (
-                <div
-                  key={art.id}
+                <article
+                  key={art.slug}
                   className={styles.marketplacePage__item}
-                  onClick={() => openLightbox(index)} 
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && openLightbox(index)} 
                 >
-                  <div 
-                    className={`media-frame media-frame--portrait ${styles.marketplacePage__media}`} 
-                    style={{ position: 'relative' }}
-                  >
-                    <img
-                      src={art.image_url || '/placeholder.svg'}
-                      alt={`${art.title}, ${art.category || 'Artwork'}`}
-                      className={`media-frame__image ${styles.marketplacePage__image}`}
-                      loading="lazy"
-                    />
+                  <div className={`media-frame media-frame--portrait ${styles.marketplacePage__media}`}>
+                    <button
+                      type="button"
+                      className={styles.marketplacePage__imageButton}
+                      onClick={() => openLightbox(index)}
+                      aria-label={`View ${art.title} full screen`}
+                    >
+                      <img
+                        src={art.image}
+                        alt={`${art.title}, ${art.medium}`}
+                        className={`media-frame__image ${styles.marketplacePage__image}`}
+                        loading="lazy"
+                      />
+                    </button>
                     <WishlistButton
-                      slug={art.id}
+                      slug={art.slug}
                       className={styles.wishlistOverlay}
                       size="small"
                     />
@@ -163,21 +149,21 @@ export default function MarketplacePage() {
                       </span>
                     </div>
                     <p className={styles.marketplacePage__meta}>
-                      {art.category || 'Artwork'} · {art.year || '2026'}
+                      {art.medium} · {art.year}
                     </p>
                     <p className={styles.marketplacePage__description}>{art.description}</p>
                   </div>
 
                   <div className={styles.marketplacePage__actions}>
-                    <span className={styles.marketplacePage__price}>${art.price}</span>
+                    <span className={styles.marketplacePage__price}>{art.price}</span>
                     <InquiryDialog
                       itemTitle={art.title}
-                      itemMeta={`${art.category || 'Artwork'} · $${art.price}`}
+                      itemMeta={`${art.medium} · ${art.dimensions} · ${art.price}`}
                       triggerLabel={isAvailable ? 'Inquire to buy' : 'Join waitlist'}
                       triggerVariant={isAvailable ? 'default' : 'outline'}
                     />
                   </div>
-                </div>
+                </article>
               );
             })
           )}

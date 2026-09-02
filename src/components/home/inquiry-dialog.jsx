@@ -1,16 +1,17 @@
-import { useState } from 'react';
-import { X } from 'lucide-react';
+import { useId, useState } from 'react';
 import { toast } from 'sonner';
-import { submitInquiry } from '../../api/services'; // ✅ Added
+import { submitInquiry } from '../../api/services';
+import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import styles from '../../styles/home/InquiryDialog.module.css';
 
 export function InquiryDialog({
   itemTitle,
   itemMeta,
   triggerLabel = 'Inquire to buy',
-  triggerClassName,
+  triggerClassName = '',
   triggerVariant = 'default',
 }) {
+  const fieldId = useId();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -18,7 +19,6 @@ export function InquiryDialog({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const openDialog = () => setOpen(true);
   const closeDialog = () => {
     setOpen(false);
     setName('');
@@ -27,123 +27,103 @@ export function InquiryDialog({
     setError('');
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setSubmitting(true);
     setError('');
 
     try {
-      await submitInquiry(email, `Inquiry about ${itemTitle}`, message);
-      closeDialog();
-      toast.success('Inquiry sent', {
-        description: `Thanks for your interest in "${itemTitle}". Mara will reply within 1–2 business days.`,
+      const result = await submitInquiry({
+        name,
+        email,
+        subject: `Inquiry about ${itemTitle}`,
+        message: message || `I am interested in ${itemTitle}. Please share availability and delivery details.`,
       });
-    } catch (err) {
-      console.error('Inquiry submit error:', err);
-      setError(err.response?.data?.message || 'Failed to send inquiry. Please try again.');
+      closeDialog();
+      toast.success(result.delivery === 'email-client' ? 'Email draft opened' : 'Inquiry sent', {
+        description: result.delivery === 'email-client'
+          ? 'Review the message in your email app, then send it to the studio.'
+          : 'The Gallery Noir studio will reply within 2–3 business days.',
+      });
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'The studio inbox is unavailable right now. Please email studio@gallerynoir.art.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const variantClass =
-    triggerVariant === 'default'
-      ? 'button--default'
-      : triggerVariant === 'outline'
-      ? 'button--outline'
-      : triggerVariant === 'secondary'
-      ? 'button--secondary'
-      : 'button--ghost';
-
-  const handleOverlayClick = (e) => {
-    if (e.target === e.currentTarget) closeDialog();
-  };
+  const variantClass = {
+    default: 'button--default',
+    outline: 'button--outline',
+    secondary: 'button--secondary',
+    ghost: 'button--ghost',
+  }[triggerVariant] || 'button--ghost';
 
   return (
-    <>
+    <Dialog open={open} onOpenChange={(nextOpen) => nextOpen ? setOpen(true) : closeDialog()}>
       <button
-        onClick={openDialog}
-        className={`button ${variantClass} ${triggerClassName || ''}`}
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`button ${variantClass} ${triggerClassName}`.trim()}
       >
         {triggerLabel}
       </button>
 
-      {open && (
-        <>
-          <div className="dialog__overlay" onClick={handleOverlayClick} />
-          <div className={`dialog__panel dialog__panel--compact ${styles.inquiryDialog}`}>
-            <button
-              className="button button--icon dialog__close"
-              onClick={closeDialog}
-              aria-label="Close dialog"
-            >
-              <X className="icon" />
-            </button>
+      <DialogContent className={`dialog__panel--compact ${styles.inquiryDialog}`}>
+        <div className="dialog__header">
+          <p className="eyebrow">Collector inquiry</p>
+          <DialogTitle>Ask about {itemTitle}</DialogTitle>
+          <p className="dialog__description">
+            {itemMeta || 'The studio will confirm availability, delivery and payment details personally.'}
+          </p>
+        </div>
 
-            <div className="dialog__header">
-              <h2 className="dialog__title">Inquire about {itemTitle}</h2>
-              <p className="dialog__description">
-                {itemMeta ||
-                  'Send a quick message and the studio will get back to you with availability, shipping and payment details.'}
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className={styles.inquiryForm}>
-              <div className={styles.inquiryField}>
-                <label className={styles.inquiryLabel} htmlFor="inq-name">
-                  Name
-                </label>
-                <input
-                  id="inq-name"
-                  name="name"
-                  required
-                  placeholder="Your name"
-                  className={styles.inquiryInput}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </div>
-              <div className={styles.inquiryField}>
-                <label className={styles.inquiryLabel} htmlFor="inq-email">
-                  Email
-                </label>
-                <input
-                  id="inq-email"
-                  name="email"
-                  type="email"
-                  required
-                  placeholder="you@email.com"
-                  className={styles.inquiryInput}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className={styles.inquiryField}>
-                <label className={styles.inquiryLabel} htmlFor="inq-message">
-                  Message
-                </label>
-                <textarea
-                  id="inq-message"
-                  name="message"
-                  rows={3}
-                  placeholder={`I'm interested in "${itemTitle}". Is it still available?`}
-                  className={styles.inquiryTextarea}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                />
-              </div>
-              {error && <p className="error-message" style={{ color: 'var(--destructive)' }}>{error}</p>}
-              <button 
-                type="submit" 
-                className={styles.inquirySubmit}
-                disabled={submitting}
-              >
-                {submitting ? 'Sending...' : 'Send inquiry'}
-              </button>
-            </form>
+        <form onSubmit={handleSubmit} className={styles.inquiryForm}>
+          <div className={styles.inquiryField}>
+            <label className="form-label" htmlFor={`${fieldId}-name`}>Name</label>
+            <input
+              id={`${fieldId}-name`}
+              name="name"
+              required
+              autoComplete="name"
+              placeholder="Your name"
+              className="form-field"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </div>
-        </>
-      )}
-    </>
+          <div className={styles.inquiryField}>
+            <label className="form-label" htmlFor={`${fieldId}-email`}>Email</label>
+            <input
+              id={`${fieldId}-email`}
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@email.com"
+              className="form-field"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </div>
+          <div className={styles.inquiryField}>
+            <label className="form-label" htmlFor={`${fieldId}-message`}>Message <span>(optional)</span></label>
+            <textarea
+              id={`${fieldId}-message`}
+              name="message"
+              rows={4}
+              placeholder="Tell the studio where the work would be delivered or what you would like to know."
+              className="form-field form-field--textarea"
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+            />
+          </div>
+          {error && <p className="error-message" role="alert">{error}</p>}
+          <button type="submit" className="button button--default button--lg button--full" disabled={submitting}>
+            {submitting ? 'Sending…' : 'Send inquiry'}
+          </button>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

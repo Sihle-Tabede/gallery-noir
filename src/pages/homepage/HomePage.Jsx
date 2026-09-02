@@ -1,13 +1,17 @@
-// src/app/home/HomePage.jsx
-import { useState } from 'react';
-import { Palette } from 'lucide-react'; // ✅ ADDED – proper icon
-import { SEO } from '../../components/ui/seo';
-import { Hero } from '../../components/home/hero';
+import { lazy, Suspense, useState } from 'react';
+import { ArrowUpRight, Palette } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { FeaturedWork } from '../../components/home/featured-work';
-import { VisionStrip } from '../../components/home/vision-strip';
+import { Hero } from '../../components/home/hero';
 import { MerchPreview } from '../../components/home/merch-preview';
-import { VirtualGallery } from '../../components/ui/virtual-gallery';
+import { VisionStrip } from '../../components/home/vision-strip';
+import { SEO } from '../../components/ui/seo';
 import { artworks } from '../../lib/data';
+import styles from '../../styles/home/HomePage.module.css';
+
+const VirtualGallery = lazy(() =>
+  import('../../components/ui/virtual-gallery').then((module) => ({ default: module.VirtualGallery })),
+);
 
 export default function HomePage() {
   const [showVirtualGallery, setShowVirtualGallery] = useState(false);
@@ -20,45 +24,40 @@ export default function HomePage() {
       <VisionStrip />
       <MerchPreview />
 
-      {/* Virtual Gallery Button */}
-      <div className="container container--wide section" style={{ paddingTop: '0' }}>
-        <div style={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          gap: '1rem',
-          flexWrap: 'wrap',
-        }}>
+      <section className={styles.virtualSection}>
+        <div className={`container container--wide ${styles.virtualInner}`}>
+          <div>
+            <p className="eyebrow">Digital viewing room</p>
+            <h2 className={styles.virtualTitle}>Walk through the collection.</h2>
+          </div>
           <button
+            type="button"
             onClick={() => setShowVirtualGallery(true)}
-            className="button button--default button--lg"
+            className="button button--outline button--lg"
           >
             <Palette className="icon icon--sm" />
-            Explore Virtual Gallery
+            Open virtual gallery
           </button>
-        </div>
-      </div>
-
-      {/* Uses the existing utility classes – all defined in global.css */}
-      <section className="bg-accent text-accent-foreground">
-        <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-5 py-16 md:flex-row md:items-center md:justify-between md:px-8 md:py-20">
-          <h2 className="text-balance font-heading text-3xl font-semibold leading-tight md:text-4xl">
-            Looking for an original, or a commission?
-          </h2>
-          <a
-            href="/contact"
-            className="inline-flex shrink-0 items-center gap-2 rounded-sm bg-accent-foreground px-6 py-3 text-sm font-medium text-accent transition-opacity hover:opacity-90"
-          >
-            Get in touch
-          </a>
         </div>
       </section>
 
-      {/* Virtual Gallery Modal */}
+      <section className={styles.contactCta}>
+        <div className={`container container--wide ${styles.contactCtaInner}`}>
+          <div>
+            <p className={styles.contactCtaEyebrow}>Private commissions · Collector support</p>
+            <h2>Looking for an original with a story of its own?</h2>
+          </div>
+          <Link to="/contact" className={styles.contactCtaLink}>
+            Start a conversation
+            <ArrowUpRight className="icon" />
+          </Link>
+        </div>
+      </section>
+
       {showVirtualGallery && (
-        <VirtualGallery
-          artworks={artworks}
-          onClose={() => setShowVirtualGallery(false)}
-        />
+        <Suspense fallback={<div className={styles.virtualLoading} role="status">Preparing the viewing room…</div>}>
+          <VirtualGallery artworks={artworks} onClose={() => setShowVirtualGallery(false)} />
+        </Suspense>
       )}
     </>
   );

@@ -3,14 +3,13 @@ import styles from '../../styles/home/VisionStrip.module.css';
 export function VisionStrip() {
   return (
     <section className={styles.visionStrip}>
-      <div className={`container container--wide grid-2 ${styles.visionStrip__grid}`}>
+      <div className={`container container--wide ${styles.visionStrip__grid}`}>
         <div className={`media-frame ${styles.visionStrip__media}`}>
           <img
-            src="/the_artist/Thee_Artist.jpeg"
-            alt="Mara Voss's studio interior filled with canvases and warm light"
+            src="/media/studio/artist/artist-above-pongola-landscape.webp"
+            alt="Mncedisi Simelane presenting a framed work in the landscape above Pongola"
             className={styles.visionStrip__image}
           />
-          {/* Optional overlay for artistic effect */}
           <div className={styles.visionStrip__overlay} />
         </div>
         <div className={styles.visionStrip__content}>
@@ -20,9 +19,9 @@ export function VisionStrip() {
             doing what words can&apos;t.&rdquo;
           </blockquote>
           <p className={styles.visionStrip__lead}>
-            Every piece starts as a single unplanned mark. From there it&apos;s
-            a conversation between intention and accident. The merch carries that
-            same energy onto things you can actually live in.
+            Each work begins with a person, a remembered place, or a small moment of
+            childhood. Ink, charcoal and colour keep the image open and alive; the studio
+            editions carry that same character into everyday life.
           </p>
         </div>
       </div>

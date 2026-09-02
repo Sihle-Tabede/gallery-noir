@@ -1,244 +1,144 @@
-// src/pages/RegisterPage/RegisterPage.jsx
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext'; // ✅ Integrated
-import styles from '../../styles/RegisterPage/RegisterPage.module.css';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { SEO } from '../../components/ui/seo';
+import styles from '../../styles/AuthPage.module.css';
 
-// Password strength helper
 const getPasswordStrength = (password) => {
   let score = 0;
-  if (password.length >= 8) score++;
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
-  if (/\d/.test(password)) score++;
-  if (/[^a-zA-Z0-9]/.test(password)) score++;
-  return score; // 0-4
+  if (password.length >= 8) score += 1;
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
+  if (/\d/.test(password)) score += 1;
+  if (/[^a-zA-Z0-9]/.test(password)) score += 1;
+  return score;
 };
 
-const getStrengthLabel = (score) => {
-  switch (score) {
-    case 0: return { label: 'Very Weak', color: 'var(--destructive)' };
-    case 1: return { label: 'Weak', color: '#e67e22' };
-    case 2: return { label: 'Fair', color: '#f1c40f' };
-    case 3: return { label: 'Good', color: '#2ecc71' };
-    case 4: return { label: 'Strong', color: '#27ae60' };
-    default: return { label: '', color: 'var(--muted)' };
-  }
-};
+const strengthLabels = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'];
 
-const RegisterPage = () => {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+export default function RegisterPage() {
+  const [form, setForm] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+  });
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [passwordTouched, setPasswordTouched] = useState(false);
-
   const navigate = useNavigate();
   const { register } = useAuth();
 
-  // Password strength
-  const strengthScore = getPasswordStrength(password);
-  const strengthInfo = getStrengthLabel(strengthScore);
-  const strengthPercent = (strengthScore / 4) * 100;
+  const passwordStrength = getPasswordStrength(form.password);
+  const passwordsMatch = form.password === form.confirmPassword;
+  const phoneIsValid = /^0\d{9}$/.test(form.phone);
 
-  // Phone validation
-  const handlePhoneChange = (e) => {
-    const value = e.target.value;
-    const digits = value.replace(/\D/g, '').slice(0, 10);
-    setPhone(digits);
+  const updateField = (field, value) => {
+    setForm((current) => ({ ...current, [field]: value }));
   };
 
-  const isPhoneValid = phone.length === 10;
+  const handlePhoneChange = (event) => {
+    updateField('phone', event.target.value.replace(/\D/g, '').slice(0, 10));
+  };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError('');
 
-    // Phone validation
-    if (!isPhoneValid) {
-      setError('Phone number must be exactly 10 digits.');
+    if (!phoneIsValid) {
+      setError('Enter a valid 10-digit South African mobile number beginning with 0.');
+      return;
+    }
+    if (!passwordsMatch) {
+      setError('The passwords do not match.');
+      return;
+    }
+    if (passwordStrength < 2) {
+      setError('Use at least eight characters with a mix of letters and numbers.');
       return;
     }
 
-    // Passwords match
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-
-    // Password strength (optional)
-    if (strengthScore < 2) {
-      setError('Please choose a stronger password (at least Fair)');
-      return;
-    }
-
-    setLoading(true);
-
+    setSubmitting(true);
     try {
-      const fullName = `${firstName} ${lastName}`.trim();
-      await register(email, password, fullName, phone);
+      await register(
+        form.email,
+        form.password,
+        `${form.firstName} ${form.lastName}`.trim(),
+        form.phone,
+      );
       navigate('/');
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Registration failed. Please try again.';
-      setError(msg);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'We could not create your account. Please try again.');
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className={styles.registerPage}>
-      <div className="container container--medium" style={{ paddingBlock: '3rem' }}>
-        <div className={styles.registerCard}>
-          <div className={styles.registerHeader}>
-            <span className="eyebrow">Join the Noir</span>
-            <h1 className="section-title" style={{ marginTop: '0.25rem' }}>
-              Create Account
-            </h1>
-            <p className="section-lead" style={{ marginTop: '0.5rem' }}>
-              Become part of the Gallery-Noir community.
-            </p>
+    <>
+      <SEO title="Create an account" description="Create a Gallery Noir collector account." url="https://gallery-noir.art/register" />
+      <div className={styles.authPage}>
+        <div className={`container container--narrow ${styles.authLayout}`}>
+          <div className={styles.authIntro}>
+            <p className="eyebrow">Join Gallery Noir</p>
+            <h1>Stay close to the work.</h1>
+            <p>Create an account for a more personal collector experience.</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="stack stack--lg">
-            {/* Two-column for First & Last Name */}
-            <div className={styles.nameRow}>
-              <div className="stack stack--sm" style={{ flex: 1 }}>
-                <label htmlFor="firstName" className="form-label">First Name</label>
-                <input
-                  id="firstName"
-                  type="text"
-                  className="form-field"
-                  placeholder="Jane"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="stack stack--sm" style={{ flex: 1 }}>
-                <label htmlFor="lastName" className="form-label">Last Name</label>
-                <input
-                  id="lastName"
-                  type="text"
-                  className="form-field"
-                  placeholder="Doe"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="stack stack--sm">
-              <label htmlFor="email" className="form-label">Email</label>
-              <input
-                id="email"
-                type="email"
-                className="form-field"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="stack stack--sm">
-              <label htmlFor="phone" className="form-label">Phone Number</label>
-              <input
-                id="phone"
-                type="tel"
-                className={`form-field ${phone && !isPhoneValid ? styles.invalid : ''}`}
-                placeholder="082 123 4567 (10 digits)"
-                value={phone}
-                onChange={handlePhoneChange}
-                required
-              />
-              {phone && !isPhoneValid && (
-                <p className={styles.errorMessage} style={{ marginTop: '0.25rem' }}>
-                  Phone must be exactly 10 digits (numbers only).
-                </p>
-              )}
-            </div>
-
-            <div className="stack stack--sm">
-              <label htmlFor="password" className="form-label">Password</label>
-              <input
-                id="password"
-                type="password"
-                className="form-field"
-                placeholder="At least 8 characters"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (!passwordTouched) setPasswordTouched(true);
-                }}
-                onBlur={() => setPasswordTouched(true)}
-                minLength="8"
-                required
-              />
-              {password && (
-                <div className={styles.passwordStrength}>
-                  <div className={styles.strengthBar}>
-                    <div
-                      className={styles.strengthFill}
-                      style={{
-                        width: `${strengthPercent}%`,
-                        backgroundColor: strengthInfo.color,
-                      }}
-                    />
-                  </div>
-                  <span className={styles.strengthLabel} style={{ color: strengthInfo.color }}>
-                    {strengthInfo.label}
-                  </span>
+          <div className={styles.authCard}>
+            <form onSubmit={handleSubmit} className={styles.authForm}>
+              <div className={styles.nameRow}>
+                <div className={styles.field}>
+                  <label htmlFor="first-name" className="form-label">First name</label>
+                  <input id="first-name" className="form-field" autoComplete="given-name" value={form.firstName} onChange={(event) => updateField('firstName', event.target.value)} required />
                 </div>
-              )}
-            </div>
+                <div className={styles.field}>
+                  <label htmlFor="last-name" className="form-label">Last name</label>
+                  <input id="last-name" className="form-field" autoComplete="family-name" value={form.lastName} onChange={(event) => updateField('lastName', event.target.value)} required />
+                </div>
+              </div>
 
-            <div className="stack stack--sm">
-              <label htmlFor="confirmPassword" className="form-label">Confirm Password</label>
-              <input
-                id="confirmPassword"
-                type="password"
-                className="form-field"
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
-              {passwordTouched && confirmPassword && password !== confirmPassword && (
-                <p className={styles.errorMessage} style={{ marginTop: '0.25rem' }}>
-                  Passwords do not match
-                </p>
-              )}
-            </div>
+              <div className={styles.field}>
+                <label htmlFor="register-email" className="form-label">Email address</label>
+                <input id="register-email" type="email" className="form-field" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={(event) => updateField('email', event.target.value)} required />
+              </div>
 
-            {error && <p className={styles.errorMessage}>{error}</p>}
+              <div className={styles.field}>
+                <label htmlFor="phone" className="form-label">Mobile number</label>
+                <input id="phone" type="tel" inputMode="numeric" className="form-field" autoComplete="tel" placeholder="0821234567" value={form.phone} onChange={handlePhoneChange} required />
+                <p className={styles.fieldHint}>South African format · 10 digits</p>
+              </div>
 
-            <button
-              type="submit"
-              className="button button--default button--lg button--full"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <span className="icon icon--spin">⟳</span> Registering…
-                </>
-              ) : (
-                'Create Account'
-              )}
-            </button>
+              <div className={styles.field}>
+                <label htmlFor="register-password" className="form-label">Password</label>
+                <input id="register-password" type="password" className="form-field" autoComplete="new-password" minLength="8" placeholder="At least 8 characters" value={form.password} onChange={(event) => updateField('password', event.target.value)} required />
+                {form.password && (
+                  <div className={styles.passwordStrength} data-score={passwordStrength}>
+                    <div className={styles.strengthTrack}><span /></div>
+                    <span>{strengthLabels[passwordStrength]}</span>
+                  </div>
+                )}
+              </div>
 
-            <p className={styles.loginLink}>
-              Already have an account? <Link to="/login">Log in</Link>
-            </p>
-          </form>
+              <div className={styles.field}>
+                <label htmlFor="confirm-password" className="form-label">Confirm password</label>
+                <input id="confirm-password" type="password" className="form-field" autoComplete="new-password" value={form.confirmPassword} onChange={(event) => updateField('confirmPassword', event.target.value)} required />
+                {form.confirmPassword && !passwordsMatch && <p className="error-message">Passwords do not match.</p>}
+              </div>
+
+              {error && <p className="error-message" role="alert">{error}</p>}
+
+              <button type="submit" className="button button--default button--lg button--full" disabled={submitting}>
+                {submitting ? 'Creating account…' : 'Create account'}
+              </button>
+
+              <p className={styles.authSwitch}>
+                Already have an account? <Link to="/login">Sign in</Link>
+              </p>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
-};
-
-export default RegisterPage;
+}

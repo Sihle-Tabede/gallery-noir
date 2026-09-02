@@ -1,168 +1,94 @@
-/* src/styles/home/VisionStrip.module.css */
-
 .visionStrip {
+  overflow: hidden;
   border-bottom: 1px solid var(--border);
-  background: var(--foreground);
-  color: var(--background);
-  overflow: visible;
-  position: relative;
-}
-
-/* Optional: subtle grain overlay on the whole section (artistic) */
-.visionStrip::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.3;
+  background: var(--surface-light);
+  color: var(--surface-light-foreground);
 }
 
 .visionStrip__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  align-items: center;
-  position: relative;
-  z-index: 1;
+  width: min(100%, 90rem);
 }
 
 .visionStrip__media {
   position: relative;
-  overflow: hidden;
-  min-height: 58vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--foreground);
+  min-height: 30rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-canvas);
 }
 
 .visionStrip__image {
-  display: block;
   width: 100%;
-  height: 560px;
+  height: 100%;
   object-fit: cover;
-  object-position: center center;
-  transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  filter: saturate(1.1) contrast(1.05);
+  filter: grayscale(0.12) contrast(1.04);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .visionStrip__media:hover .visionStrip__image {
-  transform: scale(1.03);
+  transform: scale(1.025);
 }
 
-/* Text column – keep as before */
-.visionStrip__content {
-  padding: 5rem 4.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100%; /* will stretch to match image height if grid rows are equal */
-  /* ... rest unchanged */
-}
-
-/* Artistic gradient overlay – richer & more dramatic */
 .visionStrip__overlay {
   position: absolute;
   inset: 0;
-  background: 
-    radial-gradient(circle at 30% 40%, transparent 50%, color-mix(in oklab, var(--foreground) 40%, transparent) 100%),
-    linear-gradient(to bottom, transparent 20%, color-mix(in oklab, var(--foreground) 70%, transparent) 95%);
+  background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.35));
   pointer-events: none;
-  opacity: 0.6; /* more pronounced */
 }
 
-/* --- TEXT COLUMN --- */
 .visionStrip__content {
-  padding: 5rem 4.5rem; /* more breathing */
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  overflow: visible;
-  height: 100%;
-  max-height: none;
-  position: relative;
-  background: var(--foreground); /* ensure text side is solid */
-  border-left: 2px solid color-mix(in oklab, var(--background) 15%, transparent);
+  padding: clamp(3rem, 7vw, 6rem);
 }
 
-/* Decorative quote mark – smaller & more refined */
 .visionStrip__content::before {
-  content: "“";
+  content: '“';
   position: absolute;
-  top: 0.2rem;
-  left: 1.2rem;
+  top: 0.05em;
+  right: 0.1em;
+  color: rgba(41, 42, 37, 0.07);
   font-family: var(--font-heading);
-  font-size: 4.5rem;
+  font-size: clamp(12rem, 28vw, 24rem);
   line-height: 1;
-  color: color-mix(in oklab, var(--background) 10%, transparent);
   pointer-events: none;
-  z-index: 0;
 }
 
+.visionStrip__content :global(.eyebrow) {
+  margin-bottom: 1rem;
+  color: #7b5b2e;
+}
 
 .visionStrip__quote {
   position: relative;
+  z-index: 1;
+  max-width: 18ch;
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
-  line-height: 1.12;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  z-index: 1;
-  text-shadow: 0 2px 12px color-mix(in oklab, var(--background) 5%, transparent);
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
 }
 
 .visionStrip__lead {
   position: relative;
-  max-width: 32rem;
-  margin-top: 1.8rem;
-  font-size: 1.1rem;
-  line-height: 1.8;
-  font-weight: 400;
-  color: color-mix(in oklab, var(--background) 70%, transparent);
   z-index: 1;
+  max-width: 34rem;
+  margin: 1.5rem 0 0;
+  color: rgba(41, 42, 37, 0.74);
+  line-height: 1.8;
 }
 
-/* Eyebrow – make it stand out */
-.visionStrip__content .eyebrow {
-  font-size: 0.85rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: color-mix(in oklab, var(--background) 50%, transparent);
-  margin-bottom: 0.25rem;
-  font-weight: 600;
-}
-
-/* --- Responsive --- */
-@media (max-width: 768px) {
+@media (min-width: 52rem) {
   .visionStrip__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
 
   .visionStrip__media {
-    min-height: 50vh;
-  }
-
-  .visionStrip__content {
-    padding: 2.5rem 1.8rem;
-    border-left: none;
-    border-top: 2px solid color-mix(in oklab, var(--background) 15%, transparent);
-  }
-
-  .visionStrip__content::before {
-    font-size: 3.5rem;
-    top: -0.2rem;
-    left: 0.8rem;
-  }
-
-  .visionStrip__quote {
-    font-size: clamp(1.8rem, 7vw, 2.6rem);
-  }
-
-  .visionStrip__lead {
-    font-size: 1rem;
-    max-width: 100%;
+    min-height: 42rem;
   }
 }

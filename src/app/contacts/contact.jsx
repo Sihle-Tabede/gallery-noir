@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { Mail, MapPin, AtSign, Clock } from 'lucide-react';
 import { SEO } from '../../components/ui/seo';
 import { PageHeader } from '../../components/home/page-header';
-import { submitContact } from '../../api/services'; // ✅ Added
+import { submitContact } from '../../api/services';
 import styles from '../../styles/app/ContactPage.module.css';
 
 const details = [
@@ -27,16 +27,17 @@ export default function ContactPage() {
     setError('');
 
     try {
-      await submitContact(name, email, message);
+      const result = await submitContact({ name, email, topic, message });
       setName('');
       setEmail('');
       setTopic('');
       setMessage('');
-      toast.success('Message sent', {
-        description: "Thanks for reaching out — I'll get back to you soon.",
+      toast.success(result.delivery === 'email-client' ? 'Email draft opened' : 'Message sent', {
+        description: result.delivery === 'email-client'
+          ? 'Review the message in your email app, then send it to the studio.'
+          : "Thanks for reaching out — I'll get back to you soon.",
       });
     } catch (err) {
-      console.error('Contact submit error:', err);
       setError(err.response?.data?.message || 'Failed to send message. Please try again.');
     } finally {
       setSubmitting(false);
@@ -46,11 +47,11 @@ export default function ContactPage() {
   return (
     <>
       <SEO
-        title="Contact – Get in Touch"
+        title="Contact the studio"
         description="Reach out to the studio for inquiries about original works, commissions, merch, or press. I personally reply to every message."
         url="https://gallery-noir.art/contact"
       />
-      <div className={`section ${styles.contactPage}`}>
+      <div className={styles.contactPage}>
         <PageHeader
           eyebrow="Contact"
           title="Start a conversation."
@@ -73,10 +74,10 @@ export default function ContactPage() {
               ))}
             </div>
             <div className={styles.contactPage__note}>
-              <h2 className="section-title" style={{ fontSize: '1.45rem' }}>
+              <h2 className={styles.contactPage__noteTitle}>
                 Commissions
               </h2>
-              <p className="text-prose" style={{ marginTop: '0.65rem' }}>
+              <p className={styles.contactPage__noteText}>
                 I take on a limited number of commissions each year. Tell me about the space,
                 scale, and palette you have in mind and we&apos;ll take it from there.
               </p>
@@ -125,6 +126,7 @@ export default function ContactPage() {
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 className={styles.contactPage__select}
+                required
               >
                 <option value="">Choose a topic</option>
                 <option value="purchase">Purchasing a piece</option>
@@ -151,7 +153,7 @@ export default function ContactPage() {
               />
             </div>
 
-            {error && <p className="error-message" style={{ color: 'var(--destructive)' }}>{error}</p>}
+            {error && <p className="error-message" role="alert">{error}</p>}
 
             <button
               type="submit"

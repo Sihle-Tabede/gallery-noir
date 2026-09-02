@@ -1,17 +1,18 @@
 import axios from 'axios';
 
-// Create an axios instance with default settings
+export const isApiConfigured = Boolean(import.meta.env.VITE_API_URL);
+
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api', // Your backend base URL
+  baseURL: import.meta.env.VITE_API_URL || '/api',
+  timeout: 8000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Interceptor: automatically add the JWT token to every request
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token'); // or sessionStorage
+    const token = localStorage.getItem('gallery-noir:token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

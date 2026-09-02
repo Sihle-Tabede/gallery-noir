@@ -8,12 +8,14 @@ export function WishlistButton({ slug, className = '', size = 'default' }) {
 
   return (
     <button
-      onClick={(e) => {
-        e.stopPropagation();
+      type="button"
+      onClick={(event) => {
+        event.stopPropagation();
         toggle(slug);
       }}
       className={`${styles.wishlistButton} ${liked ? styles.wishlistButtonActive : ''} ${className}`}
       aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
+      aria-pressed={liked}
       data-size={size}
     >
       <Heart size={size === 'small' ? 16 : 20} fill={liked ? 'currentColor' : 'none'} />

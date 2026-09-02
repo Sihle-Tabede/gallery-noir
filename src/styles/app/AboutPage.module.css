@@ -68,7 +68,7 @@
 /* --- Quote Section --- */
 .aboutPage__quoteSection {
   padding: 2rem 0;
-  background: var(--foreground);
+  background: var(--secondary);
 }
 
 .aboutPage__quote {
@@ -107,7 +107,7 @@
   font-size: clamp(1.8rem, 3.5vw, 2.9rem);
   line-height: 1.2;
   text-align: center;
-  color: var(--background);
+  color: var(--foreground);
   z-index: 2;
   text-shadow: 0 2px 8px rgba(0,0,0,0.3);
 }
@@ -193,4 +193,13 @@
   justify-content: center;
   gap: 0.75rem;
   margin-top: 1.5rem;
+}
+.aboutPage {
+  min-height: 100vh;
+}
+
+.aboutPage__ctaIntro {
+  display: grid;
+  gap: 1rem;
+  text-align: center;
 }

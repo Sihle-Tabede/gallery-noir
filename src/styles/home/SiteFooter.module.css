@@ -1,46 +1,36 @@
-/* src/styles/common/SiteFooter.module.css */
-
 .siteFooter {
-  color: var(--background);
-  background: var(--foreground);
-  border-left: 0;
-  border-right: 0;
-  border-bottom: 0;
-  border-radius: 0;
-  box-shadow: none;
+  border-top: 1px solid var(--border);
+  background: var(--surface-deep);
+  color: var(--foreground);
 }
 
 .siteFooter__inner {
-  padding-block: 3rem 1.5rem;
+  padding-block: clamp(3.5rem, 8vw, 6rem) 1.5rem;
 }
 
 .siteFooter__grid {
   display: grid;
-  gap: 2rem;
-}
-
-@media (min-width: 48rem) {
-  .siteFooter__grid {
-    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
-  }
+  gap: 2.5rem 2rem;
 }
 
 .siteFooter__headline {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.97;
+  font-size: clamp(2.4rem, 5vw, 4.25rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
 }
 
 .siteFooter__lead {
-  max-width: 28rem;
-  margin-top: 1rem;
-  color: color-mix(in oklab, var(--background) 70%, transparent);
+  max-width: 31rem;
+  margin: 1.25rem 0 0;
+  color: var(--muted-foreground);
+  line-height: 1.75;
 }
 
-.siteFooter__column {
+.siteFooter__column,
+.footerNewsletter {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -48,27 +38,37 @@
 
 .siteFooter__title {
   margin: 0;
-  font-size: 0.72rem;
+  color: var(--accent);
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: color-mix(in oklab, var(--background) 55%, transparent);
+}
+
+.footerNewsletter p {
+  max-width: 22rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+  line-height: 1.65;
 }
 
 .siteFooter__list {
-  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.65rem;
   padding: 0;
   margin: 0;
+  list-style: none;
 }
 
 .siteFooter__link {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: color-mix(in oklab, var(--background) 85%, transparent);
+  width: fit-content;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
   transition: color 160ms ease;
 }
 
@@ -80,17 +80,38 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin-top: 2.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid color-mix(in oklab, var(--background) 12%, transparent);
-  color: color-mix(in oklab, var(--background) 50%, transparent);
-  font-size: 0.8rem;
+  margin-top: clamp(3rem, 7vw, 5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  color: #77736b;
+  font-size: 0.72rem;
+  letter-spacing: 0.035em;
 }
 
-@media (min-width: 42rem) {
+.siteFooter__meta p { margin: 0; }
+
+@media (min-width: 44rem) {
+  .siteFooter__grid {
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 0.7fr));
+  }
+
+  .footerNewsletter {
+    grid-column: 2 / 4;
+  }
+
   .siteFooter__meta {
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 68rem) {
+  .siteFooter__grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(9rem, 0.55fr) minmax(15rem, 0.8fr) minmax(13rem, 0.7fr);
+  }
+
+  .footerNewsletter {
+    grid-column: auto;
   }
 }

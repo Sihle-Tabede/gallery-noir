@@ -3,7 +3,7 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 import { getCurrentUser, loginUser, registerUser, logoutUser } from '../api/services';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -11,14 +11,14 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const initializeAuth = async () => {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('gallery-noir:token');
 
       if (token) {
         try {
           const currentUser = await getCurrentUser();
           setUser(currentUser);
         } catch {
-          localStorage.removeItem('token');
+          localStorage.removeItem('gallery-noir:token');
           setUser(null);
         }
       }
@@ -53,6 +53,14 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+  const context = useContext(AuthContext);
 
-export default AuthContext; // optional – not required
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+
+  return context;
+};
+
+export default AuthContext;

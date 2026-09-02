@@ -1,34 +1,54 @@
-/* src/styles/common/PageHeader.module.css */
-
 .pageHeader {
-  border-left: 0;
-  border-right: 0;
-  border-top: 0;
-  border-radius: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-deep);
+}
+
+.pageHeader::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: max(1rem, calc((100vw - 82rem) / 2));
+  width: 1px;
+  height: 100%;
+  background: var(--border);
 }
 
 .pageHeader__inner {
-  padding-block: 3.75rem;
+  position: relative;
+  padding-block: clamp(3.75rem, 9vw, 7rem);
+}
+
+.pageHeader__inner::after {
+  content: 'GALLERY NOIR';
+  position: absolute;
+  right: 1rem;
+  bottom: 1.25rem;
+  color: #6d6961;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  writing-mode: vertical-rl;
 }
 
 .pageHeader__eyebrow {
-  margin-bottom: 0.9rem;
+  margin-bottom: 1rem;
 }
 
 .pageHeader__title {
+  max-width: 15ch;
   margin: 0;
   font-family: var(--font-heading);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.97;
-  font-size: clamp(2.9rem, 6vw, 4.5rem);
-  color: var(--foreground);
+  font-size: clamp(3.1rem, 8vw, 6.3rem);
+  font-weight: 500;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
 }
 
 .pageHeader__description {
-  margin-top: 1.1rem;
-  max-width: 34rem;
-  font-size: 1.08rem;
+  max-width: 40rem;
+  margin: 1.35rem 0 0;
+  color: var(--muted-foreground);
+  font-size: clamp(1rem, 2vw, 1.08rem);
   line-height: 1.8;
-  color: color-mix(in oklab, var(--foreground) 70%, var(--background));
 }

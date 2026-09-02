@@ -1,56 +1,45 @@
-import { useParams, Link } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
-import { SEO } from "../../components/ui/seo";
-import { PageHeader } from "../../components/home/page-header";
-import styles from "../../styles/app/ProductDetail.module.css";
-import { Breadcrumbs } from "../../components/ui/breadcrumbs";
-import { getProductById } from "../../api/services"; // ✅ Added
-import { LoadingSpinner } from "../../components/ui/loading-spinner"; // Optional
+import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { getProductById } from '../../api/services';
+import { InquiryDialog } from '../../components/home/inquiry-dialog';
+import { Breadcrumbs } from '../../components/ui/breadcrumbs';
+import { LoadingSpinner } from '../../components/ui/loading-spinner';
+import { SEO } from '../../components/ui/seo';
+import styles from '../../styles/app/ProductDetail.module.css';
 
 export default function ProductDetail() {
-  const { slug } = useParams(); // slug is the product ID
+  const { slug } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
-    document.body.style.overflow = "";
+    let active = true;
+
+    getProductById(slug)
+      .then((item) => active && setProduct(item))
+      .finally(() => active && setLoading(false));
+
     return () => {
-      document.body.style.overflow = "";
+      active = false;
     };
-  }, []);
-
-  // ✅ Fetch product from API
-  useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        const data = await getProductById(slug);
-        setProduct(data);
-      } catch (err) {
-        console.error('Product fetch error:', err);
-        setError('Product not found');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProduct();
   }, [slug]);
 
   if (loading) {
     return (
-      <div className="container section" style={{ paddingTop: "6rem", textAlign: 'center' }}>
-        <LoadingSpinner message="Loading product..." />
+      <div className={styles.stateWrapper}>
+        <LoadingSpinner message="Loading product…" />
       </div>
     );
   }
 
-  if (error || !product) {
+  if (!product) {
     return (
-      <div className="container section" style={{ paddingTop: "6rem" }}>
-        <h2>{error || 'Product not found'}</h2>
-        <Link to="/shop" className="button button--default">
-          ← Back to shop
+      <div className={`container container--narrow ${styles.stateWrapper}`}>
+        <p className="eyebrow">Edition not found</p>
+        <h1 className="section-title">This piece is no longer listed.</h1>
+        <Link to="/shop" className="button button--outline">
+          <ArrowLeft className="icon icon--sm" /> Back to editions
         </Link>
       </div>
     );
@@ -61,50 +50,54 @@ export default function ProductDetail() {
       <SEO
         title={product.name}
         description={product.description}
-        image={product.image_url}
-        url={`https://gallery-noir.art/shop/${product.id}`}
+        image={product.image}
+        url={`https://gallery-noir.art/shop/${product.slug}`}
         type="product"
-        article={{
-          publishedTime: '2026-01-01',
-          author: 'Mncedisi Simelane',
-        }}
       />
       <div className={styles.pageWrapper}>
-        <Breadcrumbs />
-        <PageHeader
-          eyebrow="Merch"
-          title={product.name}
-          description={`${product.category || 'Product'} · $${product.price}`}
-        />
-        <div className="container container--wide section">
+        <div className="container container--wide">
+          <Breadcrumbs />
+        </div>
+        <div className={`container container--wide ${styles.productSection}`}>
           <div className={styles.productDetailLayout}>
             <div className={styles.productDetailMedia}>
-              <div
-                className="media-frame media-frame--square"
-                style={{ width: "100%" }}
-              >
+              <div className="media-frame media-frame--square">
                 <img
-                  src={product.image_url || "/placeholder.svg"}
-                  alt={`${product.name} — ${product.category || 'Product'}. ${product.description}`}
+                  src={product.image}
+                  alt={`${product.name} — ${product.type}. ${product.description}`}
                   className="media-frame__image"
-                  onError={(e) => {
-                    console.error("Image failed to load:", e.target.src);
-                    e.target.src = "/placeholder.svg";
-                  }}
                 />
               </div>
             </div>
+
             <div className={styles.productDetailContent}>
-              <p className={styles.productType}>{product.category || 'Product'}</p>
-              <h2 className={styles.productName}>{product.name}</h2>
-              <p className={styles.productPrice}>${product.price}</p>
+              <p className="eyebrow">Studio edition · {product.type}</p>
+              <h1 className={styles.productName}>{product.name}</h1>
+              <p className={styles.productPrice}>{product.price}</p>
               <p className={styles.productDescription}>{product.description}</p>
-              <p className={styles.productStock}>
-                Status: {product.stock > 0 ? `In Stock (${product.stock})` : 'Out of Stock'}
-              </p>
+
+              <dl className={styles.productSpecs}>
+                {product.colors.length > 0 && (
+                  <div><dt>Colours</dt><dd>{product.colors.join(', ')}</dd></div>
+                )}
+                {product.sizes.length > 0 && (
+                  <div><dt>Sizes</dt><dd>{product.sizes.join(', ')}</dd></div>
+                )}
+                <div>
+                  <dt>Availability</dt>
+                  <dd>{product.stock > 0 ? 'Made in limited batches' : 'Currently unavailable'}</dd>
+                </div>
+                <div><dt>Fulfilment</dt><dd>Confirmed by the studio after inquiry</dd></div>
+              </dl>
+
               <div className={styles.productActions}>
+                <InquiryDialog
+                  itemTitle={product.name}
+                  itemMeta={`${product.type} · ${product.price}`}
+                  triggerLabel="Inquire to order"
+                />
                 <Link to="/shop" className="button button--outline">
-                  <ArrowLeft className="icon icon--sm" /> Back to shop
+                  <ArrowLeft className="icon icon--sm" /> Back to editions
                 </Link>
               </div>
             </div>

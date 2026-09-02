@@ -1,31 +1,34 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SEO } from '../../components/ui/seo';
 import { PageHeader } from '../../components/home/page-header';
 import { ProductCard } from '../../components/home/product-card';
-import { getProducts } from '../../api/services'; // ✅ Added
+import { getProducts } from '../../api/services';
 import { Send, CheckCircle, Truck } from 'lucide-react';
 import styles from '../../styles/app/ShopPage.module.css';
 import { LoadingSpinner } from '../../components/ui/loading-spinner';
+import { merchMedia } from '../../lib/media-library';
+
+const merchArchiveFilters = [
+  { value: 'all', label: 'All edition imagery' },
+  { value: 'products', label: 'Product views' },
+  { value: 'lifestyle', label: 'Campaign' },
+  { value: 'process', label: 'Making' },
+];
 
 export default function ShopPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [filter, setFilter] = useState('All');
   const [allTypes, setAllTypes] = useState(['All']);
+  const [archiveFilter, setArchiveFilter] = useState('all');
 
-  // ✅ Fetch products from API
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const data = await getProducts();
         setProducts(data);
-        // Extract unique categories/types
-        const types = ['All', ...new Set(data.map((p) => p.category || 'Product'))];
+        const types = ['All', ...new Set(data.map((p) => p.type))];
         setAllTypes(types);
-      } catch (err) {
-        console.error('Products fetch error:', err);
-        setError('Failed to load products');
       } finally {
         setLoading(false);
       }
@@ -34,20 +37,20 @@ export default function ShopPage() {
   }, []);
 
   const filteredProducts =
-    filter === 'All' ? products : products.filter((p) => (p.category || 'Product') === filter);
+    filter === 'All' ? products : products.filter((p) => p.type === filter);
+
+  const archiveItems = useMemo(() => {
+    const productImages = new Set(products.map((product) => product.image));
+    const unusedMedia = merchMedia.filter((item) => !productImages.has(item.path));
+    return archiveFilter === 'all'
+      ? unusedMedia
+      : unusedMedia.filter((item) => item.category === archiveFilter);
+  }, [archiveFilter, products]);
 
   if (loading) {
     return (
-      <div className="container section" style={{ textAlign: 'center', paddingTop: '6rem' }}>
-        <LoadingSpinner message="Loading products..." />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="container section" style={{ textAlign: 'center', paddingTop: '6rem' }}>
-        <p className="error-message">{error}</p>
+      <div className={styles.shopPage__state}>
+        <LoadingSpinner message="Preparing studio editions…" />
       </div>
     );
   }
@@ -55,14 +58,14 @@ export default function ShopPage() {
   return (
     <>
       <SEO
-        title="Shop – Wearable Art & Merch"
+        title="Studio editions"
         description="Small-batch apparel and accessories carrying prints pulled straight from original paintings. Limited-run merch from the studio."
         url="https://gallery-noir.art/shop"
       />
       <PageHeader
-        eyebrow="Merch shop"
-        title="Wear the work"
-        description="Small-batch apparel and accessories carrying prints pulled straight from original paintings. To order, send an inquiry and the studio will confirm size, color and shipping."
+        eyebrow="Studio editions"
+        title="Take the work with you"
+        description="Small-batch apparel and objects carrying details from original paintings. The studio confirms colour, size and delivery after every inquiry."
       />
 
       <div className="container container--wide section">
@@ -89,12 +92,54 @@ export default function ShopPage() {
             <p>No products found in this category.</p>
           ) : (
             filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.slug} product={product} />
             ))
           )}
         </div>
 
-        {/* How ordering works panel */}
+        <section className={styles.shopPage__archive} aria-labelledby="edition-archive-title">
+          <div className={styles.shopPage__archiveHeader}>
+            <div>
+              <p className="eyebrow">Edition archive</p>
+              <h2 id="edition-archive-title" className="section-title">Product, campaign &amp; process</h2>
+            </div>
+            <p>
+              The wearable archive is kept separate from the original artwork collection, with
+              each product view, campaign image, and production photograph clearly catalogued.
+            </p>
+          </div>
+
+          <div className={styles.shopPage__archiveFilters} aria-label="Filter edition archive">
+            {merchArchiveFilters.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setArchiveFilter(option.value)}
+                aria-pressed={archiveFilter === option.value}
+                className={`${styles.shopPage__filterChip} ${
+                  archiveFilter === option.value ? styles.shopPage__filterChipActive : ''
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <div className={styles.shopPage__archiveGrid}>
+            {archiveItems.map((item) => (
+              <figure key={item.path} className={styles.shopPage__archiveCard}>
+                <div className={styles.shopPage__archiveMedia}>
+                  <img src={item.path} alt={item.title} loading="lazy" />
+                </div>
+                <figcaption>
+                  <span>{item.title}</span>
+                  <span>{item.category}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
         <div className={styles.shopPage__panel}>
           <h2 className={`section-title ${styles.shopPage__panelTitle}`}>
             How ordering works

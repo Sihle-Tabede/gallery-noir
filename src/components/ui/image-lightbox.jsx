@@ -21,7 +21,7 @@ export function ImageLightbox({ images, open, onClose, initialIndex = 0 }) {
         maxZoomPixelRatio: 3,
       }}
       styles={{
-        container: { backgroundColor: 'rgba(0, 0, 0, 0.92)' },
+        container: { backgroundColor: 'rgba(27, 29, 25, 0.96)' },
       }}
       carousel={{
         finite: true,

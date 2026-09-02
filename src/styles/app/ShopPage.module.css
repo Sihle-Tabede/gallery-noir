@@ -1,78 +1,157 @@
+.shopPage__state {
+  display: grid;
+  min-height: 65vh;
+  place-items: center;
+}
 
-/* ============================================
-   SHOP PAGE
-   ============================================ */
 .shopPage__filterBar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .shopPage__filterChip {
-  padding: 0.5rem 1rem;
+  min-height: 2.45rem;
+  padding: 0.6rem 0.9rem;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 0.85rem;
-  font-weight: 500;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 650;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
 
-.shopPage__filterChip:hover {
-  border-color: var(--accent);
-  background: color-mix(in oklab, var(--accent) 15%, transparent);
-}
-
+.shopPage__filterChip:hover,
 .shopPage__filterChipActive {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-foreground);
 }
 
-/* --- Product grid --- */
 .shopPage__grid {
   display: grid;
-  gap: 1.5rem;
-  margin-bottom: 3rem;
+  gap: 3rem 1.25rem;
 }
 
-@media (min-width: 40rem) {
-  .shopPage__grid {
+.shopPage__archive {
+  margin-top: clamp(4.5rem, 9vw, 7.5rem);
+  padding-top: clamp(3rem, 7vw, 5rem);
+  border-top: 1px solid var(--border);
+}
+
+.shopPage__archiveHeader {
+  display: grid;
+  gap: 1.25rem 3rem;
+  align-items: end;
+}
+
+.shopPage__archiveHeader :global(.eyebrow) {
+  margin-bottom: 0.75rem;
+}
+
+.shopPage__archiveHeader > p {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 1.75;
+}
+
+.shopPage__archiveFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 2rem;
+}
+
+.shopPage__archiveGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem 1rem;
+}
+
+.shopPage__archiveCard {
+  margin: 0;
+}
+
+.shopPage__archiveMedia {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+}
+
+.shopPage__archiveMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shopPage__archiveCard:hover .shopPage__archiveMedia img {
+  transform: scale(1.035);
+}
+
+.shopPage__archiveCard figcaption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.8rem;
+}
+
+.shopPage__archiveCard figcaption span:first-child {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+
+.shopPage__archiveCard figcaption span:last-child {
+  color: var(--muted-foreground);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: capitalize;
+}
+
+@media (min-width: 42rem) {
+  .shopPage__archiveGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64rem) {
-  .shopPage__grid {
+  .shopPage__archiveHeader {
+    grid-template-columns: minmax(0, 1.05fr) minmax(22rem, 0.75fr);
+  }
+
+  .shopPage__archiveGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-/* --- "How ordering works" panel --- */
 .shopPage__panel {
-  padding: 1.5rem 2rem;
-  border: 1px solid var(--border);
+  margin-top: clamp(4rem, 9vw, 7rem);
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid var(--border-strong);
   background: var(--card);
-  border-radius: 1rem;
-  box-shadow: var(--shadow-sm);
-  margin-top: 2rem;
 }
 
 .shopPage__panelTitle {
-  font-size: 1.65rem; /* moved from inline style */
-  margin-bottom: 1.5rem;
+  max-width: 12ch;
+  margin-bottom: 2rem;
+  font-size: clamp(2rem, 4vw, 3rem);
 }
 
 .shopPage__steps {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 1.5rem;
-  list-style: none;
   padding: 0;
   margin: 0;
+  list-style: none;
 }
 
 .shopPage__step {
@@ -82,68 +161,39 @@
 }
 
 .shopPage__stepIcon {
-  flex: 0 0 2.5rem;
-  width: 2.5rem;
-  height: 2.5rem;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-foreground);
+  flex: 0 0 2.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
 }
 
-.shopPage__stepContent {
-  flex: 1;
+.shopPage__stepIcon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke-width: 1.6;
 }
+
+.shopPage__stepContent { flex: 1; }
 
 .shopPage__stepNumber {
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--foreground);
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
 }
 
 .shopPage__stepContent p {
   margin: 0.25rem 0 0;
   color: var(--muted-foreground);
-  line-height: 1.6;
-}
-
-.shopPage__grid {
-  display: grid;
-  gap: 1.5rem;
+  line-height: 1.65;
 }
 
 @media (min-width: 40rem) {
-  .shopPage__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .shopPage__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 64rem) {
-  .shopPage__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.shopPage__panel {
-  padding: 1.25rem;
-  border: 1px solid var(--border);
-  background: var(--card);
-  border-radius: 1rem;
-  box-shadow: var(--shadow-sm);
-  margin-top: 2rem;
-}
-
-.shopPage__steps {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-top: 1rem;
-  list-style: none;
-  padding: 0;
-}
-
-.shopPage__stepNumber {
-  font-weight: 700;
-  color: var(--foreground);
+  .shopPage__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shopPage__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

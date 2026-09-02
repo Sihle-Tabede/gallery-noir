@@ -1,6 +1,6 @@
 .blogPage__grid {
   display: grid;
-  gap: 2rem;
+  gap: 2.5rem 1.25rem;
 }
 
 @media (min-width: 48rem) {
@@ -17,7 +17,7 @@
 
 .blogPage__card {
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: var(--radius);
   overflow: hidden;
   background: var(--card);
   transition: transform 0.3s, box-shadow 0.3s;
@@ -61,7 +61,7 @@
   font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
-  border-radius: 999px;
+  border-radius: 0;
   letter-spacing: 0.05em;
 }
 
@@ -71,8 +71,8 @@
 
 .blogPage__title {
   font-family: var(--font-heading);
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.45rem;
+  font-weight: 500;
   margin: 0 0 0.5rem;
   line-height: 1.2;
 }
