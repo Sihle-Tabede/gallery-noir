@@ -13,20 +13,23 @@ The application opens at `http://localhost:5173`.
 
 ## Connect the API
 
-Copy `.env.example` to `.env` and set the backend URL:
+Copy `.env.example` to `.env.local` and set the backend URL:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Without an API URL, the public artwork and product catalogue uses the bundled studio data so every visitor still sees a complete portfolio. Authentication and form submissions require the backend.
+Without an API URL, the public artwork, product, and journal collections use the bundled studio data so every visitor still sees a complete portfolio. Authentication and form submissions require the backend. When the API is connected, published PostgreSQL journal entries are used automatically, with the local journal retained as an outage-safe fallback.
 
 ## Quality checks
 
 ```bash
-npm run lint
-npm run build
+npm run check
 ```
+
+The development server uses port `5173` strictly so it always matches the
+backend's default CORS allowlist. If that port is already occupied, stop the
+other process instead of allowing Vite to move silently to another port.
 
 ## Main routes
 

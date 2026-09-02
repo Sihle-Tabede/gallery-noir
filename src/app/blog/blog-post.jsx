@@ -1,12 +1,31 @@
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Calendar, Clock, ArrowLeft } from 'lucide-react';
 import { SEO } from '../../components/ui/seo';
-import { blogPosts } from '../../lib/blog-data';
+import { LoadingSpinner } from '../../components/ui/loading-spinner';
+import { getBlogPostById } from '../../api/services';
 import styles from '../../styles/app/BlogPost.module.css';
 
 export default function BlogPost() {
   const { slug } = useParams();
-  const post = blogPosts.find((p) => p.slug === slug);
+  const [post, setPost] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    getBlogPostById(slug)
+      .then((item) => active && setPost(item))
+      .finally(() => active && setLoading(false));
+
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  if (loading) {
+    return <LoadingSpinner message="Opening journal entry…" fullPage />;
+  }
 
   if (!post) {
     return (

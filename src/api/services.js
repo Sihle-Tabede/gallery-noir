@@ -1,5 +1,6 @@
 import api, { isApiConfigured } from './client';
 import { artworks as catalogueArtworks, products as catalogueProducts } from '../lib/data';
+import { blogPosts as journalPosts } from '../lib/blog-data';
 
 const TOKEN_KEY = 'gallery-noir:token';
 
@@ -53,14 +54,34 @@ const normalizeProduct = (product, index = 0) => {
     type,
     category: type,
     price: formatPrice(product.price),
-    colors: product.colors || [],
-    sizes: product.sizes || [],
+    colors: Array.isArray(product.colors) ? product.colors : [],
+    sizes: Array.isArray(product.sizes) ? product.sizes : [],
     stock: product.stock ?? 1,
+  };
+};
+
+const normalizeBlogPost = (post, index = 0) => {
+  const slug = post.slug || String(post.id ?? `journal-${index + 1}`);
+  const readTimeMinutes = Number(post.read_time_minutes);
+
+  return {
+    ...post,
+    id: post.id ?? slug,
+    slug,
+    image: post.image || post.image_url || '/media/artworks/portraits/fragmented-gaze.webp',
+    image_url: post.image_url || post.image || null,
+    date: post.date || post.published_at || post.created_at || new Date().toISOString(),
+    readTime: post.readTime
+      || `${Number.isFinite(readTimeMinutes) && readTimeMinutes > 0 ? readTimeMinutes : 3} min read`,
+    category: post.category || 'Studio update',
+    excerpt: post.excerpt || '',
+    content: post.content || '',
   };
 };
 
 const localArtworks = catalogueArtworks.map(normalizeArtwork);
 const localProducts = catalogueProducts.map(normalizeProduct);
+const localBlogPosts = journalPosts.map(normalizeBlogPost);
 
 const withCatalogueFallback = async (request, fallback, normalize) => {
   if (!isApiConfigured) return fallback;
@@ -146,14 +167,22 @@ export const getProductById = async (id) => {
   }
 };
 
-export const getBlogPosts = async () => {
-  const response = await api.get('/blog');
-  return response.data;
-};
+export const getBlogPosts = () =>
+  withCatalogueFallback(() => api.get('/blog'), localBlogPosts, normalizeBlogPost);
 
 export const getBlogPostById = async (id) => {
-  const response = await api.get(`/blog/${id}`);
-  return response.data;
+  const localPost = localBlogPosts.find(
+    (post) => String(post.id) === String(id) || post.slug === id,
+  ) || null;
+
+  if (!isApiConfigured) return localPost;
+
+  try {
+    const response = await api.get(`/blog/${id}`);
+    return normalizeBlogPost(response.data);
+  } catch {
+    return localPost;
+  }
 };
 
 export const submitInquiry = async ({ name, email, subject, message }) => {

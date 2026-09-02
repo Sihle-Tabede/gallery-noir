@@ -1,9 +1,13 @@
 import axios from 'axios';
 
-export const isApiConfigured = Boolean(import.meta.env.VITE_API_URL);
+const configuredApiUrl = String(import.meta.env.VITE_API_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+
+export const isApiConfigured = configuredApiUrl.length > 0;
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: configuredApiUrl || '/api',
   timeout: 8000,
   headers: {
     'Content-Type': 'application/json',
