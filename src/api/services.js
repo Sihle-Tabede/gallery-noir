@@ -1,4 +1,4 @@
-import api, { isApiConfigured } from './client';
+import api, { isApiConfigured, toMediaHtml, toMediaUrl } from './client';
 import { artworks as catalogueArtworks, products as catalogueProducts } from '../lib/data';
 import { blogPosts as journalPosts } from '../lib/blog-data';
 
@@ -22,7 +22,9 @@ const formatPrice = (value) => {
 
 const normalizeArtwork = (artwork, index = 0) => {
   const status = artwork.status || (artwork.is_available === false ? 'sold' : 'available');
-  const image = artwork.image || artwork.image_url || '/media/artworks/portraits/fragmented-gaze.webp';
+  const image = toMediaUrl(
+    artwork.image || artwork.image_url || '/media/artworks/portraits/fragmented-gaze.webp',
+  );
   const slug = artwork.slug || String(artwork.id ?? `artwork-${index + 1}`);
 
   return {
@@ -41,7 +43,9 @@ const normalizeArtwork = (artwork, index = 0) => {
 };
 
 const normalizeProduct = (product, index = 0) => {
-  const image = product.image || product.image_url || '/media/merch/products/portrait-tee-colour-range.webp';
+  const image = toMediaUrl(
+    product.image || product.image_url || '/media/merch/products/portrait-tee-colour-range.webp',
+  );
   const slug = product.slug || String(product.id ?? `product-${index + 1}`);
   const type = product.type || product.category || 'Studio edition';
 
@@ -68,14 +72,16 @@ const normalizeBlogPost = (post, index = 0) => {
     ...post,
     id: post.id ?? slug,
     slug,
-    image: post.image || post.image_url || '/media/artworks/portraits/fragmented-gaze.webp',
-    image_url: post.image_url || post.image || null,
+    image: toMediaUrl(
+      post.image || post.image_url || '/media/artworks/portraits/fragmented-gaze.webp',
+    ),
+    image_url: toMediaUrl(post.image_url || post.image || ''),
     date: post.date || post.published_at || post.created_at || new Date().toISOString(),
     readTime: post.readTime
       || `${Number.isFinite(readTimeMinutes) && readTimeMinutes > 0 ? readTimeMinutes : 3} min read`,
     category: post.category || 'Studio update',
     excerpt: post.excerpt || '',
-    content: post.content || '',
+    content: toMediaHtml(post.content || ''),
   };
 };
 

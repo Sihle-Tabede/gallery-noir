@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../../components/ui/seo';
 import { PageHeader } from '../../components/home/page-header';
+import { toMediaUrl } from '../../api/client';
 import styles from '../../styles/app/AboutPage.module.css';
 
 const values = [
@@ -44,7 +45,7 @@ export default function AboutPage() {
         <section className={`container container--medium section ${styles.aboutPage__layout}`}>
           <figure className={`media-frame media-frame--portrait ${styles.aboutPage__image}`}>
             <img
-              src="/media/studio/artist/artist-with-orange-series.webp"
+              src={toMediaUrl('/media/studio/artist/artist-with-orange-series.webp')}
               alt="Mncedisi Simelane in the studio with the orange portrait series"
               className="media-frame__image"
               loading="lazy"
@@ -83,7 +84,7 @@ export default function AboutPage() {
         <section className={styles.aboutPage__quoteSection}>
           <div className={styles.aboutPage__quote}>
             <img
-              src="/media/studio/installations/public-gallery-installation.webp"
+              src={toMediaUrl('/media/studio/installations/public-gallery-installation.webp')}
               alt="A public Gallery Noir installation showing a panoramic series of framed works"
               className={styles.aboutPage__quoteImage}
               loading="lazy"

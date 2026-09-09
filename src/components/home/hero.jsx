@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
+import { toMediaUrl } from '../../api/client';
 import styles from '../../styles/home/Hero.module.css';
 
 export function Hero() {
@@ -38,7 +39,7 @@ export function Hero() {
         <div className={styles.heroMedia}>
           <div className={`media-frame media-frame--portrait ${styles.heroFrame}`}>
             <img
-              src="/media/studio/artist/artist-above-pongola-portrait.webp"
+              src={toMediaUrl('/media/studio/artist/artist-above-pongola-portrait.webp')}
               alt="Mncedisi Simelane presenting a framed portrait above Pongola"
               className="media-frame__image"
               fetchPriority="high"

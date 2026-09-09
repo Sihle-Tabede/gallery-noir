@@ -1,4 +1,6 @@
-export const blogPosts = [
+import { toMediaHtml, toMediaUrl } from '../api/client';
+
+const blogPostEntries = [
   {
     slug: 'new-works-in-progress',
     title: 'New portraits in progress',
@@ -46,3 +48,9 @@ export const blogPosts = [
     readTime: '5 min read',
   },
 ];
+
+export const blogPosts = blogPostEntries.map((post) => ({
+  ...post,
+  image: toMediaUrl(post.image),
+  content: toMediaHtml(post.content),
+}));

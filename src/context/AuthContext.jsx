@@ -17,8 +17,8 @@ export const AuthProvider = ({ children }) => {
         try {
           const currentUser = await getCurrentUser();
           setUser(currentUser);
-        } catch {
-          localStorage.removeItem('gallery-noir:token');
+        } catch (error) {
+          if (error.response?.status === 401) localStorage.removeItem('gallery-noir:token');
           setUser(null);
         }
       }

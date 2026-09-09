@@ -4,6 +4,7 @@ import { InquiryDialog } from '../home/inquiry-dialog';
 import { WishlistButton } from './wishlist-button';
 import { ImageLightbox } from './image-lightbox';
 import { cn } from '../../lib/utils';
+import { toMediaUrl } from '../../api/client';
 import styles from '../../styles/ui/GalleryGrid.module.css';
 
 const filters = [
@@ -59,7 +60,7 @@ export function GalleryGrid({ artworks }) {
                 aria-label={`View details for ${artwork.title}`}
               >
                 <img
-                  src={artwork.image}
+                  src={toMediaUrl(artwork.image)}
                   alt={`${artwork.title} — ${artwork.medium}, ${artwork.year}`}
                   className={styles.galleryCardImage}
                   loading="lazy"
@@ -86,7 +87,7 @@ export function GalleryGrid({ artworks }) {
           {active && (
             <div className={styles.modalLayout}>
               <button type="button" className={styles.modalMedia} onClick={() => openLightbox(active)}>
-                <img src={active.image} alt={`${active.title}, ${active.medium}`} />
+                <img src={toMediaUrl(active.image)} alt={`${active.title}, ${active.medium}`} />
                 <span>View full screen</span>
               </button>
 
@@ -125,7 +126,7 @@ export function GalleryGrid({ artworks }) {
       </Dialog>
 
       <ImageLightbox
-        images={visible.map((artwork) => artwork.image)}
+        images={visible.map((artwork) => toMediaUrl(artwork.image))}
         open={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
         initialIndex={lightboxIndex}

@@ -1,5 +1,7 @@
+import { toMediaUrl } from '../api/client';
+
 // Generated from the reviewed GalleryNoir media manifest.
-export const mediaLibrary = [
+const mediaLibraryEntries = [
   {
     "index": 1,
     "path": "/media/artworks/portraits/fragmented-gaze.webp",
@@ -1492,6 +1494,11 @@ export const mediaLibrary = [
     "title": "Charcoal Figure Study"
   }
 ];
+
+export const mediaLibrary = mediaLibraryEntries.map((item) => ({
+  ...item,
+  path: toMediaUrl(item.path),
+}));
 
 export const artworkMedia = mediaLibrary.filter((item) => item.kind === 'artworks');
 export const merchMedia = mediaLibrary.filter((item) => item.kind === 'merch');

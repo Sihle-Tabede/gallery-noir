@@ -1,0 +1,10 @@
+Modified: .env.example
+Added: .node-version
+Added: RENDER_DEPLOYMENT.md
+Added: VERIFICATION.md
+Modified: package-lock.json
+Modified: package.json
+Added: render.yaml
+Modified: src/api/client.js
+Modified: src/context/AuthContext.jsx
+Modified: vite.config.js

@@ -1,4 +1,5 @@
 import styles from '../../styles/home/VisionStrip.module.css';
+import { toMediaUrl } from '../../api/client';
 
 export function VisionStrip() {
   return (
@@ -6,7 +7,7 @@ export function VisionStrip() {
       <div className={`container container--wide ${styles.visionStrip__grid}`}>
         <div className={`media-frame ${styles.visionStrip__media}`}>
           <img
-            src="/media/studio/artist/artist-above-pongola-landscape.webp"
+            src={toMediaUrl('/media/studio/artist/artist-above-pongola-landscape.webp')}
             alt="Mncedisi Simelane presenting a framed work in the landscape above Pongola"
             className={styles.visionStrip__image}
           />

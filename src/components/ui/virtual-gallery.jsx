@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Image, Environment, ScrollControls, useScroll } from '@react-three/drei';
 import { X } from 'lucide-react';
+import { toMediaUrl } from '../../api/client';
 import styles from '../../styles/ui/VirtualGallery.module.css';
 
 function GalleryImages({ artworks }) {
@@ -17,7 +18,7 @@ function GalleryImages({ artworks }) {
       {artworks.map((art, i) => (
         <Image
           key={art.slug || i}
-          url={art.image}
+          url={toMediaUrl(art.image)}
           position={[i * 8, 0, 0]}
           scale={[4, 4, 1]}
           transparent

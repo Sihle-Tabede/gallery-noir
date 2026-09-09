@@ -19,7 +19,21 @@ Copy `.env.example` to `.env.local` and set the backend URL:
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Without an API URL, the public artwork, product, and journal collections use the bundled studio data so every visitor still sees a complete portfolio. Authentication and form submissions require the backend. When the API is connected, published PostgreSQL journal entries are used automatically, with the local journal retained as an outage-safe fallback.
+Without an API URL, the public artwork, product, and journal collections use the bundled studio data so every visitor still sees a complete portfolio. Authentication and form submissions require the backend. When the API is connected, published PostgreSQL content and images from `/api/media/...` are used automatically, with the local collection retained as an outage-safe fallback.
+
+## Live deployment
+
+`netlify.toml` defines the production build and single-page application routing.
+Keep the Netlify site connected to the frontend repository's `main` branch and
+set:
+
+```env
+VITE_API_URL=https://gallery-noir-backend.onrender.com/api
+```
+
+A push to the connected branch triggers a new Netlify build. Database schema
+and media synchronization are intentionally handled by the backend Render
+deployment, not by the browser or Netlify.
 
 ## Quality checks
 

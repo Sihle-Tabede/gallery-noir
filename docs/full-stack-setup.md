@@ -69,7 +69,8 @@ forms intentionally require a working backend.
 | Browser reports a CORS error | Frontend must be exactly `http://localhost:5173`, or its origin must be added to backend `CORS_ORIGINS`. |
 | Registration returns `400` | Use a valid email, a 10-digit SA mobile number beginning with `0`, and a password containing letters and numbers. |
 | API returns `401` | Sign in again; the stored JWT may be missing, expired, or signed with an older `JWT_SECRET`. |
-| Backend cannot connect to PostgreSQL | Ensure the `gallery_noir` role password exactly matches backend `DB_PASSWORD`. |
+| Backend reports `getaddrinfo ENOTFOUND dpg-...-a` | A Render Internal Database URL is being used outside Render. Use the External Database URL locally and set `DB_SSL=true`. |
+| Backend cannot connect to local PostgreSQL | Ensure the `gallery_noir` role password exactly matches backend `DB_PASSWORD`. |
 | Catalogue shows local content | This is expected when the database catalogue is empty or temporarily unavailable. |
 
 ## Before deployment
@@ -78,5 +79,5 @@ forms intentionally require a working backend.
 - Set a random production `JWT_SECRET` of at least 32 characters.
 - Put the deployed frontend origin in backend `CORS_ORIGINS`.
 - Set frontend `VITE_API_URL` to the deployed backend `/api` URL.
-- Run `npm run db:setup` once against the production database.
+- Use the backend build command `npm ci && npm run db:setup && npm run db:seed-media && npm run db:check`.
 - Never upload either project's real environment file to source control.
