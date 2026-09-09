@@ -32,7 +32,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('gallery-noir:token');
+    const token = sessionStorage.getItem('gallery-noir:token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -40,5 +40,13 @@ api.interceptors.request.use(
   },
   (error) => Promise.reject(error)
 );
+
+api.interceptors.response.use(response => response, error => {
+  if (error.response?.data?.code === 'SESSION_EXPIRED') {
+    sessionStorage.removeItem('gallery-noir:token');
+    window.dispatchEvent(new Event('gallery-noir:session-expired'));
+  }
+  return Promise.reject(error);
+});
 
 export default api;

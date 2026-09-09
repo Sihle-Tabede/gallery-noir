@@ -109,13 +109,13 @@ export const registerUser = async (email, password, fullName, phone) => {
     full_name: fullName,
     phone,
   });
-  if (response.data.token) localStorage.setItem(TOKEN_KEY, response.data.token);
+  if (response.data.token) sessionStorage.setItem(TOKEN_KEY, response.data.token);
   return response.data.user || response.data;
 };
 
 export const loginUser = async (email, password) => {
   const response = await api.post('/auth/login', { email, password });
-  if (response.data.token) localStorage.setItem(TOKEN_KEY, response.data.token);
+  if (response.data.token) sessionStorage.setItem(TOKEN_KEY, response.data.token);
   return response.data.user || response.data;
 };
 
@@ -124,7 +124,22 @@ export const getCurrentUser = async () => {
   return response.data.user || response.data;
 };
 
-export const logoutUser = () => localStorage.removeItem(TOKEN_KEY);
+export const acceptSession = (data) => {
+  if (data.token) sessionStorage.setItem(TOKEN_KEY, data.token);
+  return data.user;
+};
+export const verifyCode = async (challenge_id, code, new_password) => {
+  const { data } = await api.post('/auth/verify', { challenge_id, code, new_password });
+  return acceptSession(data);
+};
+export const forgotPassword = async (email) => (await api.post('/auth/forgot-password', { email })).data;
+export const changeEmail = async (email, current_password) => (await api.post('/auth/change-email', { email, current_password })).data;
+export const updateProfile = async (fields) => (await api.patch('/auth/me', fields)).data;
+export const changePassword = async (current_password, new_password) => acceptSession((await api.post('/auth/change-password', { current_password, new_password })).data);
+export const logoutUser = async () => {
+  try { await api.post('/auth/logout'); } catch (error) { if (error.response?.status !== 401) throw error; }
+  sessionStorage.removeItem(TOKEN_KEY);
+};
 
 export const getArtworks = () =>
   withCatalogueFallback(() => api.get('/artworks'), localArtworks, normalizeArtwork);

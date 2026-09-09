@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LogIn, LogOut, Menu, X } from 'lucide-react';
+import { LogIn, UserRound, Heart, Menu, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import styles from '../../styles/home/SiteHeader.module.css';
 
@@ -15,7 +15,7 @@ const links = [
 
 export function SiteHeader() {
   const location = useLocation();
-  const { user, loading, logout } = useAuth();
+  const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
 
   const isActive = (path) =>
@@ -54,11 +54,12 @@ export function SiteHeader() {
         </nav>
 
         <div className={styles.siteHeader__actions}>
+          {user && <Link to="/wishlist" className={styles.accountButton} aria-label="My wishlist"><Heart size={19} /></Link>}
           {!loading && (user ? (
-            <button type="button" onClick={logout} className={styles.accountButton}>
+            <Link to="/account" className={styles.accountButton}>
               <span>{accountLabel}</span>
-              <LogOut className="icon icon--sm" aria-hidden="true" />
-            </button>
+              <UserRound className="icon icon--sm" aria-hidden="true" />
+            </Link>
           ) : (
             <Link to="/login" className={styles.accountButton}>
               <span>Sign in</span>

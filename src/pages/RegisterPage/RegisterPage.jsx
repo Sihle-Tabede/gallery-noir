@@ -2,18 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { SEO } from '../../components/ui/seo';
+import { PasswordField } from '../../components/ui/password-field';
+import { OtpForm } from '../../components/ui/otp-form';
 import styles from '../../styles/AuthPage.module.css';
-
-const getPasswordStrength = (password) => {
-  let score = 0;
-  if (password.length >= 8) score += 1;
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
-  if (/\d/.test(password)) score += 1;
-  if (/[^a-zA-Z0-9]/.test(password)) score += 1;
-  return score;
-};
-
-const strengthLabels = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'];
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -24,12 +15,12 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
   });
+  const [challenge, setChallenge] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
   const { register } = useAuth();
 
-  const passwordStrength = getPasswordStrength(form.password);
   const passwordsMatch = form.password === form.confirmPassword;
   const phoneIsValid = /^0\d{9}$/.test(form.phone);
 
@@ -53,20 +44,20 @@ export default function RegisterPage() {
       setError('The passwords do not match.');
       return;
     }
-    if (passwordStrength < 2) {
-      setError('Use at least eight characters with a mix of letters and numbers.');
+    if (form.password.length < 8 || new TextEncoder().encode(form.password).length > 72) {
+      setError('Use at least 8 characters and no more than 72 UTF-8 bytes.');
       return;
     }
 
     setSubmitting(true);
     try {
-      await register(
+      const result = await register(
         form.email,
         form.password,
         `${form.firstName} ${form.lastName}`.trim(),
         form.phone,
       );
-      navigate('/');
+      setChallenge(result);
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'We could not create your account. Please try again.');
     } finally {
@@ -86,7 +77,8 @@ export default function RegisterPage() {
           </div>
 
           <div className={styles.authCard}>
-            <form onSubmit={handleSubmit} className={styles.authForm}>
+            {challenge ? <OtpForm challenge={challenge} email={form.email} onComplete={() => navigate('/account')} onCancel={() => setChallenge(null)}
+              onResend={async () => { const next = await register(form.email, form.password, `${form.firstName} ${form.lastName}`.trim(), form.phone); setChallenge(next); return next; }} /> : <form onSubmit={handleSubmit} className={styles.authForm}>
               <div className={styles.nameRow}>
                 <div className={styles.field}>
                   <label htmlFor="first-name" className="form-label">First name</label>
@@ -109,33 +101,20 @@ export default function RegisterPage() {
                 <p className={styles.fieldHint}>South African format · 10 digits</p>
               </div>
 
-              <div className={styles.field}>
-                <label htmlFor="register-password" className="form-label">Password</label>
-                <input id="register-password" type="password" className="form-field" autoComplete="new-password" minLength="8" placeholder="At least 8 characters" value={form.password} onChange={(event) => updateField('password', event.target.value)} required />
-                {form.password && (
-                  <div className={styles.passwordStrength} data-score={passwordStrength}>
-                    <div className={styles.strengthTrack}><span /></div>
-                    <span>{strengthLabels[passwordStrength]}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="confirm-password" className="form-label">Confirm password</label>
-                <input id="confirm-password" type="password" className="form-field" autoComplete="new-password" value={form.confirmPassword} onChange={(event) => updateField('confirmPassword', event.target.value)} required />
-                {form.confirmPassword && !passwordsMatch && <p className="error-message">Passwords do not match.</p>}
-              </div>
+              <PasswordField id="register-password" strength value={form.password} userInputs={[form.firstName, form.lastName, form.email]} autoComplete="new-password" minLength={8} maxLength={72} onChange={e => updateField('password', e.target.value)} />
+              <PasswordField id="confirm-password" label="Confirm password" value={form.confirmPassword} autoComplete="new-password" onChange={e => updateField('confirmPassword', e.target.value)} />
+              {form.confirmPassword && !passwordsMatch && <p className="error-message">Passwords do not match.</p>}
 
               {error && <p className="error-message" role="alert">{error}</p>}
 
               <button type="submit" className="button button--default button--lg button--full" disabled={submitting}>
-                {submitting ? 'Creating account…' : 'Create account'}
+                {submitting ? 'Sending code…' : 'Continue to email verification'}
               </button>
 
               <p className={styles.authSwitch}>
                 Already have an account? <Link to="/login">Sign in</Link>
               </p>
-            </form>
+            </form>}
           </div>
         </div>
       </div>

@@ -1,17 +1,22 @@
-# Verification — 8 September 2026
+# Security upgrade verification — 9 September 2026
 
-- Node runtime: v24.19.0.
-- Both projects: npm ci completed successfully from the supplied lockfiles.
-- Frontend: npm run lint passed; production Vite build passed with an HTTPS test API URL. This build verifies compilation, not reachability of the test hostname.
-- Frontend negative builds: missing URL, HTTP URL, localhost URL and embedded URL credentials all rejected as intended.
-- Backend: npm run check passed (lint plus 26 tests, zero failures).
-- Tests include API registration/login/profile and request/response contracts, PostgreSQL schema repeatability and constraints, model operations, media synchronization, production CORS allow/deny preflight, environment validation and prevention of URL-based TLS downgrade.
-- Database/API integration tests use embedded PostgreSQL (PGlite); production configuration/CORS tests use a local test HTTP listener. They do not exercise Render's public TLS termination or a live pg network connection.
-- Inspected localhost references: remaining executable defaults are development-only; production database fallback is blocked. Test loopback listeners and SVG XML namespaces are not production endpoints.
-- Checked source for common credential patterns; none found. Actual environment files and Git history are excluded from deliverables.
-- Both Render YAML files parsed; fields reviewed against official documentation. Not submitted to Render's authenticated Blueprint validator.
-- Existing nonblocking Vite warning: main and 3D gallery chunks exceed 500 kB. Build succeeds; performance on a live device has not been measured.
+## Completed locally
 
-Not verified: live Render deployment, production database identity/network/TLS connectivity, hosted migrations, browser end-to-end authentication and ordering, real CORS/HTTPS responses, provider access rules and service availability. Use RENDER_DEPLOYMENT.md's acceptance checks after configuration.
+- Backend `npm run check`: ESLint passed; 38 tests passed, 0 failed.
+- Frontend `npm run check` with the production API URL: ESLint, all 7 component tests and production build passed.
+- Frontend production build uses `VITE_API_URL=https://gallery-noir-backend.onrender.com/api`.
+- Production dependency audits: 0 known vulnerabilities in backend and frontend at the time of this check. The frontend fflate dependency was updated to resolve one moderate advisory.
+- Existing catalogue/model/media/CORS/production configuration tests retained and passed.
+- New security tests: no user/session before signup verification; role injection ignored; keyed OTP hashes; expiry; five wrong attempts; recipient cooldown and hourly limit; old-code invalidation; rollback on email delivery failure; simultaneous code reuse; mandatory login OTP; old JWT rejection; profile field allowlist; unverified email-change rejection; wishlist persistence and ownership; bcrypt byte limit; current password verification; session and pending-code revocation; verified email updates; generic recovery response; logout revocation; repeatable additive migration preserving data.
+- New frontend tests: accessible show/hide toggles do not submit forms; password meter updates; signup moves to OTP; failed OTP does not authenticate; successful OTP continues; profile submits only allowed fields; changing accounts immediately hides another customer's wishlist; journal HTML sanitizer removes executable markup.
 
-Do not interpret this delivery as confirmation that the live application is production-ready.
+## Not verified live
+
+- Real Resend delivery, sender DNS, mailbox arrival or spam placement.
+- Your Render environment settings, new migration against your hosted database, deployed HTTPS responses, final CORS configuration and end-to-end account flows.
+- Visual desktop/mobile browser layout. Browser preview was blocked from accessing the local workspace (ERR_BLOCKED_BY_CLIENT); component tests used jsdom.
+- A comprehensive penetration test, independent source audit or stress test.
+
+API tests use PGlite's PostgreSQL engine and a stub email transport. They do not connect to or modify the user's production database. Test-only email substitution exists only inside test files and is not a production configuration option. Large bundle warnings for the 3D gallery and password-strength dictionary are nonfatal.
+
+Deployment and live-check steps are in SECURITY_UPGRADE.md. No service was deployed and no production email was sent during this work.

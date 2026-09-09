@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { SEO } from '../../components/ui/seo';
+import { PasswordField } from '../../components/ui/password-field';
+import { OtpForm } from '../../components/ui/otp-form';
 import styles from '../../styles/AuthPage.module.css';
 
 export default function LoginPage() {
+  const [challenge, setChallenge] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -18,8 +21,8 @@ export default function LoginPage() {
     setError('');
 
     try {
-      await login(email, password);
-      navigate('/');
+      setChallenge(await login(email, password));
+
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'We could not sign you in. Check your details and try again.');
     } finally {
@@ -39,7 +42,7 @@ export default function LoginPage() {
           </div>
 
           <div className={styles.authCard}>
-            <form onSubmit={handleSubmit} className={styles.authForm}>
+            {challenge ? <OtpForm challenge={challenge} email={email} onComplete={() => navigate('/account')} onCancel={() => setChallenge(null)} onResend={async () => { const next = await login(email, password); setChallenge(next); return next; }} /> : <form onSubmit={handleSubmit} className={styles.authForm}>
               <div className={styles.field}>
                 <label htmlFor="login-email" className="form-label">Email address</label>
                 <input
@@ -54,19 +57,8 @@ export default function LoginPage() {
                 />
               </div>
 
-              <div className={styles.field}>
-                <label htmlFor="login-password" className="form-label">Password</label>
-                <input
-                  id="login-password"
-                  type="password"
-                  autoComplete="current-password"
-                  className="form-field"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                />
-              </div>
+              <PasswordField id="login-password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
+              <Link to="/forgot-password">Forgot your password?</Link>
 
               {error && <p className="error-message" role="alert">{error}</p>}
 
@@ -77,7 +69,7 @@ export default function LoginPage() {
               <p className={styles.authSwitch}>
                 New to Gallery Noir? <Link to="/register">Create an account</Link>
               </p>
-            </form>
+            </form>}
           </div>
         </div>
       </div>
