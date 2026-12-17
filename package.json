@@ -1,51 +1,12 @@
 {
   "name": "gallery-noir",
   "private": true,
-  "version": "1.0.0",
-  "description": "Gallery Noir \u2014 portfolio, original works and studio editions by Mncedisi Simelane.",
-  "type": "module",
+  "description": "Gallery Noir: React frontend and Express/PostgreSQL backend.",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "check": "npm run lint && npm test && npm run build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "setup": "node scripts/setupEnv.mjs",
-    "predev": "npm run setup"
-  },
-  "dependencies": {
-    "@base-ui/react": "^1.5.0",
-    "@react-three/drei": "^10.7.7",
-    "@react-three/fiber": "^9.6.1",
-    "axios": "^1.18.1",
-    "clsx": "^2.1.1",
-    "dompurify": "^3.4.15",
-    "framer-motion": "^12.42.0",
-    "lucide-react": "^1.20.0",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "react-helmet-async": "^3.0.0",
-    "react-router-dom": "^7.18.1",
-    "sonner": "^2.0.7",
-    "three": "^0.185.0",
-    "yet-another-react-lightbox": "^3.32.0",
-    "zxcvbn": "^4.4.2"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.7",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
-    "eslint": "^10.3.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.2",
-    "globals": "^17.6.0",
-    "jsdom": "^30.0.1",
-    "vite": "^8.0.12",
-    "vitest": "^5.0.0"
+    "install:all": "npm ci --prefix backend && npm ci --prefix frontend",
+    "dev:api": "npm run dev --prefix backend",
+    "dev:web": "npm run dev --prefix frontend",
+    "check": "npm run check --prefix backend && npm run check --prefix frontend"
   },
   "engines": {
     "node": ">=24.0.0 <25.0.0"
