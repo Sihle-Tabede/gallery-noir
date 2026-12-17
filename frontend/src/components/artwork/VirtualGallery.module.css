@@ -1,0 +1,57 @@
+.room {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--bg);
+  animation: fade 400ms var(--ease);
+}
+
+.topBar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem var(--gutter);
+  pointer-events: none;
+}
+
+.close {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--overlay);
+  pointer-events: auto;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.close:hover {
+  border-color: var(--text);
+}
+
+.hint {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--overlay);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

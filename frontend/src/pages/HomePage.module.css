@@ -1,0 +1,34 @@
+.invitations {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.invitation {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  justify-items: start;
+  padding: clamp(2rem, 4vw, 3.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.invitation .muted {
+  margin-bottom: 0.75rem;
+}
+
+.roomLoading {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+
+@media (min-width: 56rem) {
+  .invitations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

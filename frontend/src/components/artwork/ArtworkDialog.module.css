@@ -1,0 +1,101 @@
+.layout {
+  display: grid;
+}
+
+.media {
+  position: relative;
+  display: grid;
+  min-height: 20rem;
+  max-height: 70svh;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  place-items: center;
+  background: var(--bg);
+  cursor: zoom-in;
+}
+
+.media img {
+  max-width: 100%;
+  max-height: calc(70svh - 6rem);
+  object-fit: contain;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8);
+}
+
+.expand {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--overlay);
+  color: rgba(243, 238, 230, 0.8);
+  font-size: var(--text-xs);
+  backdrop-filter: blur(8px);
+  transition: color var(--dur) var(--ease);
+}
+
+.media:hover .expand {
+  color: var(--overlay-text);
+}
+
+.content {
+  display: grid;
+  gap: 1.75rem;
+  align-content: center;
+  padding: clamp(1.75rem, 4vw, 3rem);
+}
+
+.heading {
+  display: grid;
+  gap: 0.9rem;
+  padding-right: 2.5rem;
+}
+
+.title {
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.price {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--line);
+}
+
+.specs div {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.specs dd {
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (min-width: 56rem) {
+  .layout {
+    min-height: 36rem;
+    grid-template-columns: minmax(0, 1.25fr) minmax(22rem, 0.75fr);
+  }
+
+  .media {
+    max-height: none;
+  }
+
+  .media img {
+    max-height: 76svh;
+  }
+}

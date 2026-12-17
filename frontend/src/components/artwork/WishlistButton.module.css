@@ -1,0 +1,55 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+
+.button[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+/* Round button floating over an image. */
+.overlay {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--overlay);
+  color: var(--overlay-text);
+  backdrop-filter: blur(8px);
+}
+
+.overlay:hover {
+  background: rgba(36, 32, 28, 0.85);
+}
+
+.overlay[aria-pressed='true'] {
+  color: var(--deep-accent);
+}
+
+@media (hover: hover) {
+  .overlay:not([aria-pressed='true']) {
+    opacity: 0;
+  }
+
+  :global(.zoom-on-hover):hover .overlay,
+  .overlay:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* Pill button beside other actions. */
+.inline {
+  min-height: 2.875rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.inline:hover {
+  border-color: var(--text);
+}

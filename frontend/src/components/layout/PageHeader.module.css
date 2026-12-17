@@ -1,0 +1,33 @@
+.header {
+  padding-block: clamp(3.5rem, 9vw, 7rem) clamp(2.5rem, 6vw, 4.5rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.inner {
+  display: grid;
+  gap: 2rem;
+  align-items: end;
+}
+
+.copy {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 52rem;
+}
+
+.aside {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 30rem;
+}
+
+@media (min-width: 64rem) {
+  .inner {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+
+  .aside {
+    justify-self: end;
+  }
+}

@@ -1,0 +1,46 @@
+.loading {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding-block: 4rem;
+}
+
+.fullPage {
+  min-height: 60svh;
+  align-content: center;
+}
+
+.bar {
+  position: relative;
+  width: 6rem;
+  height: 1px;
+  overflow: hidden;
+  background: var(--line-strong);
+}
+
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--accent);
+  animation: slide 1.1s var(--ease) infinite;
+}
+
+.message {
+  color: var(--text-subtle);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}

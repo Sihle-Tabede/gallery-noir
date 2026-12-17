@@ -1,0 +1,190 @@
+/* ------------------------------------------------------------ Layout */
+
+.layout {
+  display: grid;
+  min-height: calc(100svh - var(--header-h));
+}
+
+.visual {
+  position: relative;
+  display: none;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+}
+
+.visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(36, 32, 28, 0.85));
+}
+
+.visualCaption {
+  --text: var(--overlay-text);
+  --text-subtle: var(--deep-muted);
+  color: var(--text);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(2rem, 4vw, 3.5rem);
+}
+
+.visualQuote {
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-style: italic;
+  line-height: 1.1;
+}
+
+.panel {
+  display: grid;
+  align-items: center;
+  padding: clamp(3rem, 7vw, 6rem) var(--gutter);
+}
+
+.panelInner {
+  display: grid;
+  gap: 2.5rem;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.intro {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 60rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .visual {
+    display: block;
+  }
+}
+
+/* ------------------------------------------------------------- Forms */
+
+.cardHead {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.email {
+  color: var(--text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.otp {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5em;
+  text-align: center;
+}
+
+.secondaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.switch {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.switch a,
+.inlineLink {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.25em;
+}
+
+.inlineLink {
+  justify-self: end;
+  font-size: var(--text-xs);
+}
+
+/* ---------------------------------------------------------- Password */
+
+.passwordWrap {
+  position: relative;
+}
+
+.passwordWrap input {
+  padding-right: 3.25rem;
+}
+
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  color: var(--text-subtle);
+  transform: translateY(-50%);
+  transition: color var(--dur) var(--ease);
+}
+
+.reveal:hover {
+  color: var(--text);
+}
+
+.reveal:focus-visible {
+  outline-offset: -4px;
+}
+
+.help {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.track {
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  background: var(--line-strong);
+}
+
+.track span {
+  display: block;
+  width: 8%;
+  height: 100%;
+  background: var(--danger);
+  transition: width var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+
+.strength[data-score='1'] .track span { width: 25%; }
+.strength[data-score='2'] .track span { width: 50%; background: #b07f26; }
+.strength[data-score='3'] .track span { width: 75%; background: #6f8a3a; }
+.strength[data-score='4'] .track span { width: 100%; background: var(--success); }
