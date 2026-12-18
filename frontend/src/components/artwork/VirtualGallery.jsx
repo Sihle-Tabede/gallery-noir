@@ -7,7 +7,7 @@ import styles from './VirtualGallery.module.css';
 
 // The room uses the site's deep tone; WebGL needs a concrete colour, so read the token.
 const roomColour = () =>
-  getComputedStyle(document.documentElement).getPropertyValue('--deep').trim() || '#141414';
+  getComputedStyle(document.documentElement).getPropertyValue('--deep').trim() || '#1b1d19';
 
 const SPACING = 8;
 

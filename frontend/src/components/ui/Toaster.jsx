@@ -4,7 +4,7 @@ import { CircleCheck, Info, Loader2, OctagonX, TriangleAlert } from 'lucide-reac
 export function Toaster() {
   return (
     <Sonner
-      theme="light"
+      theme="dark"
       position="bottom-right"
       className="toast-host"
       icons={{

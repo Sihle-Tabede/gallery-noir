@@ -5,30 +5,30 @@
    ========================================================================== */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
   /* Colour — base values. Everything translucent below is derived from these with
      color-mix(), so a palette is just this list. Text pairs meet WCAG AA. */
-  --bg: #f4f2ed;            /* gallery white */
-  --bg-raised: #fbfaf7;
-  --surface: #e8e5de;
-  --text: #15161c;          /* ink */
-  --text-muted: #474852;
-  --text-subtle: #585a64;
-  --accent: #2d3ec4;        /* cobalt, from the blues in the paintings */
-  --accent-strong: #3f52e0;
-  --success: #2f6a43;
-  --warning: #a8701a;
-  --danger: #b3261e;
+  --bg: #272923;            /* deep olive charcoal (the original Gallery Noir palette) */
+  --bg-raised: #32342e;
+  --surface: #3a3c35;
+  --text: #eee8dc;          /* warm cream */
+  --text-muted: #c6beaf;
+  --text-subtle: #aea798;
+  --accent: #d0a45f;        /* gold */
+  --accent-strong: #e2bd7b;
+  --success: #93c79e;
+  --warning: #e0b062;
+  --danger: #f08a85;
 
-  /* Deep tone — ink black for contrast sections, the footer and image overlays. */
-  --deep: #141414;
-  --deep-raised: #1e1e1e;
-  --deep-text: #f3f1ec;
-  --deep-muted: #bdb8af;
-  --deep-subtle: #9f9a92;
-  --deep-accent: #8b98ff;   /* luminous cobalt, readable on black */
-  --deep-accent-strong: #a9b3ff;
+  /* Deep tone — the darker band for contrast sections, the footer and image overlays. */
+  --deep: #1b1d19;
+  --deep-raised: #20221e;
+  --deep-text: #eee8dc;
+  --deep-muted: #c6beaf;
+  --deep-subtle: #aea798;
+  --deep-accent: #d0a45f;
+  --deep-accent-strong: #e2bd7b;
 
   /* Derived */
   --surface-hover: color-mix(in srgb, var(--text) 6%, transparent);
@@ -530,7 +530,7 @@ textarea.form-field {
 select.form-field {
   appearance: none;
   padding-right: 2.75rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2351493f' stroke-width='1.6' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23c6beaf' stroke-width='1.6' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
   background-position: right 1rem center;
   background-repeat: no-repeat;
 }
