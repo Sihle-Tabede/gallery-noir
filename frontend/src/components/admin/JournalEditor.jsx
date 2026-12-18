@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ImagePlus } from 'lucide-react';
+import { LuImagePlus } from 'react-icons/lu';
 import { uploadImage } from '../../api/admin';
 import { errorMessage } from '../../lib/errors';
 import { PICTURE_PROMPT } from '../../lib/journalText';
@@ -39,7 +39,7 @@ export function JournalEditor({ input, hintId, onChange }) {
           <code>- list</code> · <code>[link](https://…)</code>
         </p>
         <label className={`button button--outline button--sm ${styles.fileButton}`}>
-          <ImagePlus className="icon icon--sm" aria-hidden="true" />
+          <LuImagePlus className="icon icon--sm" aria-hidden="true" />
           {state.uploading ? 'Adding…' : 'Add picture'}
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={state.uploading} onChange={addPicture} />
         </label>

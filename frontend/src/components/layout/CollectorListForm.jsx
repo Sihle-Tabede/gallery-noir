@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { LuArrowRight } from 'react-icons/lu';
 import { submitContact } from '../../api/services';
 import { site } from '../../config/site';
 import { errorMessage } from '../../lib/errors';
@@ -51,7 +51,7 @@ export function CollectorListForm() {
           onChange={(event) => setEmail(event.target.value)}
         />
         <button type="submit" aria-label="Join the collector list" disabled={busy}>
-          <ArrowRight className="icon" aria-hidden="true" />
+          <LuArrowRight className="icon" aria-hidden="true" />
         </button>
       </div>
       {active && <BotCheck key={attempt} onChange={setBotCheck} />}

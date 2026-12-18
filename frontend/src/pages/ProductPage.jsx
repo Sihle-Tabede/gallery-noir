@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { LuArrowLeft } from 'react-icons/lu';
 import { getProductById, getProducts } from '../api/services';
 import { InquiryDialog } from '../components/artwork/InquiryDialog';
 import { SectionHeading } from '../components/layout/SectionHeading';
@@ -72,7 +72,7 @@ export default function ProductPage() {
                 className="button--lg"
               />
               <Link to="/shop" className="button button--ghost button--lg">
-                <ArrowLeft className="icon icon--sm" aria-hidden="true" /> All editions
+                <LuArrowLeft className="icon icon--sm" aria-hidden="true" /> All editions
               </Link>
             </div>
           </div>

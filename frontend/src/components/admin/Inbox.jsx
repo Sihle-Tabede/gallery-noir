@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LuReply, LuTrash2 } from 'react-icons/lu';
 import { toast } from 'sonner';
 import { deleteMessage, getInbox, setMessageStatus } from '../../api/admin';
 import { useAdminList } from '../../hooks/useAdminList';
@@ -59,7 +60,7 @@ export function Inbox() {
               <div className={styles.messageBody}>
                 <p className={styles.messageText}>{message.message}</p>
                 <div className={styles.actions}>
-                  <a className="button button--primary button--sm" href={replyLink(message)}>Reply to {message.email}</a>
+                  <a className="button button--primary button--sm" href={replyLink(message)}><LuReply className="icon icon--sm" aria-hidden="true" />Reply to {message.email}</a>
                   <select
                     className={`form-field ${styles.status}`}
                     aria-label="Message status"
@@ -69,7 +70,7 @@ export function Inbox() {
                     {STATUSES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                   </select>
                   <ConfirmButton label="Delete message" confirmLabel="Delete for good" onConfirm={() => perform(() => deleteMessage(message))}>
-                    Delete
+                    <LuTrash2 className="icon icon--sm" aria-hidden="true" />Delete
                   </ConfirmButton>
                 </div>
               </div>

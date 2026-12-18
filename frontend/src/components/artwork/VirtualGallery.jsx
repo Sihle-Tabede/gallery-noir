@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Image, OrbitControls, ScrollControls, useScroll } from '@react-three/drei';
-import { X } from 'lucide-react';
+import { LuX } from 'react-icons/lu';
 import { site } from '../../config/site';
 import styles from './VirtualGallery.module.css';
 
@@ -46,7 +46,7 @@ export function VirtualGallery({ artworks, onClose }) {
       <div className={styles.topBar}>
         <p className="label">{site.name} · Viewing room</p>
         <button type="button" className={styles.close} onClick={onClose} aria-label="Close viewing room">
-          <X className="icon" aria-hidden="true" />
+          <LuX className="icon" aria-hidden="true" />
         </button>
       </div>
       <Canvas camera={{ position: [0, 0, 10], fov: 70 }}>

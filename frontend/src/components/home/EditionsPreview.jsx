@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { LuArrowRight } from 'react-icons/lu';
 import { getProducts } from '../../api/services';
 import { useAsync } from '../../hooks/useAsync';
 import { SectionHeading } from '../layout/SectionHeading';
@@ -14,7 +14,7 @@ export function EditionsPreview() {
       <div className="container">
         <SectionHeading eyebrow="Studio editions" title="The work, beyond the wall.">
           <Link to="/shop" className="link-arrow">
-            Explore all editions <ArrowRight className="icon icon--sm" aria-hidden="true" />
+            Explore all editions <LuArrowRight className="icon icon--sm" aria-hidden="true" />
           </Link>
         </SectionHeading>
         {loading ? (

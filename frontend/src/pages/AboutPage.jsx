@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { LuArrowRight } from 'react-icons/lu';
 import { site } from '../config/site';
 import { PageHeader } from '../components/layout/PageHeader';
 import { SectionHeading } from '../components/layout/SectionHeading';
@@ -118,7 +118,7 @@ export default function AboutPage() {
           <h2 className="h2">Interested in an original, a commission or stocking the editions?</h2>
           <div className={styles.ctaActions}>
             <Link to="/contact" className="button button--primary button--lg">
-              Get in touch <ArrowRight className="icon icon--sm" aria-hidden="true" />
+              Get in touch <LuArrowRight className="icon icon--sm" aria-hidden="true" />
             </Link>
             <Link to="/marketplace" className="button button--outline button--lg">View available works</Link>
           </div>

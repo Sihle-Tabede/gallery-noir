@@ -461,6 +461,18 @@ legend {
   stroke-width: 1.6;
 }
 
+/* Brand logos are filled shapes; a stroke would thicken them. */
+.icon--brand {
+  stroke-width: 0;
+}
+
+/* An icon beside a short text. */
+.icon-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
 .icon--sm {
   width: 1rem;
   height: 1rem;

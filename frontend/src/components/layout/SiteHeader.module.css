@@ -143,7 +143,10 @@
 
 .mobileMenu {
   position: fixed;
-  inset: var(--header-h) 0 0;
+  /* The header's backdrop-filter makes it the containing block, so bottom: 0 would end
+     the menu at the header's own edge. The height has to be explicit. */
+  inset: var(--header-h) 0 auto;
+  height: calc(100dvh - var(--header-h));
   overflow-y: auto;
   border-top: 1px solid var(--line);
   background: var(--bg);

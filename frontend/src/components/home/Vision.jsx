@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { LuArrowRight } from 'react-icons/lu';
 import { site } from '../../config/site';
 import styles from './Vision.module.css';
 
@@ -25,7 +25,7 @@ export function Vision() {
             same character into everyday life.
           </p>
           <Link to="/about" className="link-arrow">
-            About the artist <ArrowRight className="icon icon--sm" aria-hidden="true" />
+            About the artist <LuArrowRight className="icon icon--sm" aria-hidden="true" />
           </Link>
         </div>
       </div>

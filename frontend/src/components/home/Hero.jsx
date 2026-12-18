@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { LuArrowRight } from 'react-icons/lu';
 import { site } from '../../config/site';
 import styles from './Hero.module.css';
 
@@ -20,7 +20,7 @@ export function Hero() {
           </p>
           <div className={styles.actions}>
             <Link to="/marketplace" className="button button--primary button--lg">
-              View available works <ArrowRight className="icon icon--sm" aria-hidden="true" />
+              View available works <LuArrowRight className="icon icon--sm" aria-hidden="true" />
             </Link>
             <Link to="/gallery" className="button button--outline button--lg">Enter the gallery</Link>
           </div>

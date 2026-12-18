@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Heart, Menu, UserRound, X } from 'lucide-react';
+import { LuHeart, LuMail, LuMenu, LuUserRound, LuX } from 'react-icons/lu';
+import { FaInstagram } from 'react-icons/fa6';
 import clsx from 'clsx';
 import { useAuth } from '../../context/AuthContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -58,13 +59,13 @@ export function SiteHeader() {
         <div className={styles.actions}>
           {user && (
             <Link to="/wishlist" className={styles.iconLink} aria-label={`Wishlist, ${count} saved`}>
-              <Heart className="icon" aria-hidden="true" />
+              <LuHeart className="icon" aria-hidden="true" />
               {count > 0 && <span className={styles.count}>{count}</span>}
             </Link>
           )}
           {!loading && (
             <Link to={user ? '/account' : '/login'} className={styles.account}>
-              <UserRound className="icon icon--sm" aria-hidden="true" />
+              <LuUserRound className="icon icon--sm" aria-hidden="true" />
               <span>{user ? firstName : 'Sign in'}</span>
             </Link>
           )}
@@ -76,7 +77,7 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
           >
-            {menuOpen ? <X className="icon" /> : <Menu className="icon" />}
+            {menuOpen ? <LuX className="icon" /> : <LuMenu className="icon" />}
           </button>
         </div>
       </div>
@@ -91,8 +92,10 @@ export function SiteHeader() {
               </NavLink>
             ))}
             <div className={styles.mobileFooter}>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
-              <a href={site.instagram.url} target="_blank" rel="noreferrer">{site.instagram.handle}</a>
+              <a className="icon-text" href={`mailto:${site.email}`}><LuMail className="icon icon--sm" aria-hidden="true" />{site.email}</a>
+              <a className="icon-text" href={site.instagram.url} target="_blank" rel="noreferrer">
+                <FaInstagram className="icon icon--sm icon--brand" aria-hidden="true" /><span className="sr-only">Instagram</span>{site.instagram.handle}
+              </a>
             </div>
           </div>
         </nav>

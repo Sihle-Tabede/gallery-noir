@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { FaFacebookF, FaWhatsapp, FaXTwitter } from 'react-icons/fa6';
+import { LuArrowLeft } from 'react-icons/lu';
 import { getJournalPost } from '../api/services';
 import { site } from '../config/site';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
@@ -26,6 +27,7 @@ export default function JournalPostPage() {
     );
   }
 
+  const shareText = encodeURIComponent(post.title);
   const shareUrl = encodeURIComponent(`${site.url}/blog/${post.slug}`);
 
   return (
@@ -64,11 +66,18 @@ export default function JournalPostPage() {
         <footer className={`container container--narrow ${styles.footer}`}>
           <div className={styles.share}>
             <span className="label">Share</span>
-            <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${shareUrl}`} target="_blank" rel="noopener noreferrer">X</a>
-            <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer">Facebook</a>
+            <a href={`https://wa.me/?text=${shareText}%20${shareUrl}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp" title="Share on WhatsApp">
+              <FaWhatsapp className="icon icon--brand" aria-hidden="true" />
+            </a>
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" title="Share on Facebook">
+              <FaFacebookF className="icon icon--brand" aria-hidden="true" />
+            </a>
+            <a href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X" title="Share on X">
+              <FaXTwitter className="icon icon--brand" aria-hidden="true" />
+            </a>
           </div>
           <Link to="/blog" className="button button--outline">
-            <ArrowLeft className="icon icon--sm" aria-hidden="true" /> All entries
+            <LuArrowLeft className="icon icon--sm" aria-hidden="true" /> All entries
           </Link>
         </footer>
       </article>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { LuEye, LuEyeOff } from 'react-icons/lu';
 import zxcvbn from 'zxcvbn';
 import styles from './Auth.module.css';
 
@@ -30,7 +30,7 @@ export function PasswordField({ id, label = 'Password', strength = false, value,
           aria-pressed={visible}
           aria-controls={id}
         >
-          {visible ? <EyeOff className="icon" /> : <Eye className="icon" />}
+          {visible ? <LuEyeOff className="icon" /> : <LuEye className="icon" />}
         </button>
       </div>
 

@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import clsx from 'clsx';
 import { Link } from 'react-router-dom';
+import { FaInstagram } from 'react-icons/fa6';
+import { LuClock, LuMail, LuMapPin, LuSend } from 'react-icons/lu';
 import { toast } from 'sonner';
 import { submitContact } from '../api/services';
 import { site } from '../config/site';
@@ -20,10 +23,10 @@ const topics = [
 ];
 
 const details = [
-  { label: 'Email', value: site.email, href: `mailto:${site.email}` },
-  { label: 'Instagram', value: site.instagram.handle, href: site.instagram.url },
-  { label: 'Studio', value: `${site.location} — visits by appointment` },
-  { label: 'Response time', value: site.responseTime },
+  { label: 'Email', icon: LuMail, value: site.email, href: `mailto:${site.email}` },
+  { label: 'Instagram', icon: FaInstagram, brand: true, value: site.instagram.handle, href: site.instagram.url },
+  { label: 'Studio', icon: LuMapPin, value: `${site.location} — visits by appointment` },
+  { label: 'Response time', icon: LuClock, value: site.responseTime },
 ];
 
 export default function ContactPage() {
@@ -71,9 +74,11 @@ export default function ContactPage() {
       <div className={`container section ${styles.layout}`}>
         <aside className={styles.info}>
           <dl className={styles.details}>
-            {details.map((detail) => (
+            {details.map(({ icon: Icon, ...detail }) => (
               <div key={detail.label}>
-                <dt className="label">{detail.label}</dt>
+                <dt className="label icon-text">
+                  <Icon className={clsx('icon icon--sm', detail.brand && 'icon--brand')} aria-hidden="true" />{detail.label}
+                </dt>
                 <dd>
                   {detail.href ? (
                     <a href={detail.href} target={detail.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">
@@ -132,7 +137,7 @@ export default function ContactPage() {
           {error && <p className="form-error" role="alert">{error}</p>}
 
           <button type="submit" className="button button--primary button--lg" disabled={submitting}>
-            {submitting ? 'Sending…' : 'Send message'}
+            {submitting ? 'Sending…' : 'Send message'} <LuSend className="icon icon--sm" aria-hidden="true" />
           </button>
         </form>
       </div>

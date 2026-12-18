@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react';
+import { LuHeart } from 'react-icons/lu';
 import clsx from 'clsx';
 import { useWishlist } from '../../context/WishlistContext';
 import styles from './WishlistButton.module.css';
@@ -19,7 +19,7 @@ export function WishlistButton({ slug, title, className, variant = 'overlay' }) 
       aria-label={saved ? `Remove${name} from wishlist` : `Save${name} to wishlist`}
       aria-pressed={saved}
     >
-      <Heart className="icon icon--sm" fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+      <LuHeart className="icon icon--sm" fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
       {variant === 'inline' && <span>{saved ? 'Saved' : 'Save'}</span>}
     </button>
   );

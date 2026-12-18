@@ -1,4 +1,4 @@
-import { Maximize2 } from 'lucide-react';
+import { LuMaximize2 } from 'react-icons/lu';
 import { STATUS_LABELS } from '../../config/site';
 import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
 import { InquiryDialog } from './InquiryDialog';
@@ -30,7 +30,7 @@ function ArtworkDetails({ artwork, onViewFullScreen }) {
       <button type="button" className={styles.media} onClick={() => onViewFullScreen(artwork)}>
         <img src={artwork.image} alt={`${artwork.title}, ${artwork.medium}`} />
         <span className={styles.expand}>
-          <Maximize2 className="icon icon--sm" aria-hidden="true" /> View full screen
+          <LuMaximize2 className="icon icon--sm" aria-hidden="true" /> View full screen
         </span>
       </button>
 

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { FaInstagram } from 'react-icons/fa6';
+import { LuArrowRight, LuCalendarDays, LuMail, LuMapPin } from 'react-icons/lu';
 import { primaryNav, site } from '../../config/site';
 import tabexaLogo from '../../assets/tabexa-technologies.webp';
 import { CollectorListForm } from './CollectorListForm';
@@ -15,7 +16,7 @@ export function SiteFooter() {
               Art for spaces that expect <em>more.</em>
             </p>
             <Link to="/contact" className="link-arrow">
-              Start a conversation <ArrowRight className="icon icon--sm" aria-hidden="true" />
+              Start a conversation <LuArrowRight className="icon icon--sm" aria-hidden="true" />
             </Link>
           </div>
 
@@ -32,10 +33,14 @@ export function SiteFooter() {
             <div>
               <h2 className="label">Studio</h2>
               <ul className={styles.list}>
-                <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-                <li><a href={site.instagram.url} target="_blank" rel="noreferrer">Instagram {site.instagram.handle}</a></li>
-                <li className="muted">{site.location}</li>
-                <li className="muted">Visits by appointment</li>
+                <li><a className="icon-text" href={`mailto:${site.email}`}><LuMail className="icon icon--sm" aria-hidden="true" />{site.email}</a></li>
+                <li>
+                  <a className="icon-text" href={site.instagram.url} target="_blank" rel="noreferrer">
+                    <FaInstagram className="icon icon--sm icon--brand" aria-hidden="true" /><span className="sr-only">Instagram</span>{site.instagram.handle}
+                  </a>
+                </li>
+                <li className="muted"><span className="icon-text"><LuMapPin className="icon icon--sm" aria-hidden="true" />{site.location}</span></li>
+                <li className="muted"><span className="icon-text"><LuCalendarDays className="icon icon--sm" aria-hidden="true" />Visits by appointment</span></li>
               </ul>
             </div>
 

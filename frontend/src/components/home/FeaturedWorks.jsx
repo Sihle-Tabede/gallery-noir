@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { LuArrowRight } from 'react-icons/lu';
 import { getFeaturedArtworks } from '../../api/services';
 import { useAsync } from '../../hooks/useAsync';
 import { ArtworkGrid } from '../artwork/ArtworkGrid';
@@ -14,7 +14,7 @@ export function FeaturedWorks() {
       <div className="container">
         <SectionHeading eyebrow="Selected works" title="Recent paintings & drawings">
           <Link to="/gallery" className="link-arrow">
-            View the full archive <ArrowRight className="icon icon--sm" aria-hidden="true" />
+            View the full archive <LuArrowRight className="icon icon--sm" aria-hidden="true" />
           </Link>
         </SectionHeading>
         {loading ? <LoadingState message="Preparing the collection…" /> : <ArtworkGrid artworks={artworks} />}

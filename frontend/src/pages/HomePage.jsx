@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Box } from 'lucide-react';
+import { LuArrowRight, LuBox } from 'react-icons/lu';
 import { getArtworks } from '../api/services';
 import { EditionsPreview } from '../components/home/EditionsPreview';
 import { FeaturedWorks } from '../components/home/FeaturedWorks';
@@ -39,7 +39,7 @@ export default function HomePage() {
             <h2 className="h3">Walk through the collection in 3D.</h2>
             <p className="muted">An immersive wall of recent work, best viewed on a larger screen.</p>
             <button type="button" className="button button--outline" onClick={() => setRoomOpen(true)}>
-              <Box className="icon icon--sm" aria-hidden="true" /> Open the viewing room
+              <LuBox className="icon icon--sm" aria-hidden="true" /> Open the viewing room
             </button>
           </article>
           <article className={styles.invitation}>
@@ -47,7 +47,7 @@ export default function HomePage() {
             <h2 className="h3">Looking for an original with a story of its own?</h2>
             <p className="muted">A limited number of commissions are accepted each year.</p>
             <Link to="/contact" className="button button--primary">
-              Start a conversation <ArrowRight className="icon icon--sm" aria-hidden="true" />
+              Start a conversation <LuArrowRight className="icon icon--sm" aria-hidden="true" />
             </Link>
           </article>
         </div>

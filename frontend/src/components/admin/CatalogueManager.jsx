@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { LuBadgeCheck, LuEye, LuPencil, LuPlus, LuTrash2 } from 'react-icons/lu';
 import { toast } from 'sonner';
 import { useAdminList } from '../../hooks/useAdminList';
 import { errorMessage } from '../../lib/errors';
@@ -58,7 +58,7 @@ export function CatalogueManager({ source, fields, noun, plural, describe, viewP
       <div className={styles.bar}>
         <p className="muted">{pluralize(items.length, noun, plural)}</p>
         <button type="button" className="button button--primary button--sm" onClick={() => setEditing({})}>
-          <Plus className="icon icon--sm" aria-hidden="true" /> Add {noun}
+          <LuPlus className="icon icon--sm" aria-hidden="true" /> Add {noun}
         </button>
       </div>
       <ul className={styles.list}>
@@ -79,12 +79,12 @@ export function CatalogueManager({ source, fields, noun, plural, describe, viewP
                     disabled={busy}
                     onConfirm={() => perform(() => source.update(item.id, { status: 'sold' }), `${title} is marked as sold`)}
                   >
-                    Mark sold
+                    <LuBadgeCheck className="icon icon--sm" aria-hidden="true" />Mark sold
                   </ConfirmButton>
                 )}
-                {viewPath && <Link to={viewPath(item)} className="button button--ghost button--sm" aria-label={`View ${title}`}>View</Link>}
+                {viewPath && <Link to={viewPath(item)} className="button button--ghost button--sm" aria-label={`View ${title}`}><LuEye className="icon icon--sm" aria-hidden="true" />View</Link>}
                 <button type="button" className="button button--outline button--sm" aria-label={`Edit ${title}`} disabled={busy} onClick={() => setEditing(item)}>
-                  Edit
+                  <LuPencil className="icon icon--sm" aria-hidden="true" />Edit
                 </button>
                 <ConfirmButton
                   label={`Delete ${title}`}
@@ -92,7 +92,7 @@ export function CatalogueManager({ source, fields, noun, plural, describe, viewP
                   disabled={busy}
                   onConfirm={() => perform(() => source.remove(item.id), `${title} was deleted`)}
                 >
-                  Delete
+                  <LuTrash2 className="icon icon--sm" aria-hidden="true" />Delete
                 </ConfirmButton>
               </div>
             </li>

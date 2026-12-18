@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import { LuBookOpen, LuInbox, LuPalette, LuShirt } from 'react-icons/lu';
 import { adminArtworks, adminJournal, adminProducts } from '../api/admin';
 import { CatalogueManager } from '../components/admin/CatalogueManager';
 import { Inbox } from '../components/admin/Inbox';
@@ -10,10 +11,11 @@ import styles from '../components/admin/Admin.module.css';
 const STATUS = { available: 'Available', sold: 'Sold', private: 'Hidden' };
 
 const sections = [
-  { id: 'inbox', label: 'Inbox', element: <Inbox /> },
+  { id: 'inbox', label: 'Inbox', icon: LuInbox, element: <Inbox /> },
   {
     id: 'artworks',
     label: 'Artworks',
+    icon: LuPalette,
     element: (
       <CatalogueManager
         key="artworks"
@@ -27,6 +29,7 @@ const sections = [
   {
     id: 'editions',
     label: 'Studio editions',
+    icon: LuShirt,
     element: (
       <CatalogueManager
         key="editions"
@@ -41,6 +44,7 @@ const sections = [
   {
     id: 'journal',
     label: 'Journal',
+    icon: LuBookOpen,
     element: (
       <CatalogueManager
         key="journal"
@@ -68,8 +72,10 @@ export default function AdminPage() {
         <h1 className="h2">Run the gallery.</h1>
       </header>
       <nav aria-label="Studio admin" className={styles.tabs}>
-        {sections.map(({ id, label }) => (
-          <Link key={id} to={`?section=${id}`} aria-current={active.id === id ? 'page' : undefined}>{label}</Link>
+        {sections.map(({ id, label, icon: Icon }) => (
+          <Link key={id} to={`?section=${id}`} className="icon-text" aria-current={active.id === id ? 'page' : undefined}>
+            <Icon className="icon icon--sm" aria-hidden="true" />{label}
+          </Link>
         ))}
       </nav>
       <div className={styles.panel}>{active.element}</div>

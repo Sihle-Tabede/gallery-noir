@@ -1,5 +1,5 @@
 import { Toaster as Sonner } from 'sonner';
-import { CircleCheck, Info, Loader2, OctagonX, TriangleAlert } from 'lucide-react';
+import { LuCircleCheck, LuInfo, LuLoaderCircle, LuOctagonX, LuTriangleAlert } from 'react-icons/lu';
 
 export function Toaster() {
   return (
@@ -8,11 +8,11 @@ export function Toaster() {
       position="bottom-right"
       className="toast-host"
       icons={{
-        success: <CircleCheck className="icon icon--sm" />,
-        info: <Info className="icon icon--sm" />,
-        warning: <TriangleAlert className="icon icon--sm" />,
-        error: <OctagonX className="icon icon--sm" />,
-        loading: <Loader2 className="icon icon--sm" />,
+        success: <LuCircleCheck className="icon icon--sm" aria-hidden="true" />,
+        info: <LuInfo className="icon icon--sm" aria-hidden="true" />,
+        warning: <LuTriangleAlert className="icon icon--sm" aria-hidden="true" />,
+        error: <LuOctagonX className="icon icon--sm" aria-hidden="true" />,
+        loading: <LuLoaderCircle className="icon icon--sm" aria-hidden="true" />,
       }}
       toastOptions={{ classNames: { description: 'toast__description' } }}
     />

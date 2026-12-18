@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, Heart, LayoutDashboard, LogOut, Mail, ShieldCheck, UserRound } from 'lucide-react';
+import { LuArrowUpRight, LuHeart, LuLayoutDashboard, LuLogOut, LuMail, LuShieldCheck, LuUserRound } from 'react-icons/lu';
 import { changeEmail, changePassword, updateProfile } from '../api/services';
 import { OtpForm } from '../components/auth/OtpForm';
 import { PasswordField } from '../components/auth/PasswordField';
@@ -11,10 +11,10 @@ import { errorMessage } from '../lib/errors';
 import styles from './AccountPage.module.css';
 
 const sections = [
-  { id: 'profile', label: 'Personal details', icon: UserRound },
-  { id: 'security', label: 'Password & security', icon: ShieldCheck },
-  { id: 'email', label: 'Email address', icon: Mail },
-  { id: 'collection', label: 'My collection', icon: Heart },
+  { id: 'profile', label: 'Personal details', icon: LuUserRound },
+  { id: 'security', label: 'Password & security', icon: LuShieldCheck },
+  { id: 'email', label: 'Email address', icon: LuMail },
+  { id: 'collection', label: 'My collection', icon: LuHeart },
 ];
 
 const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('');
@@ -98,9 +98,9 @@ export default function AccountPage() {
         <p className="eyebrow">Your collector space</p>
         <h1 className="h1">Welcome, {user.full_name.split(' ')[0]}.</h1>
         <ul className={styles.summary}>
-          <li><ShieldCheck className="icon icon--sm" aria-hidden="true" /> {user.email_verified_at ? 'Email verified' : 'Email verification pending'}</li>
-          <li><Heart className="icon icon--sm" aria-hidden="true" /> {count} saved {count === 1 ? 'work' : 'works'}</li>
-          <li><UserRound className="icon icon--sm" aria-hidden="true" /> {user.role === 'admin' ? 'Studio administrator' : 'Collector'}</li>
+          <li><LuShieldCheck className="icon icon--sm" aria-hidden="true" /> {user.email_verified_at ? 'Email verified' : 'Email verification pending'}</li>
+          <li><LuHeart className="icon icon--sm" aria-hidden="true" /> {count} saved {count === 1 ? 'work' : 'works'}</li>
+          <li><LuUserRound className="icon icon--sm" aria-hidden="true" /> {user.role === 'admin' ? 'Studio administrator' : 'Collector'}</li>
         </ul>
       </header>
 
@@ -117,7 +117,7 @@ export default function AccountPage() {
           <nav aria-label="Account" className={styles.nav}>
             {user.role === 'admin' && (
               <Link to="/admin">
-                <LayoutDashboard className="icon icon--sm" aria-hidden="true" />Studio admin
+                <LuLayoutDashboard className="icon icon--sm" aria-hidden="true" />Studio admin
               </Link>
             )}
             {sections.map(({ id, label, icon: Icon }) => (
@@ -126,15 +126,15 @@ export default function AccountPage() {
               </Link>
             ))}
             <Link to="/wishlist">
-              <Heart className="icon icon--sm" aria-hidden="true" />View my wishlist <span className={styles.count}>{count}</span>
+              <LuHeart className="icon icon--sm" aria-hidden="true" />View my wishlist <span className={styles.count}>{count}</span>
             </Link>
             <Link to="/gallery">
-              <ArrowUpRight className="icon icon--sm" aria-hidden="true" />Explore the gallery
+              <LuArrowUpRight className="icon icon--sm" aria-hidden="true" />Explore the gallery
             </Link>
           </nav>
 
           <button type="button" className={styles.signOut} disabled={busy} onClick={signOut}>
-            <LogOut className="icon icon--sm" aria-hidden="true" />Sign out on all devices
+            <LuLogOut className="icon icon--sm" aria-hidden="true" />Sign out on all devices
           </button>
         </aside>
 

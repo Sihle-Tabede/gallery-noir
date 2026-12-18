@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { ImagePlus } from 'lucide-react';
+import { LuImagePlus } from 'react-icons/lu';
 import { uploadImage } from '../../api/admin';
 import { errorMessage } from '../../lib/errors';
 import { prepareImage } from '../../lib/prepareImage';
@@ -101,7 +101,7 @@ export function RecordForm({ fields, record, heading, onSave, onCancel }) {
       <fieldset disabled={busy} className={styles.editorLayout}>
         <div className={styles.imageField}>
           <div className={styles.preview}>
-            {preview ? <img src={preview} alt="Preview" /> : <ImagePlus className="icon" aria-hidden="true" />}
+            {preview ? <img src={preview} alt="Preview" /> : <LuImagePlus className="icon" aria-hidden="true" />}
           </div>
           <label className={clsx('button button--outline button--sm', styles.fileButton)}>
             {preview ? 'Replace image' : 'Choose image'}

@@ -1,5 +1,5 @@
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
+import { LuX } from 'react-icons/lu';
 import clsx from 'clsx';
 
 export function Dialog(props) {
@@ -13,7 +13,7 @@ export function DialogContent({ className, children, ...props }) {
       <DialogPrimitive.Popup className={clsx('dialog__panel', className)} {...props}>
         {children}
         <DialogPrimitive.Close className="dialog__close" aria-label="Close">
-          <X className="icon icon--sm" aria-hidden="true" />
+          <LuX className="icon icon--sm" aria-hidden="true" />
         </DialogPrimitive.Close>
       </DialogPrimitive.Popup>
     </DialogPrimitive.Portal>
