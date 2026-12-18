@@ -110,11 +110,37 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 1.25rem 2rem;
   padding-block: 1.75rem;
   border-top: 1px solid var(--line);
   color: var(--text-subtle);
   font-size: var(--text-xs);
+}
+
+/* Developer credit: the logo keeps its own light background, so it sits on a
+   matching badge instead of being recoloured for the dark footer. */
+.credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-size: var(--text-2xs);
+}
+
+.creditBadge {
+  display: inline-flex;
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius);
+  background: #fdfdfd; /* the logo file's own background */
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.creditBadge img {
+  display: block;
+  width: 7.5rem;
+  height: auto;
 }
 
 @media (min-width: 40rem) {

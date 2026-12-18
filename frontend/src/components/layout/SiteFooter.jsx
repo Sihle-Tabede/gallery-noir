@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { primaryNav, site } from '../../config/site';
+import tabexaLogo from '../../assets/tabexa-technologies.webp';
 import styles from './SiteFooter.module.css';
 
 function CollectorListForm() {
@@ -80,8 +81,13 @@ export function SiteFooter() {
         <p className={styles.wordmark} aria-hidden="true">{site.name}</p>
 
         <div className={styles.bottom}>
-          <p>© {new Date().getFullYear()} {site.name} · {site.artist}</p>
-          <p>Worldwide collector support</p>
+          <p>© {new Date().getFullYear()} {site.name} · {site.artist} · Worldwide collector support</p>
+          <p className={styles.credit}>
+            <span>Developed by</span>
+            <span className={styles.creditBadge}>
+              <img src={tabexaLogo} alt="TABEXA Technologies" width="400" height="217" loading="lazy" decoding="async" />
+            </span>
+          </p>
         </div>
       </div>
     </footer>
