@@ -13,7 +13,7 @@ const Inquiry = {
     getAll: async () => {
         const result = await db.query(
             'SELECT id, user_id, name, email, subject, message, status, created_at, updated_at '
-            + 'FROM inquiries ORDER BY created_at DESC'
+            + 'FROM inquiries ORDER BY created_at DESC LIMIT 500'
         );
         return result.rows;
     },

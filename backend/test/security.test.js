@@ -18,6 +18,7 @@ test('account security flows use real PostgreSQL semantics and a stub email tran
     require.cache[dbPath]={id:dbPath,filename:dbPath,loaded:true,exports:db};
     const mail=require('../services/email'); const sent=[];
     mail.sendCode=async(email,code,purpose)=>{sent.push({email,code,purpose});};
+    require('../services/breachedPasswords').isBreached=async()=>false; // no network in tests
     const otp=require('../services/otp');
     const app=require('../app');
     const server=app.listen(0); await new Promise(r=>server.once('listening',r));

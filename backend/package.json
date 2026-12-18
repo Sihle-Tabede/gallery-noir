@@ -9,6 +9,8 @@
     "start": "node server.js",
     "db:setup": "node scripts/applySchema.js",
     "db:seed-media": "node scripts/seedMedia.js",
+    "db:seed-catalogue": "node scripts/seedCatalogue.js",
+    "db:sync-admins": "node scripts/syncAdmins.js",
     "db:check": "node scripts/checkDatabase.js",
     "lint": "eslint .",
     "test": "node --test",

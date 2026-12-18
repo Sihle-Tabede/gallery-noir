@@ -90,7 +90,9 @@ test('OWASP regressions', async (t) => {
             assert.equal((await call('/artworks/hidden-work', { token })).status, 404);
             assert.equal((await call('/artworks/' + created.body.id, { token })).status, 404);
         }
-        assert.equal((await call('/artworks', { token: admin.token })).body.length, 1);
+        assert.equal((await call('/artworks', { token: admin.token })).body.length, 0, 'the public list stays public');
+        assert.equal((await call('/artworks?include=private', { token: owner.token })).body.length, 0);
+        assert.equal((await call('/artworks?include=private', { token: admin.token })).body.length, 1);
         assert.equal((await call('/artworks/hidden-work', { token: admin.token })).status, 200);
     });
 

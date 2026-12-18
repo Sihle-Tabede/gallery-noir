@@ -21,13 +21,14 @@ services:
     buildCommand: npm ci --omit=dev --ignore-scripts # dependencies may not run code on install
     # Free services have no pre-deploy step, so the repeatable schema and media
     # sync run before the server starts. Both are safe to run on every boot.
-    startCommand: npm run db:setup && npm run db:seed-media && npm run db:check && npm start
+    startCommand: npm run db:setup && npm run db:seed-media && npm run db:seed-catalogue && npm run db:sync-admins && npm run db:check && npm start
     healthCheckPath: /api/health/ready
     autoDeployTrigger: commit
     buildFilter:
       paths:
         - backend/**
         - frontend/public/media/** # seed images are read from the frontend
+        - frontend/src/data/catalogue.js # the starting catalogue
     envVars:
       - key: NODE_VERSION
         value: "24"
@@ -57,6 +58,10 @@ services:
         sync: false
       - key: STUDIO_EMAIL
         sync: false # inbox that receives contact messages and collector inquiries
+      - key: ADMIN_EMAILS
+        sync: false # comma-separated accounts that may open /admin
+      - key: TURNSTILE_SECRET_KEY
+        sync: false # optional; set the site's VITE_TURNSTILE_SITE_KEY first
       # Keep false until payment is integrated: an order marks an original as sold.
       - key: ORDERS_ENABLED
         value: "false"
@@ -77,15 +82,17 @@ services:
         value: "24"
       - key: VITE_API_URL
         sync: false # the API's URL + /api, e.g. https://gallery-noir-api.onrender.com/api
+      - key: VITE_TURNSTILE_SITE_KEY
+        sync: false # optional bot check on the forms
     routes:
       - type: rewrite
         source: /*
         destination: /index.html
     headers:
-      # Only our own scripts run. If the API's URL changes, update it here too.
+      # Only our own scripts run, plus Cloudflare's bot check. If the API's URL changes, update it here too.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://gallery-noir-api.onrender.com; connect-src 'self' https://gallery-noir-api.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://gallery-noir-api.onrender.com; connect-src 'self' https://gallery-noir-api.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
       - path: /*
         name: Permissions-Policy
         value: camera=(), microphone=(), geolocation=(), payment=(), usb=()

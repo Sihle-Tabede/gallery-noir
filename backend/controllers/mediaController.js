@@ -1,5 +1,19 @@
+const crypto = require('node:crypto');
+
 const Media = require('../models/mediaModel');
 const { badRequest, notFound } = require('../utils/errors');
+const imageType = require('../utils/imageType');
+
+// The stored name is ours, so an uploaded file name can never reach a path or a page.
+exports.upload = async (req, res) => {
+    const type = imageType(req.body);
+    if (!type) throw badRequest('Upload a JPEG, PNG or WebP image');
+
+    const path = '/media/uploads/' + crypto.randomUUID() + '.' + type.extension;
+    const sha256 = crypto.createHash('sha256').update(req.body).digest('hex');
+    await Media.create({ path, mime: type.mime, content: req.body, sha256 });
+    res.status(201).json({ image_url: path });
+};
 
 exports.getByPath = async (req, res) => {
     const relativePath = String(req.params[0] || '').replace(/^\/+/, '');

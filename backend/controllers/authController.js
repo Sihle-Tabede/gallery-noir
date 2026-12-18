@@ -4,6 +4,9 @@ const env = require('../config/env');
 const db = require('../config/db');
 const User = require('../models/userModel');
 const otp = require('../services/otp');
+const mail = require('../services/email');
+const breachedPasswords = require('../services/breachedPasswords');
+const { roleFor } = require('../utils/adminRoles');
 const { badRequest, conflict, AppError } = require('../utils/errors');
 const validation = require('../utils/validation');
 const securityEvent = require('../utils/securityLog');
@@ -13,10 +16,11 @@ const session = (u) => ({ user:publicUser(u), token:jwt.sign(
     { id:u.id, sv:u.session_version },env.jwt.secret,
     { algorithm:'HS256', expiresIn:env.jwt.expiresIn, issuer:env.jwt.issuer, audience:env.jwt.audience }
 ) });
-const newPassword = (value) => {
+const newPassword = async (value) => {
     const password = validation.password(value,{ min:8,max:72 });
     if (Buffer.byteLength(password,'utf8') > 72) throw badRequest('Password must be at most 72 UTF-8 bytes.');
     if (/^(.)\1+$/.test(password) || /^(password|123456|qwerty|letmein)/i.test(password)) throw badRequest('Choose a less predictable password or a unique passphrase.');
+    if (await breachedPasswords.isBreached(password)) throw badRequest('This password has appeared in a data breach, so attackers will try it. Choose a different one.');
     return password;
 };
 const checkPassword = async (id,password) => {
@@ -29,7 +33,7 @@ exports.register = async (req,res) => {
     const email=validation.email(req.body.email);
     const full_name=validation.requiredString(req.body.full_name,'Full name',{min:2,max:120});
     const phone=validation.southAfricanPhone(req.body.phone);
-    const password_hash=await bcrypt.hash(newPassword(req.body.password),env.bcryptRounds);
+    const password_hash=await bcrypt.hash(await newPassword(req.body.password),env.bcryptRounds);
     if (await User.findAuthByEmail(email)) throw conflict('This email is already registered. Sign in or reset your password.');
     res.status(202).json(await otp.issue(email,'register',{full_name,phone,password_hash}));
 };
@@ -54,9 +58,9 @@ exports.forgotPassword = async (req,res) => {
 };
 exports.verify = async (req,res) => {
     // Hash outside the transaction; required only for password recovery.
-    const resetHash=req.body.new_password === undefined ? null : await bcrypt.hash(newPassword(req.body.new_password),env.bcryptRounds);
-    let purpose;
-    const user=await otp.consume(req.body.challenge_id,req.body.code,async (client,c) => {
+    const resetHash=req.body.new_password === undefined ? null : await bcrypt.hash(await newPassword(req.body.new_password),env.bcryptRounds);
+    let purpose, previousEmail;
+    const applyChallenge=async (client,c) => {
         const p=c.payload;
         purpose=c.purpose;
         if (c.purpose === 'register') {
@@ -73,16 +77,29 @@ exports.verify = async (req,res) => {
             return result.rows[0];
         }
         if (c.purpose==='email') {
+            previousEmail=u.email;
             const result=await client.query('UPDATE users SET email=$1,email_verified_at=NOW(),session_version=session_version+1 WHERE id=$2 RETURNING *',[c.email,u.id]);
             return result.rows[0];
         }
         const result=await client.query('UPDATE users SET email_verified_at=COALESCE(email_verified_at,NOW()) WHERE id=$1 RETURNING *',[u.id]);
         return result.rows[0];
+    };
+    const user=await otp.consume(req.body.challenge_id,req.body.code,async (client,c) => {
+        const u=await applyChallenge(client,c);
+        // The address was just proven, so this is the moment to grant or withdraw admin access.
+        const role=roleFor(u);
+        if (role===u.role) return u;
+        const {rows}=await client.query('UPDATE users SET role=$1 WHERE id=$2 RETURNING *',[role,u.id]);
+        return rows[0];
     }).catch((error)=>{
         if (error.statusCode===400) securityEvent('verification_failed',req);
         throw error;
     });
     securityEvent('verification_succeeded',req,{email:user.email,purpose});
+    // Not awaited: the change is done, and the alert never fails it. The old address gets the
+    // email-change alert, because that is where the real owner would look.
+    if (purpose==='reset') mail.sendSecurityAlert(user.email,'password');
+    if (purpose==='email') mail.sendSecurityAlert(previousEmail,'email');
     res.json(session(user));
 };
 exports.getProfile = async (req,res) => res.json(publicUser(await User.findById(req.user.id)));
@@ -103,10 +120,11 @@ exports.changeEmail = async (req,res) => {
 };
 exports.changePassword = async (req,res) => {
     const u=await checkPassword(req.user.id,req.body.current_password);
-    const hash=await bcrypt.hash(newPassword(req.body.new_password),env.bcryptRounds);
+    const hash=await bcrypt.hash(await newPassword(req.body.new_password),env.bcryptRounds);
     const {rows}=await db.query('UPDATE users SET password_hash=$1,session_version=session_version+1 WHERE id=$2 AND session_version=$3 RETURNING *',[hash,u.id,u.session_version]);
     if (!rows[0]) throw new AppError(401,'Your session changed. Please sign in again.');
     securityEvent('password_changed',req,{email:rows[0].email});
+    mail.sendSecurityAlert(rows[0].email,'password');
     res.json(session(rows[0]));
 };
 exports.logout = async (req,res) => {

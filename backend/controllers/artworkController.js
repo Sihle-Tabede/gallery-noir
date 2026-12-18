@@ -2,6 +2,7 @@ const Artwork = require('../models/artworkModel');
 const { badRequest, notFound } = require('../utils/errors');
 const toSlug = require('../utils/slug');
 const validation = require('../utils/validation');
+const Media = require('../models/mediaModel');
 
 const statuses = ['available', 'sold', 'private'];
 const categories = ['painting', 'drawing', 'mixed-media', 'photography', 'sculpture', 'other'];
@@ -82,7 +83,7 @@ exports.getAll = async (req, res) => {
     const category = req.query.category
         ? validation.oneOf(req.query.category, 'Category', categories)
         : null;
-    res.json(await Artwork.getAll(category, seesPrivate(req)));
+    res.json(await Artwork.getAll(category, req.query.include === 'private' && seesPrivate(req)));
 };
 
 exports.getFeatured = async (req, res) => {
@@ -105,13 +106,16 @@ exports.update = async (req, res) => {
     const id = validation.identifier(req.params.id);
     const data = parseArtwork(req.body, true);
     if (Object.keys(data).length === 0) throw badRequest('Provide at least one artwork field to update');
+    const previous = await Artwork.getById(id, true);
     if (!(await Artwork.update(id, data))) throw notFound('Artwork not found');
+    await Media.deleteUnusedUpload(previous.image_url);
     res.json(await Artwork.getById(id, true));
 };
 
 exports.delete = async (req, res) => {
-    if (!(await Artwork.delete(validation.identifier(req.params.id)))) {
-        throw notFound('Artwork not found');
-    }
+    const id = validation.identifier(req.params.id);
+    const previous = await Artwork.getById(id, true);
+    if (!(await Artwork.delete(id))) throw notFound('Artwork not found');
+    await Media.deleteUnusedUpload(previous.image_url);
     res.status(204).end();
 };

@@ -145,6 +145,15 @@ CREATE TABLE IF NOT EXISTS contacts (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'new'
+    CONSTRAINT chk_contacts_status CHECK (status IN ('new', 'read', 'replied', 'closed'));
+
+-- One-time data imports that have already run.
+CREATE TABLE IF NOT EXISTS seed_history (
+    name VARCHAR(80) PRIMARY KEY,
+    applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_contacts_created ON contacts (created_at DESC);
 
 CREATE TABLE IF NOT EXISTS orders (

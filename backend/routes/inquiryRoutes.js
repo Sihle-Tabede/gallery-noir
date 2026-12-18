@@ -4,9 +4,10 @@ const inquiryController = require('../controllers/inquiryController');
 const auth = require('../middleware/auth');
 const { optionalAuth } = require('../middleware/auth');
 const admin = require('../middleware/admin');
+const botProtection = require('../middleware/botProtection');
 const { submissionLimiter } = require('../middleware/rateLimiters');
 
-router.post('/', submissionLimiter, optionalAuth, inquiryController.create);
+router.post('/', submissionLimiter, botProtection, optionalAuth, inquiryController.create);
 
 router.get('/', auth, admin, inquiryController.getAll);
 router.get('/:id', auth, admin, inquiryController.getById);

@@ -1,6 +1,8 @@
 const { AppError } = require('../utils/errors');
 const { verificationEmail } = require('./verificationEmail');
 const { studioNotificationEmail } = require('./studioNotificationEmail');
+const { securityAlertEmail } = require('./securityAlertEmail');
+const env = require('../config/env');
 
 exports.ACCOUNTS_OPENING_SOON = 'Collector accounts are opening soon. Contact the studio to collect a work in the meantime.';
 
@@ -42,6 +44,19 @@ exports.sendCode = async (email, code, purpose) => {
         if (error instanceof AppError) throw error;
         // Never log provider responses, credentials, addresses or codes.
         throw new AppError(503, 'We could not send your code. Please try again later.');
+    }
+};
+
+/** Tells an account owner that their password or email changed. Never throws. */
+exports.sendSecurityAlert = async (email, kind) => {
+    if (!isConfigured()) return false;
+    try {
+        const response = await deliver({ to: [email], ...securityAlertEmail(kind, env.corsOrigins[0]) });
+        if (!response.ok) console.error(JSON.stringify({ event: 'security_alert_rejected', kind, provider_status: response.status }));
+        return response.ok;
+    } catch (_error) {
+        console.error(JSON.stringify({ event: 'security_alert_failed', kind }));
+        return false;
     }
 };
 

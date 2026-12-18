@@ -14,6 +14,7 @@ const expectedTables = [
     'order_items',
     'orders',
     'products',
+    'seed_history',
     'users',
     'wishlists'
 ];

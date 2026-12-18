@@ -45,6 +45,7 @@ test('frontend request and response contracts work through the complete API', as
     );
     await database.exec(schema);
 
+    require('../services/breachedPasswords').isBreached = async () => false; // no network in tests
     const databaseModulePath = require.resolve('../config/db');
     require.cache[databaseModulePath] = {
         id: databaseModulePath,

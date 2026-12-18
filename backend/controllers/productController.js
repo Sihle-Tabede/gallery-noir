@@ -2,6 +2,7 @@ const Product = require('../models/productModel');
 const { badRequest, notFound } = require('../utils/errors');
 const toSlug = require('../utils/slug');
 const validation = require('../utils/validation');
+const Media = require('../models/mediaModel');
 
 const categories = ['Apparel', 'Accessories', 'Prints', 'Homeware', 'Studio edition', 'Other'];
 
@@ -88,13 +89,16 @@ exports.update = async (req, res) => {
     const id = validation.identifier(req.params.id);
     const data = parseProduct(req.body, true);
     if (Object.keys(data).length === 0) throw badRequest('Provide at least one product field to update');
+    const previous = await Product.getById(id);
     if (!(await Product.update(id, data))) throw notFound('Product not found');
+    await Media.deleteUnusedUpload(previous.image_url);
     res.json(await Product.getById(id));
 };
 
 exports.delete = async (req, res) => {
-    if (!(await Product.delete(validation.identifier(req.params.id)))) {
-        throw notFound('Product not found');
-    }
+    const id = validation.identifier(req.params.id);
+    const previous = await Product.getById(id);
+    if (!(await Product.delete(id))) throw notFound('Product not found');
+    await Media.deleteUnusedUpload(previous.image_url);
     res.status(204).end();
 };

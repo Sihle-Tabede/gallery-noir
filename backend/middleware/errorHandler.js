@@ -15,6 +15,8 @@ const errorHandler = (error, req, res, next) => {
 
     if (error.type === 'entity.parse.failed') {
         normalized = new AppError(400, 'The request body contains invalid JSON');
+    } else if (error.type === 'entity.too.large') {
+        normalized = new AppError(413, 'That upload is too large');
     } else if (error.code === '23505') {
         normalized = new AppError(409, 'A record with those details already exists');
     } else if (error.code === '23503') {

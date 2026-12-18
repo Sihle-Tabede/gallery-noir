@@ -3,6 +3,7 @@ const { notFound } = require('../utils/errors');
 const validation = require('../utils/validation');
 const mail = require('../services/email');
 
+const statuses = ['new', 'read', 'replied', 'closed'];
 const topics = ['purchase', 'commission', 'merch', 'press', 'other'];
 
 exports.create = async (req, res) => {
@@ -30,6 +31,13 @@ exports.getById = async (req, res) => {
     const item = await Contact.getById(validation.identifier(req.params.id));
     if (!item) throw notFound('Message not found');
     res.json(item);
+};
+
+exports.updateStatus = async (req, res) => {
+    const id = validation.identifier(req.params.id);
+    const status = validation.oneOf(req.body.status, 'Status', statuses);
+    if (!(await Contact.updateStatus(id, status))) throw notFound('Message not found');
+    res.json(await Contact.getById(id));
 };
 
 exports.delete = async (req, res) => {

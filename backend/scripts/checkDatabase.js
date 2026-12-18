@@ -38,7 +38,8 @@ const requiredSchema = {
         'published_at'
     ],
     inquiries: ['id', 'name', 'email', 'subject', 'message', 'status'],
-    contacts: ['id', 'name', 'email', 'topic', 'message'],
+    contacts: ['id', 'name', 'email', 'topic', 'message', 'status'],
+    seed_history: ['name'],
     orders: ['id', 'reference', 'user_id', 'total_amount', 'shipping_address', 'status'],
     order_items: ['id', 'order_id', 'product_id', 'artwork_id', 'quantity', 'price']
 };

@@ -80,6 +80,8 @@ test/                  node:test suites
 | --- | --- | --- |
 | `GET /api/health`, `/api/health/ready` | Public | Liveness / database readiness |
 | `GET /api/media/*` | Public | Image stored in PostgreSQL |
+| `POST /api/media` | Admin | Upload a JPEG, PNG or WebP image (raw body, up to 4 MB) |
+| `GET /api/contacts`, `/api/inquiries`, `PATCH /:id/status`, `DELETE /:id` | Admin | Studio inbox |
 | `POST /api/auth/register`, `/login`, `/verify`, `/forgot-password` | Public | Account flows with email codes |
 | `GET /api/auth/me`, `PATCH /api/auth/me` | Signed in | Profile |
 | `POST /api/auth/change-email`, `/change-password`, `/logout` | Signed in | Account security |
@@ -90,8 +92,9 @@ test/                  node:test suites
 | `POST /api/inquiries`, `/api/contacts` | Public | Collector inquiry / contact form, saved and emailed to `STUDIO_EMAIL` |
 | `POST /api/orders`, `GET /api/orders/me`, `/:id` | Signed in | Orders (creating one needs `ORDERS_ENABLED=true`) |
 
-Create, update and delete routes for catalogue content need an admin account (role stored in
-the database). When the catalogue tables are empty, the frontend shows its bundled catalogue.
+Create, update and delete routes for catalogue content need an admin account. `ADMIN_EMAILS`
+decides who that is; `npm run db:sync-admins` applies it and runs on every deploy. Run
+`npm run db:seed-catalogue` once to fill an empty database with the site's catalogue.
 
 ## Security notes
 

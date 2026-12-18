@@ -9,6 +9,12 @@ module.exports = async (req, res, next) => {
             return res.status(403).json({ message: 'Admin access required' });
         }
         req.user = { ...req.user, ...user };
+        // Audit trail: who changed what, without the content itself.
+        if (req.method !== 'GET') {
+            res.on('finish', () => securityEvent('admin_action', req, {
+                user_id: user.id, method: req.method, path: req.originalUrl.split('?')[0], status: res.statusCode
+            }));
+        }
         return next();
     } catch (err) {
         return next(err);
