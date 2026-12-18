@@ -8,7 +8,7 @@ const DEFAULT_TITLE = `${site.name} · Contemporary art by ${site.artist}`;
  * Page metadata. The canonical URL is derived from the current route, so pages
  * only describe themselves. Private pages pass `noindex`.
  */
-export function Seo({ title, description = site.description, image, type = 'website', article, noindex = false }) {
+export function Seo({ title, description = site.description, image = site.shareImage, type = 'website', article, noindex = false }) {
   const { pathname } = useLocation();
   const url = `${site.url}${pathname === '/' ? '' : pathname}`;
   const fullTitle = title ? `${title} · ${site.name}` : DEFAULT_TITLE;

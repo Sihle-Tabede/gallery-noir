@@ -1,40 +1,9 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { primaryNav, site } from '../../config/site';
 import tabexaLogo from '../../assets/tabexa-technologies.webp';
+import { CollectorListForm } from './CollectorListForm';
 import styles from './SiteFooter.module.css';
-
-function CollectorListForm() {
-  const [email, setEmail] = useState('');
-
-  // There is no mailing-list endpoint yet: requests go to the studio inbox.
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const subject = encodeURIComponent('Join the Gallery Noir collector list');
-    const body = encodeURIComponent(`Please add ${email} to the Gallery Noir collector list.`);
-    window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
-    setEmail('');
-  };
-
-  return (
-    <form className={styles.signup} onSubmit={handleSubmit}>
-      <label htmlFor="collector-list-email" className="sr-only">Email address</label>
-      <input
-        id="collector-list-email"
-        type="email"
-        required
-        autoComplete="email"
-        placeholder="Your email address"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-      />
-      <button type="submit" aria-label="Join the collector list">
-        <ArrowRight className="icon" aria-hidden="true" />
-      </button>
-    </form>
-  );
-}
 
 export function SiteFooter() {
   return (
@@ -79,7 +48,7 @@ export function SiteFooter() {
         </div>
 
         <div className={styles.bottom}>
-          <p>© {new Date().getFullYear()} {site.name} · {site.artist} · Worldwide collector support</p>
+          <p>© {new Date().getFullYear()} {site.name} · {site.artist} · Worldwide collector support · <Link to="/privacy">Privacy</Link></p>
           <p className={styles.credit}>
             <span>Developed by</span>
             <span className={styles.creditBadge}>

@@ -54,7 +54,7 @@ A push to `main` redeploys only the app whose files changed (`buildFilter`). Ima
 
 ### The studio admin
 
-Admins manage artworks, editions and messages at `/admin` (also linked from their account page).
+Admins manage artworks, editions, journal entries and messages at `/admin` (also linked from their account page).
 
 1. Create an account on the site with the admin's email address and verify it.
 2. Render → `gallery-noir-api` → Environment → `ADMIN_EMAILS` = that address (comma-separated for
@@ -64,14 +64,13 @@ Admins manage artworks, editions and messages at `/admin` (also linked from thei
 Removing an address withdraws access on the same redeploy. While email uses Resend's test sender,
 only the Resend account's own address can receive codes, so only that address can be an admin.
 
-The first start copies the site's bundled catalogue (`frontend/src/data/catalogue.js`) into the
-database once. From then on the admin area is the place to edit it; the file is only the fallback
-shown while the API is unreachable.
+The first start copies the site's bundled catalogue and journal (`frontend/src/data/`) into the
+database once. From then on the admin area is the place to edit them; the files are only the
+fallback shown while the API is unreachable or still waking up.
 
 ### Custom domain
 
-Add the domain to the static site (Settings → Custom Domains), then add its origin to the API's
-`CORS_ORIGINS`, comma-separated, e.g. `https://your-domain.co.za,https://gallery-noir.onrender.com`.
+Follow [domain.md](domain.md), step by step.
 
 ## How the pieces fit
 
@@ -82,8 +81,8 @@ Add the domain to the static site (Settings → Custom Domains), then add its or
 - Free services have no pre-deploy step, so schema and media sync run in the start command.
   Both are repeatable and skip work that is already done.
 - Free web services sleep after 15 minutes without traffic. The first request after that takes
-  up to a minute. Pages still render straight away from the bundled catalogue; sign-in and
-  forms wait for the API to wake. A paid instance removes the delay.
+  up to a minute. Pages show the bundled content after 6 seconds; sign-in and forms wait for the
+  API to wake. A paid instance removes the delay.
 - Images are served by the static site from `frontend/public/media`.
 
 ## After each deployment

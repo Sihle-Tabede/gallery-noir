@@ -2,7 +2,9 @@
 export const site = {
   name: 'Gallery Noir',
   artist: 'Mncedisi Simelane',
-  url: 'https://gallery-noir.onrender.com',
+  // Set VITE_SITE_URL when the site moves to its own domain; see docs/domain.md.
+  url: (import.meta.env.VITE_SITE_URL || 'https://gallery-noir.onrender.com').replace(/\/+$/, ''),
+  shareImage: '/og-image.jpg',
   email: 'sihletabede@gmail.com',
   instagram: {
     handle: '@mncaerh_simelane',

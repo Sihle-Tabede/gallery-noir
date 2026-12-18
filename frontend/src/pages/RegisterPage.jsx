@@ -106,6 +106,9 @@ export default function RegisterPage() {
               {submitting ? 'Sending code…' : 'Continue to email verification'}
             </button>
             <p className={styles.switch}>
+              By continuing you accept how we handle your details: <Link to="/privacy">privacy notice</Link>.
+            </p>
+            <p className={styles.switch}>
               Already have an account? <Link to="/login">Sign in</Link>
             </p>
           </form>

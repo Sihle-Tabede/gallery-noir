@@ -5,6 +5,7 @@ import { uploadImage } from '../../api/admin';
 import { errorMessage } from '../../lib/errors';
 import { prepareImage } from '../../lib/prepareImage';
 import { toApi, toForm } from './fields';
+import { JournalEditor } from './JournalEditor';
 import styles from './Admin.module.css';
 
 function Field({ field, value, onChange }) {
@@ -28,7 +29,7 @@ function Field({ field, value, onChange }) {
     onChange: (event) => onChange(event.target.value),
     required: field.required,
     maxLength: field.maxLength,
-    'aria-describedby': hint ? `${id}-hint` : undefined,
+    'aria-describedby': hint || type === 'journal' ? `${id}-hint` : undefined,
   };
   return (
     <div className={clsx('field', wide && styles.wide)}>
@@ -38,7 +39,8 @@ function Field({ field, value, onChange }) {
           {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       )}
-      {type === 'textarea' && <textarea rows={5} {...input} />}
+      {type === 'textarea' && <textarea rows={field.rows || 5} {...input} />}
+      {type === 'journal' && <JournalEditor input={input} hintId={`${id}-hint`} onChange={onChange} />}
       {(type === 'text' || type === 'number') && (
         <input type={type} min={field.min} max={field.max} step={field.step} placeholder={field.placeholder} {...input} />
       )}
@@ -47,7 +49,7 @@ function Field({ field, value, onChange }) {
   );
 }
 
-/** Creates or edits one artwork or edition. The image is uploaded only when the form is saved. */
+/** Creates or edits one artwork, edition or journal entry. The image is uploaded only when the form is saved. */
 export function RecordForm({ fields, record, heading, onSave, onCancel }) {
   const [form, setForm] = useState(() => toForm(fields, record));
   const [image, setImage] = useState(null); // { blob, preview }

@@ -72,16 +72,16 @@ const localJournal = journalPosts.map(normalizeJournalPost).sort(byNewest);
 
 /* ------------------------------------------------------------------ Catalogue */
 
-// Bundled studio data keeps every public page complete when the API is absent or down.
-// Artworks and editions are managed in the studio admin, so an answer from the API is final:
-// something the studio deleted or hid must not reappear. The journal still falls back when empty.
-const listWithFallback = async (path, fallback, normalize, { fallbackWhenEmpty = false } = {}) => {
+// The database is the source of truth, so an answer from the API is final: something the studio
+// deleted or hid must not reappear. The bundled content keeps public pages complete while the API
+// is down or still waking up (a free server can take a minute), which is why the wait is short.
+const PATIENCE = { timeout: 6000 };
+
+const listWithFallback = async (path, fallback, normalize) => {
   if (!isApiConfigured) return fallback;
   try {
-    const { data } = await api.get(path);
-    const items = Array.isArray(data) ? data : data?.items;
-    if (!Array.isArray(items) || (fallbackWhenEmpty && !items.length)) return fallback;
-    return items.map(normalize);
+    const { data } = await api.get(path, PATIENCE);
+    return Array.isArray(data) ? data.map(normalize) : fallback;
   } catch {
     return fallback;
   }
@@ -90,14 +90,15 @@ const listWithFallback = async (path, fallback, normalize, { fallbackWhenEmpty =
 const findLocal = (items, id) =>
   items.find((item) => String(item.id) === String(id) || item.slug === id) || null;
 
-const getOneWithFallback = async (path, fallbackItems, id, normalize, { fallbackWhenMissing = false } = {}) => {
-  if (!isApiConfigured) return findLocal(fallbackItems, id);
+const getOneWithFallback = async (path, fallbackItems, id, normalize) => {
+  const local = findLocal(fallbackItems, id);
+  if (!isApiConfigured) return local;
   try {
-    const { data } = await api.get(`${path}/${encodeURIComponent(id)}`);
+    // Without a bundled copy to show, wait for the server however long it takes.
+    const { data } = await api.get(`${path}/${encodeURIComponent(id)}`, local ? PATIENCE : undefined);
     return normalize(data);
   } catch (error) {
-    if (error.response?.status === 404 && !fallbackWhenMissing) return null;
-    return findLocal(fallbackItems, id);
+    return error.response?.status === 404 ? null : local;
   }
 };
 
@@ -111,9 +112,9 @@ export const getProducts = () => listWithFallback('/products', localProducts, no
 export const getProductById = (id) => getOneWithFallback('/products', localProducts, id, normalizeProduct);
 
 export const getJournalPosts = async () =>
-  (await listWithFallback('/blog', localJournal, normalizeJournalPost, { fallbackWhenEmpty: true })).sort(byNewest);
+  (await listWithFallback('/blog', localJournal, normalizeJournalPost)).sort(byNewest);
 
-export const getJournalPost = (id) => getOneWithFallback('/blog', localJournal, id, normalizeJournalPost, { fallbackWhenMissing: true });
+export const getJournalPost = (id) => getOneWithFallback('/blog', localJournal, id, normalizeJournalPost);
 
 /* ---------------------------------------------------------------- Messages */
 

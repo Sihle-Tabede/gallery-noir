@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import clsx from 'clsx';
 import { submitInquiry } from '../../api/services';
@@ -94,6 +95,7 @@ export function InquiryDialog({ itemTitle, itemMeta, triggerLabel = 'Inquire', v
               />
             </div>
             <BotCheck key={attempt} onChange={setBotCheck} />
+            <p className="form-hint">We use your details only to answer you. See our <Link to="/privacy">privacy notice</Link>.</p>
             {error && <p className="form-error" role="alert">{error}</p>}
             <button type="submit" className="button button--primary button--lg button--block" disabled={submitting}>
               {submitting ? 'Sending…' : 'Send inquiry'}

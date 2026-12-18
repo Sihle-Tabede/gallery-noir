@@ -79,8 +79,9 @@ change never deploys.
 8. **Registration** says when an email already has an account. This is a usability trade-off.
 9. **Rate limits** are kept in memory: they reset on restart and need a shared store if the API
    ever runs on more than one instance.
-10. **Privacy (POPIA)**: decide how long to keep contact messages and inquiries, and delete
-    older ones.
+10. **Privacy (POPIA)**: the `/privacy` page describes what the code does. The studio should
+    confirm it, register its Information Officer, and delete messages it no longer needs. Deleting
+    an account is a request by email for now.
 
 ## If something goes wrong
 

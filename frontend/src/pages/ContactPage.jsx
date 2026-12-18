@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { submitContact } from '../api/services';
 import { site } from '../config/site';
@@ -127,6 +128,7 @@ export default function ContactPage() {
           </div>
 
           <BotCheck key={attempt} onChange={setBotCheck} />
+          <p className="form-hint">We use your details only to answer you. See our <Link to="/privacy">privacy notice</Link>.</p>
           {error && <p className="form-error" role="alert">{error}</p>}
 
           <button type="submit" className="button button--primary button--lg" disabled={submitting}>

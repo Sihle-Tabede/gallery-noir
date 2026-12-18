@@ -14,6 +14,7 @@ const catalogue = (path, listParams) => ({
 
 export const adminArtworks = catalogue('/artworks', { include: 'private' });
 export const adminProducts = catalogue('/products');
+export const adminJournal = catalogue('/blog', { include: 'drafts' });
 
 export const uploadImage = async (blob) =>
   (await api.post('/media', blob, { headers: { 'Content-Type': blob.type } })).data.image_url;

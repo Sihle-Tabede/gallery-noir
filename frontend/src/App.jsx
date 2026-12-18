@@ -7,6 +7,7 @@ import { WishlistProvider } from './context/WishlistContext';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { PageTransition } from './components/layout/PageTransition';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { LoadingState } from './components/ui/LoadingState';
 import { Toaster } from './components/ui/Toaster';
 import HomePage from './pages/HomePage';
@@ -24,6 +25,7 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
 const WishlistPage = lazy(() => import('./pages/WishlistPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -47,26 +49,29 @@ function AnimatedRoutes() {
   return (
     <AnimatePresence mode="wait">
       <PageTransition key={location.pathname}>
-        <Suspense fallback={<LoadingState fullPage />}>
-          <Routes location={location}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/gallery" element={<GalleryPage />} />
-            <Route path="/marketplace" element={<MarketplacePage />} />
-            <Route path="/shop" element={<ShopPage />} />
-            <Route path="/shop/:slug" element={<ProductPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/blog" element={<JournalPage />} />
-            <Route path="/blog/:slug" element={<JournalPostPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/account" element={<Protected><AccountPage /></Protected>} />
-            <Route path="/wishlist" element={<Protected><WishlistPage /></Protected>} />
-            <Route path="/admin" element={<Protected><AdminOnly><AdminPage /></AdminOnly></Protected>} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
+        <ErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<LoadingState fullPage />}>
+            <Routes location={location}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/gallery" element={<GalleryPage />} />
+              <Route path="/marketplace" element={<MarketplacePage />} />
+              <Route path="/shop" element={<ShopPage />} />
+              <Route path="/shop/:slug" element={<ProductPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/blog" element={<JournalPage />} />
+              <Route path="/blog/:slug" element={<JournalPostPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/account" element={<Protected><AccountPage /></Protected>} />
+              <Route path="/wishlist" element={<Protected><WishlistPage /></Protected>} />
+              <Route path="/admin" element={<Protected><AdminOnly><AdminPage /></AdminOnly></Protected>} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </PageTransition>
     </AnimatePresence>
   );

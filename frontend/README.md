@@ -33,6 +33,8 @@ need the backend; without one, inquiry forms open a pre-filled email draft inste
 | Variable | Example | Notes |
 | --- | --- | --- |
 | `VITE_API_URL` | `https://gallery-noir-api.onrender.com/api` | Public value compiled into the bundle. `/api` is appended if missing. |
+| `VITE_SITE_URL` | `https://your-domain.co.za` | Optional. The site's address in link previews, canonical URLs and the sitemap. |
+| `VITE_TURNSTILE_SITE_KEY` | | Optional. Turns on Cloudflare's bot check; see `docs/security.md`. |
 
 No secrets belong in this project: every `VITE_` value ships to the browser.
 
@@ -54,6 +56,7 @@ src/
     shop/               Product card
     auth/               Auth layout, password field, email-code form
     home/               Home page sections
+    admin/              Studio admin: inbox, record forms and the journal editor
   pages/                One file per route, with its CSS module beside it
   styles/global.css     Design tokens and shared primitives
 public/media/           Optimised WebP images (artworks, merch, studio)

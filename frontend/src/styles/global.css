@@ -336,6 +336,10 @@ legend {
   margin-top: 1.4em;
 }
 
+.prose li + li {
+  margin-top: 0.6em;
+}
+
 .prose img {
   width: 100%;
   margin-block: 2.5rem;
@@ -543,6 +547,12 @@ select.form-field option {
   color: var(--text-subtle);
   font-size: var(--text-xs);
   line-height: 1.5;
+}
+
+.form-hint a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .form-error,

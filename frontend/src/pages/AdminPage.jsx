@@ -1,15 +1,58 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { adminArtworks, adminProducts } from '../api/admin';
+import { adminArtworks, adminJournal, adminProducts } from '../api/admin';
 import { CatalogueManager } from '../components/admin/CatalogueManager';
 import { Inbox } from '../components/admin/Inbox';
-import { artworkFields, productFields } from '../components/admin/fields';
+import { artworkFields, journalFields, productFields } from '../components/admin/fields';
 import { Seo } from '../components/ui/Seo';
+import { formatDate, formatPrice } from '../lib/format';
 import styles from '../components/admin/Admin.module.css';
+
+const STATUS = { available: 'Available', sold: 'Sold', private: 'Hidden' };
 
 const sections = [
   { id: 'inbox', label: 'Inbox', element: <Inbox /> },
-  { id: 'artworks', label: 'Artworks', element: <CatalogueManager key="artworks" source={adminArtworks} fields={artworkFields} noun="artwork" /> },
-  { id: 'editions', label: 'Studio editions', element: <CatalogueManager key="editions" source={adminProducts} fields={productFields} noun="edition" /> },
+  {
+    id: 'artworks',
+    label: 'Artworks',
+    element: (
+      <CatalogueManager
+        key="artworks"
+        source={adminArtworks}
+        fields={artworkFields}
+        noun="artwork"
+        describe={(work) => `${STATUS[work.status]} · ${formatPrice(work.price)}`}
+      />
+    ),
+  },
+  {
+    id: 'editions',
+    label: 'Studio editions',
+    element: (
+      <CatalogueManager
+        key="editions"
+        source={adminProducts}
+        fields={productFields}
+        noun="edition"
+        describe={(edition) => `${edition.stock} in stock · ${formatPrice(edition.price)}`}
+        viewPath={(edition) => `/shop/${edition.slug}`}
+      />
+    ),
+  },
+  {
+    id: 'journal',
+    label: 'Journal',
+    element: (
+      <CatalogueManager
+        key="journal"
+        source={adminJournal}
+        fields={journalFields}
+        noun="journal entry"
+        plural="journal entries"
+        describe={(post) => (post.status === 'draft' ? 'Draft' : `Published ${formatDate(post.published_at)}`)}
+        viewPath={(post) => `/blog/${post.slug}`}
+      />
+    ),
+  },
 ];
 
 /** The studio's own area. Hiding it is only a courtesy: the API checks the admin role on every request. */

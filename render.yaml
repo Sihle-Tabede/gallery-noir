@@ -83,6 +83,8 @@ services:
         value: "24"
       - key: VITE_API_URL
         sync: false # the API's URL + /api, e.g. https://gallery-noir-api.onrender.com/api
+      - key: VITE_SITE_URL
+        sync: false # set once the site has its own domain, e.g. https://your-domain.co.za
       - key: VITE_TURNSTILE_SITE_KEY
         sync: false # optional bot check on the forms
     routes:
@@ -93,7 +95,7 @@ services:
       # Only our own scripts run, plus Cloudflare's bot check. If the API's URL changes, update it here too.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://gallery-noir-api.onrender.com; connect-src 'self' https://gallery-noir-api.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://gallery-noir-api.onrender.com; connect-src 'self' https://gallery-noir-api.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
       - path: /*
         name: Permissions-Policy
         value: camera=(), microphone=(), geolocation=(), payment=(), usb=()

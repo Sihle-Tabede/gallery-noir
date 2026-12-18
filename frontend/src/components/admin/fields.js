@@ -1,3 +1,5 @@
+import { htmlToText, textToHtml } from '../../lib/journalText';
+
 // One description per editable record: it drives the form and what is saved.
 const splitList = (value) => value.split(',').map((entry) => entry.trim()).filter(Boolean);
 const joinList = (value) => value.join(', ');
@@ -51,6 +53,20 @@ export const productFields = [
   { name: 'sizes', label: 'Sizes', toForm: joinList, toApi: splitList, hint: 'Separate with commas.' },
   description,
   featured,
+];
+
+export const journalFields = [
+  { name: 'title', label: 'Title', required: true, maxLength: 220, wide: true },
+  {
+    name: 'status', label: 'Status', type: 'select', initial: 'draft',
+    options: [
+      { value: 'draft', label: 'Draft (only you can see it)' },
+      { value: 'published', label: 'Published' },
+    ],
+  },
+  { name: 'category', label: 'Category', maxLength: 100, initial: 'Studio update', placeholder: 'Studio update' },
+  { name: 'excerpt', label: 'Introduction', type: 'textarea', rows: 3, maxLength: 600, wide: true, hint: 'One or two sentences, shown in the list and above the entry.' },
+  { name: 'content', label: 'Text', type: 'journal', required: true, maxLength: 40000, wide: true, toForm: htmlToText, toApi: textToHtml },
 ];
 
 export const toForm = (fields, record) => Object.fromEntries(fields.map((field) => {

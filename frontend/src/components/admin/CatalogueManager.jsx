@@ -1,18 +1,20 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAdminList } from '../../hooks/useAdminList';
 import { errorMessage } from '../../lib/errors';
-import { formatPrice, pluralize } from '../../lib/format';
+import { pluralize } from '../../lib/format';
 import { LoadingState } from '../ui/LoadingState';
 import { ConfirmButton } from './ConfirmButton';
 import { RecordForm } from './RecordForm';
 import styles from './Admin.module.css';
 
-const STATUS = { available: 'Available', sold: 'Sold', private: 'Hidden' };
-
-/** Lists, adds, edits and deletes artworks or studio editions. */
-export function CatalogueManager({ source, fields, noun }) {
+/**
+ * Lists, adds, edits and deletes one kind of record. `describe` returns the line under its
+ * title; `viewPath` links to its public page, when it has one.
+ */
+export function CatalogueManager({ source, fields, noun, plural, describe, viewPath }) {
   const { items, error, reload } = useAdminList(source.list);
   const [editing, setEditing] = useState(null); // a record, or {} for a new one
   const [busy, setBusy] = useState(false);
@@ -28,7 +30,7 @@ export function CatalogueManager({ source, fields, noun }) {
         onSave={async (values) => {
           await (isNew ? source.create(values) : source.update(editing.id, values));
           setEditing(null);
-          toast.success(isNew ? 'Added to the site' : 'Changes saved');
+          toast.success('Saved');
           reload();
         }}
       />
@@ -54,7 +56,7 @@ export function CatalogueManager({ source, fields, noun }) {
   return (
     <>
       <div className={styles.bar}>
-        <p className="muted">{pluralize(items.length, noun)}</p>
+        <p className="muted">{pluralize(items.length, noun, plural)}</p>
         <button type="button" className="button button--primary button--sm" onClick={() => setEditing({})}>
           <Plus className="icon icon--sm" aria-hidden="true" /> Add {noun}
         </button>
@@ -67,9 +69,7 @@ export function CatalogueManager({ source, fields, noun }) {
               <img src={item.image} alt="" loading="lazy" className={styles.thumb} />
               <div className={styles.rowText}>
                 <strong>{title}</strong>
-                <span className="meta">
-                  {item.status ? STATUS[item.status] : `${item.stock} in stock`} · {formatPrice(item.price)}
-                </span>
+                <span className="meta">{describe(item)}</span>
               </div>
               <div className={styles.actions}>
                 {item.status === 'available' && (
@@ -82,6 +82,7 @@ export function CatalogueManager({ source, fields, noun }) {
                     Mark sold
                   </ConfirmButton>
                 )}
+                {viewPath && <Link to={viewPath(item)} className="button button--ghost button--sm" aria-label={`View ${title}`}>View</Link>}
                 <button type="button" className="button button--outline button--sm" aria-label={`Edit ${title}`} disabled={busy} onClick={() => setEditing(item)}>
                   Edit
                 </button>
