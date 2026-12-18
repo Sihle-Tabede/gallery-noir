@@ -52,7 +52,7 @@ A push to `main` redeploys only the app whose files changed (`buildFilter`). Ima
 ### Custom domain
 
 Add the domain to the static site (Settings → Custom Domains), then add its origin to the API's
-`CORS_ORIGINS`, comma-separated, e.g. `https://gallery-noir.art,https://gallery-noir.onrender.com`.
+`CORS_ORIGINS`, comma-separated, e.g. `https://your-domain.co.za,https://gallery-noir.onrender.com`.
 
 ## How the pieces fit
 

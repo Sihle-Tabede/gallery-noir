@@ -2,8 +2,8 @@
 export const site = {
   name: 'Gallery Noir',
   artist: 'Mncedisi Simelane',
-  url: 'https://gallery-noir.art',
-  email: 'studio@gallerynoir.art',
+  url: 'https://gallery-noir.onrender.com',
+  email: 'sihletabede@gmail.com',
   instagram: {
     handle: '@mncaerh_simelane',
     url: 'https://instagram.com/mncaerh_simelane',
