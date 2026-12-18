@@ -55,6 +55,8 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
+      - key: STUDIO_EMAIL
+        sync: false # inbox that receives contact messages and collector inquiries
 
   # Static site (frontend/)
   - type: web

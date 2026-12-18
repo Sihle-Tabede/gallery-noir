@@ -1,16 +1,20 @@
 const Contact = require('../models/contactModel');
 const { notFound } = require('../utils/errors');
 const validation = require('../utils/validation');
+const mail = require('../services/email');
 
 const topics = ['purchase', 'commission', 'merch', 'press', 'other'];
 
 exports.create = async (req, res) => {
-    const id = await Contact.create({
+    const submission = {
         name: validation.requiredString(req.body.name, 'Name', { max: 120 }),
         email: validation.email(req.body.email),
         topic: validation.oneOf(req.body.topic, 'Topic', topics),
         message: validation.requiredString(req.body.message, 'Message', { min: 5, max: 5000 })
-    });
+    };
+    const id = await Contact.create(submission);
+    // Saved first; the email to the studio is best-effort and never fails the request.
+    await mail.notifyStudio({ kind: 'contact', id, ...submission });
 
     res.status(201).json({
         message: 'Message sent successfully',

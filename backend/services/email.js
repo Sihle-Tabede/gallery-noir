@@ -1,23 +1,29 @@
 const { AppError } = require('../utils/errors');
 const { verificationEmail } = require('./verificationEmail');
+const { studioNotificationEmail } = require('./studioNotificationEmail');
 
 exports.ACCOUNTS_OPENING_SOON = 'Collector accounts are opening soon. Contact the studio to collect a work in the meantime.';
 
+const isConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+
+// One POST to Resend. Returns the HTTP response; network errors and timeouts throw.
+const deliver = (message) => fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    signal: AbortSignal.timeout(10000),
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: process.env.EMAIL_FROM, ...message })
+});
+
 exports.sendCode = async (email, code, purpose) => {
-    if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+    if (!isConfigured()) {
         throw new AppError(503, 'Email verification is unavailable. Please contact the studio.');
     }
 
     try {
-        const response = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            signal: AbortSignal.timeout(10000),
-            headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                from: process.env.EMAIL_FROM, to: [email],
-                subject: 'Your Gallery Noir verification code',
-                ...verificationEmail(code, purpose)
-            })
+        const response = await deliver({
+            to: [email],
+            subject: 'Your Gallery Noir verification code',
+            ...verificationEmail(code, purpose)
         });
         if (!response.ok) {
             // Only a status is logged, never the provider body, address, key or code.
@@ -36,5 +42,36 @@ exports.sendCode = async (email, code, purpose) => {
         if (error instanceof AppError) throw error;
         // Never log provider responses, credentials, addresses or codes.
         throw new AppError(503, 'We could not send your code. Please try again later.');
+    }
+};
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Emails a new contact message or collector inquiry to STUDIO_EMAIL, with the visitor as
+ * Reply-To. Never throws: the submission is already saved, so a delivery problem must not
+ * turn the visitor's request into an error. Returns true when the provider accepted it.
+ */
+exports.notifyStudio = async (submission) => {
+    const studioEmail = process.env.STUDIO_EMAIL?.trim();
+    if (!studioEmail || !EMAIL_PATTERN.test(studioEmail) || !isConfigured()) {
+        console.warn(JSON.stringify({ event: 'studio_notification_skipped', kind: submission.kind, reason: 'not_configured' }));
+        return false;
+    }
+
+    try {
+        const response = await deliver({
+            to: [studioEmail],
+            reply_to: submission.email,
+            ...studioNotificationEmail(submission)
+        });
+        if (!response.ok) {
+            console.error(JSON.stringify({ event: 'studio_notification_rejected', kind: submission.kind, provider_status: response.status }));
+            return false;
+        }
+        return true;
+    } catch (_error) {
+        console.error(JSON.stringify({ event: 'studio_notification_failed', kind: submission.kind }));
+        return false;
     }
 };

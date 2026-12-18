@@ -54,6 +54,7 @@ npm run dev          # http://localhost:5000/api/health
 | `JWT_SECRET` | At least 32 random characters. Render generates it |
 | `JWT_EXPIRES_IN`, `JWT_ISSUER`, `JWT_AUDIENCE`, `BCRYPT_ROUNDS` | Optional, defaults `1h`, `gallery-noir-api`, `gallery-noir-web`, `12` |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Email delivery for codes. Sender must be on a domain verified in Resend |
+| `STUDIO_EMAIL` | Inbox that receives every contact message and collector inquiry, with the visitor as Reply-To. Unset: messages are only stored |
 | `MEDIA_SOURCE_DIR` | Optional override for the image folder `db:seed-media` reads |
 
 Production startup refuses a missing or local database, weak JWT secret, non-HTTPS CORS
@@ -86,7 +87,7 @@ test/                  node:test suites
 | `GET /api/artworks`, `/featured`, `/:idOrSlug` | Public | Artwork catalogue |
 | `GET /api/products`, `/category/:category`, `/:idOrSlug` | Public | Studio editions |
 | `GET /api/blog`, `/:idOrSlug` | Public | Journal |
-| `POST /api/inquiries`, `/api/contacts` | Public | Collector inquiry / contact form |
+| `POST /api/inquiries`, `/api/contacts` | Public | Collector inquiry / contact form, saved and emailed to `STUDIO_EMAIL` |
 | `POST /api/orders`, `GET /api/orders/me`, `/:id` | Signed in | Orders |
 
 Create, update and delete routes for catalogue content need an admin account (role stored in

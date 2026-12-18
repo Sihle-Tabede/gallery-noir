@@ -38,6 +38,7 @@ A push to `main` redeploys only the app whose files changed (`buildFilter`). Ima
    | `VITE_API_URL` (site) | `https://gallery-noir-api.onrender.com/api` |
    | `RESEND_API_KEY` (api) | your Resend key |
    | `EMAIL_FROM` (api) | your verified sender |
+   | `STUDIO_EMAIL` (api) | the inbox that should receive contact messages and inquiries |
 
 3. Apply. The database is created first. Then the API starts: it applies the schema, loads the
    images, checks the tables and goes live at `/api/health/ready`.
