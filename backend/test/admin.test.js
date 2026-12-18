@@ -47,7 +47,7 @@ test('studio administration', async (t) => {
     breached.isBreached = async (password) => password === 'correct horse battery staple';
     const { authLimiter, submissionLimiter } = require('../middleware/rateLimiters');
     const { syncAdmins } = require('../scripts/syncAdmins');
-    const { seedCatalogue } = require('../scripts/seedCatalogue');
+    const { seedCatalogue, seedJournal } = require('../scripts/seedCatalogue');
 
     const server = require('../app').listen(0, '127.0.0.1');
     await new Promise((resolve) => server.once('listening', resolve));
@@ -147,6 +147,47 @@ test('studio administration', async (t) => {
         assert.equal((await call(replacement)).status, 200);
         await call('/artworks/' + work.body.id, { method: 'DELETE', token: admin.token });
         assert.equal((await call(replacement)).status, 404);
+    });
+
+    await t.test('works may share a title, and a numeric title stays reachable', async () => {
+        const create = (title) => call('/artworks', { method: 'POST', token: admin.token, body: { title, image_url: '/media/x.webp' } });
+        assert.deepEqual([(await create('Untitled')).body.slug, (await create('Untitled')).body.slug], ['untitled', 'untitled-2']);
+        const numeric = await create('1994');
+        assert.equal(numeric.body.slug, 'no-1994');
+        assert.equal((await call('/artworks/no-1994')).body.id, numeric.body.id);
+    });
+
+    await t.test('the journal is imported once; drafts stay private until published', async () => {
+        assert.equal(await seedJournal({ database: db }), true);
+        assert.equal(await seedJournal({ database: db }), false);
+        const imported = (await call('/blog')).body;
+        assert.equal(imported.length, 3);
+        assert.equal(imported[0].slug, 'community-exhibition-diary');
+        assert.equal(imported[0].readTime, '5 min read');
+
+        const inline = (await call('/media', { method: 'POST', token: admin.token, body: WEBP, type: 'image/webp' })).body.image_url;
+        const draft = await call('/blog', {
+            method: 'POST', token: admin.token,
+            body: { title: 'Winter notes', status: 'draft', content: '<p>' + 'word '.repeat(600) + '</p><img src="' + inline + '" alt="">' }
+        });
+        assert.equal(draft.body.read_time_minutes, 3);
+        for (const token of [undefined, customer.token]) {
+            assert.equal((await call('/blog?include=drafts', { token })).body.length, 3);
+            assert.equal((await call('/blog/winter-notes', { token })).status, 404);
+        }
+        assert.equal((await call('/blog?include=drafts', { token: admin.token })).body.length, 4);
+        assert.equal((await call('/blog/winter-notes', { token: admin.token })).status, 200);
+
+        const change = (body) => call('/blog/' + draft.body.id, { method: 'PATCH', token: admin.token, body });
+        const published = (await change({ status: 'published' })).body.published_at;
+        assert.ok(published);
+        await change({ status: 'draft' });
+        assert.equal((await change({ status: 'published' })).body.published_at, published);
+        assert.equal((await call('/blog/winter-notes')).status, 200);
+
+        assert.equal((await call(inline)).status, 200);
+        await change({ content: '<p>Without the picture.</p>' });
+        assert.equal((await call(inline)).status, 404, 'a picture removed from the text is deleted');
     });
 
     await t.test('contact messages can be tracked, and only by an admin', async () => {

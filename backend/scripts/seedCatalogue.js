@@ -2,8 +2,14 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const db = require('../config/db');
 
-// The site's bundled catalogue is the starting point for the one the studio manages.
-const source = path.join(__dirname, '..', '..', 'frontend', 'src', 'data', 'catalogue.js');
+// The content bundled with the site is the starting point for what the studio manages.
+const bundled = (file) => import(
+    pathToFileURL(path.join(__dirname, '..', '..', 'frontend', 'src', 'data', file)).href
+);
+
+const isFirstRun = async (client, name) => (await client.query(
+    'INSERT INTO seed_history (name) VALUES ($1) ON CONFLICT DO NOTHING RETURNING name', [name]
+)).rows.length > 0;
 
 const toAmount = (price) => {
     const amount = Number(String(price ?? '').replace(/[^\d.]/g, ''));
@@ -12,13 +18,10 @@ const toAmount = (price) => {
 
 /** Copies the bundled catalogue once. Later edits and deletions by the studio are never undone. */
 const seedCatalogue = async ({ database = db, catalogue } = {}) => {
-    const { artworks, products } = catalogue || await import(pathToFileURL(source).href);
+    const { artworks, products } = catalogue || await bundled('catalogue.js');
 
     const seeded = await database.withTransaction(async (client) => {
-        const first = await client.query(
-            "INSERT INTO seed_history (name) VALUES ('catalogue') ON CONFLICT DO NOTHING RETURNING name"
-        );
-        if (first.rows.length === 0) return false;
+        if (!(await isFirstRun(client, 'catalogue'))) return false;
 
         for (const [index, work] of artworks.entries()) {
             await client.query(
@@ -45,8 +48,28 @@ const seedCatalogue = async ({ database = db, catalogue } = {}) => {
     return seeded;
 };
 
+/** The same, for the journal. */
+const seedJournal = async ({ database = db } = {}) => {
+    const { journalPosts } = await bundled('journal.js');
+    const seeded = await database.withTransaction(async (client) => {
+        if (!(await isFirstRun(client, 'journal'))) return false;
+        for (const post of journalPosts) {
+            await client.query(
+                'INSERT INTO blog_posts (slug, title, excerpt, content, category, image_url, read_time_minutes, status, published_at) '
+                + "VALUES ($1, $2, $3, $4, $5, $6, $7, 'published', $8) ON CONFLICT (slug) DO NOTHING",
+                [post.slug, post.title, post.excerpt, post.content.trim(), post.category, post.image,
+                    parseInt(post.readTime, 10) || 3, post.date]
+            );
+        }
+        return true;
+    });
+    console.log(seeded ? 'Journal imported: ' + journalPosts.length + ' entries' : 'Journal was imported before');
+    return seeded;
+};
+
 if (require.main === module) {
     seedCatalogue()
+        .then(() => seedJournal())
         .catch((error) => {
             console.error('Catalogue import failed:', error.message);
             process.exitCode = 1;
@@ -54,4 +77,4 @@ if (require.main === module) {
         .finally(() => db.end());
 }
 
-module.exports = { seedCatalogue };
+module.exports = { seedCatalogue, seedJournal };

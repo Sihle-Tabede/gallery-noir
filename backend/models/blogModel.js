@@ -29,12 +29,12 @@ const mapPost = (row) => row && ({
 });
 
 const Blog = {
-    getAll: async () => {
+    getAll: async (includeDrafts = false) => {
         const result = await db.query(
             'SELECT ' + fields
             + ' FROM blog_posts LEFT JOIN users ON blog_posts.author_id = users.id'
-            + " WHERE blog_posts.status = 'published'"
-            + ' ORDER BY blog_posts.published_at DESC, blog_posts.created_at DESC'
+            + (includeDrafts ? '' : " WHERE blog_posts.status = 'published'")
+            + ' ORDER BY blog_posts.published_at DESC NULLS FIRST, blog_posts.created_at DESC'
         );
         return result.rows.map(mapPost);
     },
@@ -79,7 +79,8 @@ const Blog = {
         if (!current) return false;
 
         const updateData = { ...data };
-        if (data.status === 'published' && current.status !== 'published') {
+        // Taking an entry offline and publishing it again keeps its original date.
+        if (data.status === 'published' && !current.published_at) {
             updateData.published_at = new Date();
         }
 

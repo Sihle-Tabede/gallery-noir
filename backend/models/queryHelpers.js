@@ -8,6 +8,17 @@ const identifierWhere = (value, parameterIndex = 1) => {
     return { sql: 'slug = $' + parameterIndex, params: [stringValue] };
 };
 
+/** The slug itself when free, otherwise slug-2, slug-3… so two works can share a title. */
+const uniqueSlug = async (table, slug) => {
+    const { rows } = await db.query(
+        'SELECT slug FROM ' + table + " WHERE slug = $1 OR slug LIKE $1 || '-%'", [slug]
+    );
+    const taken = new Set(rows.map((row) => row.slug));
+    let candidate = slug;
+    for (let number = 2; taken.has(candidate); number += 1) candidate = slug + '-' + number;
+    return candidate;
+};
+
 const updateRecord = async (table, identifier, data, allowedFields) => {
     const fields = allowedFields.filter((field) => Object.hasOwn(data, field));
     if (fields.length === 0) return false;
@@ -41,4 +52,4 @@ const parseJson = (value, fallback) => {
     }
 };
 
-module.exports = { deleteRecord, identifierWhere, parseJson, updateRecord };
+module.exports = { deleteRecord, identifierWhere, parseJson, uniqueSlug, updateRecord };

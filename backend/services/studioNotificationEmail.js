@@ -1,3 +1,5 @@
+const env = require('../config/env');
+
 // Email to the studio for a new contact message or collector inquiry.
 // Every visitor-supplied value is escaped for HTML and flattened for the subject line.
 
@@ -33,7 +35,7 @@ exports.studioNotificationEmail = ({ kind, id, name, email, topic, subject, mess
         String(message),
         '',
         '— Reply to this email to answer them directly.',
-        'Gallery Noir · gallery-noir.onrender.com'
+        'Gallery Noir · ' + new URL(env.corsOrigins[0]).host
     ].join('\n');
 
     const rows = [['From', `${escapeHtml(name)} &lt;${escapeHtml(email)}&gt;`], [isInquiry ? 'Regarding' : 'Topic', escapeHtml(about)], ['Reference', escapeHtml(reference)]]

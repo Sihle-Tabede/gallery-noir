@@ -28,7 +28,8 @@ services:
       paths:
         - backend/**
         - frontend/public/media/** # seed images are read from the frontend
-        - frontend/src/data/catalogue.js # the starting catalogue
+        - frontend/src/data/catalogue.js # the starting catalogue and journal
+        - frontend/src/data/journal.js
     envVars:
       - key: NODE_VERSION
         value: "24"

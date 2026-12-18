@@ -3,6 +3,7 @@ const { badRequest, notFound } = require('../utils/errors');
 const toSlug = require('../utils/slug');
 const validation = require('../utils/validation');
 const Media = require('../models/mediaModel');
+const { uniqueSlug } = require('../models/queryHelpers');
 
 const statuses = ['available', 'sold', 'private'];
 const categories = ['painting', 'drawing', 'mixed-media', 'photography', 'sculpture', 'other'];
@@ -98,7 +99,9 @@ exports.getById = async (req, res) => {
 };
 
 exports.create = async (req, res) => {
-    const id = await Artwork.create(parseArtwork(req.body));
+    const data = parseArtwork(req.body);
+    if (!req.body.slug) data.slug = await uniqueSlug('artworks', data.slug);
+    const id = await Artwork.create(data);
     res.status(201).json(await Artwork.getById(id, true));
 };
 

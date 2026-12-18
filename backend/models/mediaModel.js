@@ -23,7 +23,7 @@ const Media = {
             "DELETE FROM media_assets WHERE path = $1 AND path LIKE '/media/uploads/%' "
             + 'AND NOT EXISTS (SELECT 1 FROM artworks WHERE image_url = $1) '
             + 'AND NOT EXISTS (SELECT 1 FROM products WHERE image_url = $1) '
-            + 'AND NOT EXISTS (SELECT 1 FROM blog_posts WHERE image_url = $1)',
+            + 'AND NOT EXISTS (SELECT 1 FROM blog_posts WHERE image_url = $1 OR position($1 in content) > 0)',
             [assetPath]
         );
     }

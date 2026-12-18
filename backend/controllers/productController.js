@@ -3,6 +3,7 @@ const { badRequest, notFound } = require('../utils/errors');
 const toSlug = require('../utils/slug');
 const validation = require('../utils/validation');
 const Media = require('../models/mediaModel');
+const { uniqueSlug } = require('../models/queryHelpers');
 
 const categories = ['Apparel', 'Accessories', 'Prints', 'Homeware', 'Studio edition', 'Other'];
 
@@ -81,7 +82,9 @@ exports.getByCategory = async (req, res) => {
 };
 
 exports.create = async (req, res) => {
-    const id = await Product.create(parseProduct(req.body));
+    const data = parseProduct(req.body);
+    if (!req.body.slug) data.slug = await uniqueSlug('products', data.slug);
+    const id = await Product.create(data);
     res.status(201).json(await Product.getById(id));
 };
 

@@ -112,6 +112,9 @@ CREATE TABLE IF NOT EXISTS blog_posts (
         ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
+-- Entries imported with the site have no author account.
+ALTER TABLE blog_posts ALTER COLUMN author_id DROP NOT NULL;
+
 CREATE INDEX IF NOT EXISTS idx_blog_posts_public
     ON blog_posts (status, published_at DESC);
 

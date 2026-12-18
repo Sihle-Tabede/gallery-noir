@@ -80,8 +80,8 @@ const boolean = (value, fallback) => {
 
 const slug = (value, label = 'Slug') => {
     const normalized = cleanString(value).toLowerCase();
-    if (!SLUG_PATTERN.test(normalized) || normalized.length > 160) {
-        throw badRequest(label + ' must use lowercase letters, numbers, and hyphens only');
+    if (!SLUG_PATTERN.test(normalized) || /^\d+$/.test(normalized) || normalized.length > 160) {
+        throw badRequest(label + ' must use lowercase letters, numbers, and hyphens, with at least one letter');
     }
     return normalized;
 };
