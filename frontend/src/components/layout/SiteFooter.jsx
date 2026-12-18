@@ -78,8 +78,6 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <p className={styles.wordmark} aria-hidden="true">{site.name}</p>
-
         <div className={styles.bottom}>
           <p>© {new Date().getFullYear()} {site.name} · {site.artist} · Worldwide collector support</p>
           <p className={styles.credit}>

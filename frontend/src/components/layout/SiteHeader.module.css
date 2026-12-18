@@ -2,13 +2,12 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--line-strong); /* always separates the bar from the page */
   background: var(--bg);
   transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 
 .solid {
-  border-bottom-color: var(--line);
   background: var(--glass);
   backdrop-filter: saturate(140%) blur(14px);
 }
