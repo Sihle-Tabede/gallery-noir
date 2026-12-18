@@ -69,8 +69,10 @@ docs/                   Media manifest
   `frame`, `card`, `card-grid`.
 - Anything specific to one component lives in a CSS module next to it.
 - Typography: Instrument Serif for display, Inter for interface text.
-- Palette: a warm mid-tone stone base (`--bg`) with charcoal text. Wrap a section in
-  `tone-deep` to switch it to the warm-charcoal contrast tone; every primitive inside adapts.
+- Palette: gallery white (`--bg`) with ink text and a cobalt accent taken from the paintings.
+  Wrap a section in `tone-deep` to switch it to ink black (with a luminous cobalt accent);
+  every primitive inside adapts. Translucent colours are derived with `color-mix()`, so
+  changing the base values in `:root` re-themes the whole site.
 
 ## Routes
 

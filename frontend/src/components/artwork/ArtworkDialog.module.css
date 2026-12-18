@@ -30,7 +30,7 @@
   padding: 0.5rem 0.85rem;
   border-radius: var(--radius-pill);
   background: var(--overlay);
-  color: rgba(243, 238, 230, 0.8);
+  color: color-mix(in srgb, var(--overlay-text) 80%, transparent);
   font-size: var(--text-xs);
   backdrop-filter: blur(8px);
   transition: color var(--dur) var(--ease);

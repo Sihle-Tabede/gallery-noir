@@ -5,6 +5,10 @@ import { X } from 'lucide-react';
 import { site } from '../../config/site';
 import styles from './VirtualGallery.module.css';
 
+// The room uses the site's deep tone; WebGL needs a concrete colour, so read the token.
+const roomColour = () =>
+  getComputedStyle(document.documentElement).getPropertyValue('--deep').trim() || '#141414';
+
 const SPACING = 8;
 
 function GalleryWall({ artworks }) {
@@ -46,7 +50,7 @@ export function VirtualGallery({ artworks, onClose }) {
         </button>
       </div>
       <Canvas camera={{ position: [0, 0, 10], fov: 70 }}>
-        <color attach="background" args={['#26231f']} />
+        <color attach="background" args={[roomColour()]} />
         <ambientLight intensity={0.6} />
         <Suspense fallback={null}>
           <ScrollControls pages={Math.max(2, Math.ceil(artworks.length / 3))} damping={0.15}>

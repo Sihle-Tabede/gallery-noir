@@ -18,8 +18,8 @@ export function ImageLightbox({ slides, index, onClose }) {
       carousel={{ finite: true }}
       thumbnails={{ border: 0, borderRadius: 2, gap: 12, imageFit: 'cover' }}
       styles={{
-        container: { backgroundColor: 'rgba(38, 35, 31, 0.97)' },
-        thumbnailsContainer: { backgroundColor: 'rgba(38, 35, 31, 0.97)' },
+        container: { backgroundColor: 'color-mix(in srgb, var(--deep) 97%, transparent)' },
+        thumbnailsContainer: { backgroundColor: 'color-mix(in srgb, var(--deep) 97%, transparent)' },
       }}
     />
   );

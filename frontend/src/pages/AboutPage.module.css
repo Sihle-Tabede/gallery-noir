@@ -76,7 +76,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(36, 32, 28, 0.58);
+  background: color-mix(in srgb, var(--deep) 58%, transparent);
 }
 
 .quote {

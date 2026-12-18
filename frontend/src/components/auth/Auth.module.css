@@ -25,7 +25,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 50%, rgba(36, 32, 28, 0.85));
+  background: linear-gradient(180deg, transparent 50%, color-mix(in srgb, var(--deep) 85%, transparent));
 }
 
 .visualCaption {
@@ -185,6 +185,6 @@
 }
 
 .strength[data-score='1'] .track span { width: 25%; }
-.strength[data-score='2'] .track span { width: 50%; background: #b07f26; }
-.strength[data-score='3'] .track span { width: 75%; background: #6f8a3a; }
+.strength[data-score='2'] .track span { width: 50%; background: var(--warning); }
+.strength[data-score='3'] .track span { width: 75%; background: color-mix(in srgb, var(--success) 65%, var(--warning)); }
 .strength[data-score='4'] .track span { width: 100%; background: var(--success); }

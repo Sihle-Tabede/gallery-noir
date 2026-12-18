@@ -9,7 +9,7 @@
 
 .solid {
   border-bottom-color: var(--line);
-  background: rgba(219, 212, 200, 0.88);
+  background: var(--glass);
   backdrop-filter: saturate(140%) blur(14px);
 }
 

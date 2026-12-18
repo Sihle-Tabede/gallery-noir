@@ -22,7 +22,7 @@
 }
 
 .overlay:hover {
-  background: rgba(36, 32, 28, 0.85);
+  background: color-mix(in srgb, var(--deep) 85%, transparent);
 }
 
 .overlay[aria-pressed='true'] {

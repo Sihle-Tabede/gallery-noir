@@ -7,34 +7,39 @@
 :root {
   color-scheme: light;
 
-  /* Colour — a warm mid-tone "stone" palette: softer than white, lighter than black.
-     Text pairs meet WCAG AA contrast on --bg, --bg-raised and --surface. */
-  --bg: #dbd4c8;
-  --bg-raised: #e4ddd3;
-  --surface: #cbc2b4;
-  --surface-hover: rgba(36, 32, 28, 0.06);
-  --line: rgba(36, 32, 28, 0.12);
-  --line-strong: rgba(36, 32, 28, 0.26);
-  --text: #24201c;
-  --text-muted: #4c443a;
-  --text-subtle: #574f45;
-  --accent: #735226;
-  --accent-strong: #8f6a38;
-  --accent-soft: rgba(115, 82, 38, 0.13);
-  --success: #305c3b;
-  --danger: #983d33;
+  /* Colour — base values. Everything translucent below is derived from these with
+     color-mix(), so a palette is just this list. Text pairs meet WCAG AA. */
+  --bg: #f4f2ed;            /* gallery white */
+  --bg-raised: #fbfaf7;
+  --surface: #e8e5de;
+  --text: #15161c;          /* ink */
+  --text-muted: #474852;
+  --text-subtle: #585a64;
+  --accent: #2d3ec4;        /* cobalt, from the blues in the paintings */
+  --accent-strong: #3f52e0;
+  --success: #2f6a43;
+  --warning: #a8701a;
+  --danger: #b3261e;
 
-  /* Deep tone — warm charcoal used for contrast sections and the footer. */
-  --deep: #26231f;
-  --deep-raised: #2e2a26;
-  --deep-text: #efe9df;
-  --deep-muted: #c3baac;
-  --deep-subtle: #a69d90;
-  --deep-accent: #c9a56f;
+  /* Deep tone — ink black for contrast sections, the footer and image overlays. */
+  --deep: #141414;
+  --deep-raised: #1e1e1e;
+  --deep-text: #f3f1ec;
+  --deep-muted: #bdb8af;
+  --deep-subtle: #9f9a92;
+  --deep-accent: #8b98ff;   /* luminous cobalt, readable on black */
+  --deep-accent-strong: #a9b3ff;
 
-  /* Translucent chips that sit on top of images. */
-  --overlay: rgba(36, 32, 28, 0.66);
-  --overlay-text: #f3eee6;
+  /* Derived */
+  --surface-hover: color-mix(in srgb, var(--text) 6%, transparent);
+  --line: color-mix(in srgb, var(--text) 12%, transparent);
+  --line-strong: color-mix(in srgb, var(--text) 26%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+  --glass: color-mix(in srgb, var(--bg) 88%, transparent);
+  --scrim: color-mix(in srgb, var(--deep) 55%, transparent);
+  --overlay: color-mix(in srgb, var(--deep) 66%, transparent);
+  --overlay-text: var(--deep-text);
+
 
   /* Type */
   --font-display: 'Instrument Serif', 'Times New Roman', serif;
@@ -63,7 +68,7 @@
   --radius-sm: 2px;
   --radius: 4px;
   --radius-pill: 999px;
-  --shadow-lg: 0 40px 100px -30px rgba(36, 32, 28, 0.45);
+  --shadow-lg: 0 40px 100px -30px color-mix(in srgb, var(--deep) 45%, transparent);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur: 220ms;
 }
@@ -193,20 +198,20 @@ legend {
   border-top: 1px solid var(--line);
 }
 
-/* Warm-charcoal scope: re-points the tokens so every primitive inside adapts. */
+/* Deep-tone scope: re-points the tokens so every primitive inside adapts. */
 .tone-deep {
   --bg: var(--deep);
   --bg-raised: var(--deep-raised);
   --surface: var(--deep-raised);
-  --surface-hover: rgba(239, 233, 223, 0.07);
+  --surface-hover: color-mix(in srgb, var(--deep-text) 7%, transparent);
   --text: var(--deep-text);
   --text-muted: var(--deep-muted);
   --text-subtle: var(--deep-subtle);
   --accent: var(--deep-accent);
-  --accent-strong: #dcbb88;
-  --accent-soft: rgba(201, 165, 111, 0.14);
-  --line: rgba(239, 233, 223, 0.13);
-  --line-strong: rgba(239, 233, 223, 0.26);
+  --accent-strong: var(--deep-accent-strong);
+  --accent-soft: color-mix(in srgb, var(--deep-accent) 14%, transparent);
+  --line: color-mix(in srgb, var(--deep-text) 13%, transparent);
+  --line-strong: color-mix(in srgb, var(--deep-text) 26%, transparent);
   background: var(--bg);
   color: var(--text);
 }
@@ -512,7 +517,7 @@ legend {
 
 .form-field:focus-visible {
   border-color: var(--accent);
-  background: rgba(255, 255, 255, 0.35);
+  background: color-mix(in srgb, var(--bg-raised) 60%, transparent);
   outline: 3px solid var(--accent-soft);
   outline-offset: 0;
 }
@@ -549,12 +554,12 @@ select.form-field option {
 }
 
 .form-error {
-  background: rgba(152, 61, 51, 0.08);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
   color: var(--danger);
 }
 
 .form-success {
-  background: rgba(48, 92, 59, 0.09);
+  background: color-mix(in srgb, var(--success) 9%, transparent);
   color: var(--success);
 }
 
@@ -613,7 +618,7 @@ select.form-field option {
   top: var(--header-h);
   z-index: 20;
   border-bottom: 1px solid var(--line);
-  background: rgba(219, 212, 200, 0.9);
+  background: var(--glass);
   backdrop-filter: blur(14px);
 }
 
@@ -720,7 +725,7 @@ select.form-field option {
 
 .badge--available::before {
   background: var(--success);
-  box-shadow: 0 0 0 3px rgba(48, 92, 59, 0.18);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 18%, transparent);
 }
 
 /* ------------------------------------------------------------ Image frame */
@@ -832,7 +837,7 @@ select.form-field option {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(36, 32, 28, 0.5);
+  background: var(--scrim);
   backdrop-filter: blur(8px);
   transition: opacity var(--dur) var(--ease);
 }
@@ -881,7 +886,7 @@ select.form-field option {
   place-items: center;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  background: rgba(228, 221, 211, 0.88);
+  background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
   backdrop-filter: blur(10px);
   transition: border-color var(--dur) var(--ease);
 }
