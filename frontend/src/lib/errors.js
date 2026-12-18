@@ -7,3 +7,12 @@ export const errorMessage = (error, fallback) => {
   if (error instanceof Error && !error.isAxiosError && error.message) return error.message;
   return fallback;
 };
+
+/** Marker the API sends (details.reason) while email codes can only reach the studio. */
+export const ACCOUNTS_OPENING_SOON = 'accounts_opening_soon';
+
+/** Like errorMessage, but returns ACCOUNTS_OPENING_SOON for that API notice. Render with <FormAlert>. */
+export const authErrorMessage = (error, fallback) =>
+  error?.response?.data?.details?.reason === ACCOUNTS_OPENING_SOON
+    ? ACCOUNTS_OPENING_SOON
+    : errorMessage(error, fallback);

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../components/auth/AuthLayout';
+import { FormAlert } from '../components/auth/FormAlert';
 import { OtpForm } from '../components/auth/OtpForm';
 import { PasswordField } from '../components/auth/PasswordField';
 import { Seo } from '../components/ui/Seo';
 import { useAuth } from '../context/AuthContext';
-import { errorMessage } from '../lib/errors';
+import { authErrorMessage } from '../lib/errors';
 import styles from '../components/auth/Auth.module.css';
 
 const EMPTY_FORM = { firstName: '', lastName: '', email: '', phone: '', password: '', confirmPassword: '' };
@@ -43,7 +44,7 @@ export default function RegisterPage() {
     try {
       setChallenge(await sendCode());
     } catch (requestError) {
-      setError(errorMessage(requestError, 'We could not create your account. Please try again.'));
+      setError(authErrorMessage(requestError, 'We could not create your account. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -99,7 +100,7 @@ export default function RegisterPage() {
             <PasswordField id="confirm-password" label="Confirm password" value={form.confirmPassword} autoComplete="new-password" onChange={update('confirmPassword')} />
             {passwordsDiffer && <p className="form-hint">Passwords do not match yet.</p>}
 
-            {error && <p className="form-error" role="alert">{error}</p>}
+            <FormAlert message={error} />
 
             <button type="submit" className="button button--primary button--lg button--block" disabled={submitting}>
               {submitting ? 'Sending code…' : 'Continue to email verification'}

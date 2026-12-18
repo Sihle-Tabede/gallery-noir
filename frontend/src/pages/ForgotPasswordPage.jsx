@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { forgotPassword } from '../api/services';
 import { AuthLayout } from '../components/auth/AuthLayout';
+import { FormAlert } from '../components/auth/FormAlert';
 import { OtpForm } from '../components/auth/OtpForm';
 import { Seo } from '../components/ui/Seo';
-import { errorMessage } from '../lib/errors';
+import { authErrorMessage } from '../lib/errors';
 import styles from '../components/auth/Auth.module.css';
 
 export default function ForgotPasswordPage() {
@@ -21,7 +22,7 @@ export default function ForgotPasswordPage() {
     try {
       setChallenge(await forgotPassword(email));
     } catch (requestError) {
-      setError(errorMessage(requestError, 'Please try again later.'));
+      setError(authErrorMessage(requestError, 'Please try again later.'));
     } finally {
       setBusy(false);
     }
@@ -45,7 +46,7 @@ export default function ForgotPasswordPage() {
               <label htmlFor="recovery-email" className="form-label">Email address</label>
               <input id="recovery-email" className="form-field" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
             </div>
-            {error && <p className="form-error" role="alert">{error}</p>}
+            <FormAlert message={error} />
             <button className="button button--primary button--lg button--block" disabled={busy}>
               {busy ? 'Please wait…' : 'Send recovery code'}
             </button>

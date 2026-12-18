@@ -17,6 +17,10 @@ A push to `main` redeploys only the app whose files changed (`buildFilter`). Ima
    [Resend](https://resend.com). Verify a domain you own there, create an API key and choose a
    sender such as `Gallery Noir <studio@your-domain.com>`. Without this the site works for
    browsing and forms, but nobody can create an account or sign in.
+   Until a domain is verified you can use the test sender `Gallery Noir <onboarding@resend.dev>`:
+   codes then reach only the Resend account's own email, and everyone else sees
+   "Collector accounts are opening soon" with a link to the contact page. Verifying a domain and
+   switching `EMAIL_FROM` opens accounts to everyone, with no code change.
 2. **Free database limits**: Render allows one free database per workspace, and it
    **expires 30 days after creation** (14-day grace period, then deleted with its data). Delete
    an old expired `gallery-noir-db` first if it still exists. For a live site, upgrade the

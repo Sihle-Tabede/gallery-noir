@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { errorMessage } from '../../lib/errors';
+import { authErrorMessage } from '../../lib/errors';
+import { FormAlert } from './FormAlert';
 import { PasswordField } from './PasswordField';
 import styles from './Auth.module.css';
 
@@ -34,7 +35,7 @@ export function OtpForm({ challenge, email, onResend, onComplete, onCancel }) {
       await verify(challenge.challenge_id, code, isReset ? password : undefined);
       onComplete();
     } catch (requestError) {
-      setError(errorMessage(requestError, 'We could not verify the code. Please try again.'));
+      setError(authErrorMessage(requestError, 'We could not verify the code. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -50,7 +51,7 @@ export function OtpForm({ challenge, email, onResend, onComplete, onCancel }) {
     } catch (requestError) {
       const wait = Number(requestError.response?.data?.details?.retry_after ?? requestError.response?.headers?.['retry-after']);
       if (Number.isFinite(wait) && wait > 0) setRemaining(Math.ceil(wait));
-      setError(errorMessage(requestError, 'We could not send another code.'));
+      setError(authErrorMessage(requestError, 'We could not send another code.'));
     } finally {
       setBusy(false);
     }
@@ -90,7 +91,7 @@ export function OtpForm({ challenge, email, onResend, onComplete, onCancel }) {
         </>
       )}
 
-      {error && <p role="alert" className="form-error">{error}</p>}
+      <FormAlert message={error} />
 
       <button className="button button--primary button--lg button--block" disabled={busy}>
         {busy ? 'Please wait…' : 'Verify and continue'}

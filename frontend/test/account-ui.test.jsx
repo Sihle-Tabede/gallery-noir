@@ -46,6 +46,18 @@ describe('customer account UI',()=>{
         expect(screen.queryByText('Welcome, Test.')).toBeNull();
         expect(screen.getByRole('button',{name:/Send another code in/}).disabled).toBe(true);
     });
+    it('shows the accounts-opening-soon notice with a contact link instead of an error',async()=>{
+        const register=vi.fn().mockRejectedValue({response:{status:503,data:{message:'Collector accounts are opening soon.',details:{reason:'accounts_opening_soon'}}}});
+        render(wrap(<RegisterPage />,{user:null,register}));
+        for(const [label,value] of [['First name','Test'],['Last name','Collector'],['Email address','visitor@example.com'],['Mobile number','0821234567'],['Password','Cedar!82'],['Confirm password','Cedar!82']]) {
+            fireEvent.change(screen.getByLabelText(label,{exact:true}),{target:{value}});
+        }
+        fireEvent.click(screen.getByRole('button',{name:'Continue to email verification'}));
+        const notice=await screen.findByRole('status');
+        expect(notice.textContent).toMatch(/Collector accounts are opening soon/);
+        expect(screen.getByRole('link',{name:'Contact the studio'}).getAttribute('href')).toBe('/contact');
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
     it('OTP errors are visible and completion only follows successful verification',async()=>{
         const verify=vi.fn().mockRejectedValueOnce({response:{data:{message:'Code expired'}}}).mockResolvedValueOnce(user);
         const complete=vi.fn();
