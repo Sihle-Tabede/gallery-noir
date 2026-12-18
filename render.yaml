@@ -18,7 +18,7 @@ services:
     plan: free
     region: frankfurt
     rootDir: backend
-    buildCommand: npm ci --omit=dev
+    buildCommand: npm ci --omit=dev --ignore-scripts # dependencies may not run code on install
     # Free services have no pre-deploy step, so the repeatable schema and media
     # sync run before the server starts. Both are safe to run on every boot.
     startCommand: npm run db:setup && npm run db:seed-media && npm run db:check && npm start
@@ -57,13 +57,16 @@ services:
         sync: false
       - key: STUDIO_EMAIL
         sync: false # inbox that receives contact messages and collector inquiries
+      # Keep false until payment is integrated: an order marks an original as sold.
+      - key: ORDERS_ENABLED
+        value: "false"
 
   # Static site (frontend/)
   - type: web
     name: gallery-noir
     runtime: static
     rootDir: frontend
-    buildCommand: npm ci --include=dev && npm run build
+    buildCommand: npm ci --include=dev --ignore-scripts && npm run build
     staticPublishPath: dist
     autoDeployTrigger: commit
     buildFilter:
@@ -79,6 +82,16 @@ services:
         source: /*
         destination: /index.html
     headers:
+      # Only our own scripts run. If the API's URL changes, update it here too.
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://gallery-noir-api.onrender.com; connect-src 'self' https://gallery-noir-api.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
       - path: /*
         name: X-Content-Type-Options
         value: nosniff

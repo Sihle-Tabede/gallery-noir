@@ -38,8 +38,21 @@ exports.issue = async (email, purpose, payload, deliver = true) => {
         await client.query("DELETE FROM auth_delivery_limits WHERE last_sent_at < NOW()-INTERVAL '1 day'");
         await client.query(`INSERT INTO auth_challenges(id,email,purpose,code_hash,payload,expires_at)
             VALUES($1,$2,$3,$4,$5,NOW()+INTERVAL '10 minutes')`, [id,email,purpose,digest(id+':'+code),JSON.stringify(payload)]);
-        if (deliver) await mail.sendCode(email,code,purpose);
     });
+    // Sent after commit, so a slow email provider never holds a database connection.
+    const send = async () => {
+        try { await mail.sendCode(email,code,purpose); }
+        catch (error) {
+            await db.query('DELETE FROM auth_challenges WHERE id=$1',[id]);
+            throw error;
+        }
+    };
+    if (deliver && purpose === 'reset') {
+        // Not awaited: timing or a delivery error would reveal which emails have accounts.
+        send().catch(() => console.error(JSON.stringify({ event: 'reset_email_failed' })));
+    } else if (deliver) {
+        await send();
+    }
     return { requires_otp: true, challenge_id: id, purpose, expires_in: 600, resend_after: 60 };
 };
 

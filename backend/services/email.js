@@ -45,6 +45,16 @@ exports.sendCode = async (email, code, purpose) => {
     }
 };
 
+// Form spam must not use up the email quota that sign-in codes depend on.
+const DAILY_NOTIFICATION_LIMIT = 50;
+let notifications = { day: '', sent: 0 };
+const withinDailyLimit = () => {
+    const day = new Date().toISOString().slice(0, 10);
+    if (notifications.day !== day) notifications = { day, sent: 0 };
+    notifications.sent += 1;
+    return notifications.sent <= DAILY_NOTIFICATION_LIMIT;
+};
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
@@ -56,6 +66,10 @@ exports.notifyStudio = async (submission) => {
     const studioEmail = process.env.STUDIO_EMAIL?.trim();
     if (!studioEmail || !EMAIL_PATTERN.test(studioEmail) || !isConfigured()) {
         console.warn(JSON.stringify({ event: 'studio_notification_skipped', kind: submission.kind, reason: 'not_configured' }));
+        return false;
+    }
+    if (!withinDailyLimit()) {
+        console.warn(JSON.stringify({ event: 'studio_notification_skipped', kind: submission.kind, reason: 'daily_limit' }));
         return false;
     }
 

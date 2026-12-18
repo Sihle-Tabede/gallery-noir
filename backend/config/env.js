@@ -84,6 +84,8 @@ const env = Object.freeze({
     nodeEnv: process.env.NODE_ENV || 'development',
     isProduction,
     port: readInteger('PORT', 5000, 1, 65535),
+    // Off until payment exists: an unpaid order would mark an original as sold.
+    ordersEnabled: readBoolean('ORDERS_ENABLED', false),
     corsOrigins: corsOrigins.length > 0 ? corsOrigins : defaultDevelopmentOrigins,
     database: {
         url: process.env.DATABASE_URL || '',

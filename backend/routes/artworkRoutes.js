@@ -3,10 +3,12 @@ const router = express.Router();
 const artworkController = require('../controllers/artworkController');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
+const { optionalAuth } = auth;
 
-router.get('/', artworkController.getAll);
+// optionalAuth: admins also see works marked private.
+router.get('/', optionalAuth, artworkController.getAll);
 router.get('/featured', artworkController.getFeatured);
-router.get('/:id', artworkController.getById);
+router.get('/:id', optionalAuth, artworkController.getById);
 
 router.post('/', auth, admin, artworkController.create);
 router.put('/:id', auth, admin, artworkController.update);

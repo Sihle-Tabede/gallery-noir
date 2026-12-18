@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Image, OrbitControls, ScrollControls, useScroll } from '@react-three/drei';
+import { Image, OrbitControls, ScrollControls, useScroll } from '@react-three/drei';
 import { X } from 'lucide-react';
 import { site } from '../../config/site';
 import styles from './VirtualGallery.module.css';
@@ -51,13 +51,11 @@ export function VirtualGallery({ artworks, onClose }) {
       </div>
       <Canvas camera={{ position: [0, 0, 10], fov: 70 }}>
         <color attach="background" args={[roomColour()]} />
-        <ambientLight intensity={0.6} />
         <Suspense fallback={null}>
           <ScrollControls pages={Math.max(2, Math.ceil(artworks.length / 3))} damping={0.15}>
             <GalleryWall artworks={artworks} />
           </ScrollControls>
           <OrbitControls enableZoom enablePan={false} />
-          <Environment preset="city" />
         </Suspense>
       </Canvas>
       <p className={styles.hint}>Scroll to walk · Drag to look around · Pinch or wheel to zoom</p>

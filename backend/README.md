@@ -88,15 +88,16 @@ test/                  node:test suites
 | `GET /api/products`, `/category/:category`, `/:idOrSlug` | Public | Studio editions |
 | `GET /api/blog`, `/:idOrSlug` | Public | Journal |
 | `POST /api/inquiries`, `/api/contacts` | Public | Collector inquiry / contact form, saved and emailed to `STUDIO_EMAIL` |
-| `POST /api/orders`, `GET /api/orders/me`, `/:id` | Signed in | Orders |
+| `POST /api/orders`, `GET /api/orders/me`, `/:id` | Signed in | Orders (creating one needs `ORDERS_ENABLED=true`) |
 
 Create, update and delete routes for catalogue content need an admin account (role stored in
 the database). When the catalogue tables are empty, the frontend shows its bundled catalogue.
 
 ## Security notes
 
-Passwords are bcrypt-hashed (15–72 characters for new passwords). Email codes are HMAC-hashed,
+Passwords are bcrypt-hashed (8–72 characters for new passwords). Email codes are HMAC-hashed,
 single-use, expire after 10 minutes and allow five attempts; sends are limited per recipient.
 JWTs are checked against the user's current session version, so a password change or
 "sign out everywhere" revokes older tokens. Helmet, an explicit CORS allowlist, request size
-limits and rate limits are on for every route.
+limits and rate limits are on for every route. The full OWASP mapping is in
+[docs/security.md](../docs/security.md).

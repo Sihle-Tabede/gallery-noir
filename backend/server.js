@@ -29,6 +29,7 @@ const start = async () => {
             + ')'
         );
     });
+    server.requestTimeout = 30000; // Drop clients that trickle a request in slowly.
 };
 
 const shutdown = (signal) => {
@@ -56,6 +57,14 @@ const shutdown = (signal) => {
         closeDatabase();
     }
 };
+
+// The process state is unknown after these: log without details and let Render restart it.
+for (const event of ['uncaughtException', 'unhandledRejection']) {
+    process.on(event, (error) => {
+        console.error(JSON.stringify({ level: 'fatal', event, error: error?.name, code: error?.code }));
+        process.exit(1);
+    });
+}
 
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));

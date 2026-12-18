@@ -1,6 +1,7 @@
 const Order = require('../models/orderModel');
 const { badRequest, notFound } = require('../utils/errors');
 const validation = require('../utils/validation');
+const securityEvent = require('../utils/securityLog');
 
 const statuses = ['pending', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
@@ -65,11 +66,10 @@ exports.getMyOrders = async (req, res) => {
 
 exports.getById = async (req, res) => {
     const order = await Order.getById(validation.integer(req.params.id, 'Order ID', { min: 1 }));
-    if (!order) throw notFound('Order not found');
-
-    if (req.user.role !== 'admin' && Number(order.user_id) !== Number(req.user.id)) {
-        return res.status(403).json({ message: 'Access denied to this order' });
-    }
+    // Same answer for missing and foreign orders, so IDs cannot be probed.
+    const allowed = order && (req.user.role === 'admin' || Number(order.user_id) === Number(req.user.id));
+    if (order && !allowed) securityEvent('order_access_denied', req, { user_id: req.user.id });
+    if (!allowed) throw notFound('Order not found');
 
     res.json(order);
 };

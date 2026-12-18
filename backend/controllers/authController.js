@@ -6,6 +6,7 @@ const User = require('../models/userModel');
 const otp = require('../services/otp');
 const { badRequest, conflict, AppError } = require('../utils/errors');
 const validation = require('../utils/validation');
+const securityEvent = require('../utils/securityLog');
 
 const publicUser = (u) => ({ id:u.id, email:u.email, full_name:u.full_name, phone:u.phone, role:u.role, created_at:u.created_at, email_verified_at:u.email_verified_at });
 const session = (u) => ({ user:publicUser(u), token:jwt.sign(
@@ -39,7 +40,10 @@ exports.login = async (req,res) => {
     const password=validation.password(req.body.password,{min:1,max:128});
     const user=await User.findAuthByEmail(email);
     const valid=await bcrypt.compare(password,user?.password_hash || dummyHash);
-    if (!user || !valid) throw new AppError(401,'Invalid email or password');
+    if (!user || !valid) {
+        securityEvent('login_failed',req,{email});
+        throw new AppError(401,'Invalid email or password');
+    }
     res.status(202).json(await otp.issue(email,'login',{user_id:user.id,sv:user.session_version}));
 };
 exports.forgotPassword = async (req,res) => {
@@ -51,8 +55,10 @@ exports.forgotPassword = async (req,res) => {
 exports.verify = async (req,res) => {
     // Hash outside the transaction; required only for password recovery.
     const resetHash=req.body.new_password === undefined ? null : await bcrypt.hash(newPassword(req.body.new_password),env.bcryptRounds);
+    let purpose;
     const user=await otp.consume(req.body.challenge_id,req.body.code,async (client,c) => {
         const p=c.payload;
+        purpose=c.purpose;
         if (c.purpose === 'register') {
             const {rows}=await client.query(`INSERT INTO users(email,password_hash,full_name,phone,email_verified_at)
                 VALUES($1,$2,$3,$4,NOW()) RETURNING *`,[c.email,p.password_hash,p.full_name,p.phone]);
@@ -72,7 +78,11 @@ exports.verify = async (req,res) => {
         }
         const result=await client.query('UPDATE users SET email_verified_at=COALESCE(email_verified_at,NOW()) WHERE id=$1 RETURNING *',[u.id]);
         return result.rows[0];
+    }).catch((error)=>{
+        if (error.statusCode===400) securityEvent('verification_failed',req);
+        throw error;
     });
+    securityEvent('verification_succeeded',req,{email:user.email,purpose});
     res.json(session(user));
 };
 exports.getProfile = async (req,res) => res.json(publicUser(await User.findById(req.user.id)));
@@ -96,6 +106,7 @@ exports.changePassword = async (req,res) => {
     const hash=await bcrypt.hash(newPassword(req.body.new_password),env.bcryptRounds);
     const {rows}=await db.query('UPDATE users SET password_hash=$1,session_version=session_version+1 WHERE id=$2 AND session_version=$3 RETURNING *',[hash,u.id,u.session_version]);
     if (!rows[0]) throw new AppError(401,'Your session changed. Please sign in again.');
+    securityEvent('password_changed',req,{email:rows[0].email});
     res.json(session(rows[0]));
 };
 exports.logout = async (req,res) => {

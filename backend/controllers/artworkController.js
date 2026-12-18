@@ -76,11 +76,13 @@ const parseArtwork = (body, partial = false) => {
     return data;
 };
 
+const seesPrivate = (req) => req.user?.role === 'admin';
+
 exports.getAll = async (req, res) => {
     const category = req.query.category
         ? validation.oneOf(req.query.category, 'Category', categories)
         : null;
-    res.json(await Artwork.getAll(category));
+    res.json(await Artwork.getAll(category, seesPrivate(req)));
 };
 
 exports.getFeatured = async (req, res) => {
@@ -89,14 +91,14 @@ exports.getFeatured = async (req, res) => {
 };
 
 exports.getById = async (req, res) => {
-    const artwork = await Artwork.getById(validation.identifier(req.params.id));
+    const artwork = await Artwork.getById(validation.identifier(req.params.id), seesPrivate(req));
     if (!artwork) throw notFound('Artwork not found');
     res.json(artwork);
 };
 
 exports.create = async (req, res) => {
     const id = await Artwork.create(parseArtwork(req.body));
-    res.status(201).json(await Artwork.getById(id));
+    res.status(201).json(await Artwork.getById(id, true));
 };
 
 exports.update = async (req, res) => {
@@ -104,7 +106,7 @@ exports.update = async (req, res) => {
     const data = parseArtwork(req.body, true);
     if (Object.keys(data).length === 0) throw badRequest('Provide at least one artwork field to update');
     if (!(await Artwork.update(id, data))) throw notFound('Artwork not found');
-    res.json(await Artwork.getById(id));
+    res.json(await Artwork.getById(id, true));
 };
 
 exports.delete = async (req, res) => {

@@ -31,18 +31,23 @@ const mapArtwork = (row) => row && ({
     featured: Boolean(row.featured)
 });
 
-const getById = async (identifier) => {
+// Works marked private stay hidden unless the caller explicitly includes them.
+const getById = async (identifier, includePrivate = false) => {
     const where = identifierWhere(identifier);
     const result = await db.query(
-        'SELECT ' + fields + ' FROM artworks WHERE ' + where.sql + ' LIMIT 1',
+        'SELECT ' + fields + ' FROM artworks WHERE ' + where.sql
+        + (includePrivate ? '' : " AND status <> 'private'") + ' LIMIT 1',
         where.params
     );
     return mapArtwork(result.rows[0]);
 };
 
 const Artwork = {
-    getAll: async (category = null) => {
-        const where = category ? ' WHERE category = $1' : '';
+    getAll: async (category = null, includePrivate = false) => {
+        const conditions = [];
+        if (category) conditions.push('category = $1');
+        if (!includePrivate) conditions.push("status <> 'private'");
+        const where = conditions.length ? ' WHERE ' + conditions.join(' AND ') : '';
         const result = await db.query(
             'SELECT ' + fields + ' FROM artworks' + where
             + ' ORDER BY display_order ASC, created_at DESC',

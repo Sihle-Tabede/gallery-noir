@@ -33,6 +33,7 @@ test('frontend request and response contracts work through the complete API', as
     process.env.NODE_ENV = 'test';
     process.env.JWT_SECRET = 'test-only-gallery-noir-jwt-secret-1234567890';
     process.env.BCRYPT_ROUNDS = '10';
+    process.env.ORDERS_ENABLED = 'true';
 
     const { PGlite } = await import('@electric-sql/pglite');
     const database = new PGlite();

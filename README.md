@@ -7,7 +7,7 @@ originals, studio editions, journal, collector inquiries and accounts.
 | --- | --- | --- |
 | [`frontend/`](frontend/README.md) | The website | React 19, Vite, React Router |
 | [`backend/`](backend/README.md) | The REST API | Express 5, PostgreSQL, Resend email |
-| [`docs/`](docs/deployment.md) | Deployment guide | Render Blueprint |
+| `docs/` | [Deployment](docs/deployment.md) and [security](docs/security.md) guides | Render, OWASP Top 10:2025 |
 | `render.yaml` | Creates the database, API and site on Render | |
 
 ## Run locally

@@ -4,8 +4,13 @@ router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next();});
 const orderController = require('../controllers/orderController');
 const auth = require('../middleware/auth');
 const admin = require('../middleware/admin');
+const env = require('../config/env');
 
-router.post('/', auth, orderController.createOrder);
+const requireOrdersEnabled = (_req, res, next) => (env.ordersEnabled
+    ? next()
+    : res.status(503).json({ message: 'Online ordering is not open yet. Please send the studio an inquiry.' }));
+
+router.post('/', auth, requireOrdersEnabled, orderController.createOrder);
 router.get('/me', auth, orderController.getMyOrders); // user's own orders
 router.get('/all', auth, admin, orderController.getAll);
 router.patch('/:id/status', auth, admin, orderController.updateStatus);
