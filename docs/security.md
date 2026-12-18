@@ -47,6 +47,11 @@ or emails. Never pass a password, code or token to `utils/securityLog.js`.
 
 ## Still open
 
+**CI is configured but not running** (December 2026): GitHub reports the account is locked for a
+billing issue. Until a run passes, use `npm run check` and `npm audit` before pushing. Once it
+does, set `autoDeployTrigger: checksPass` for both services in `render.yaml`, so a failing
+change never deploys.
+
 1. **Database**: the free plan has no backups and expires. Move to a paid plan.
 2. **Account security**: multi-factor sign-in on GitHub, Render and Resend, and branch
    protection on `main`. These accounts control everything above.
