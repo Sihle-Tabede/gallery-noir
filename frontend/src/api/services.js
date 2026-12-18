@@ -2,21 +2,12 @@ import api, { isApiConfigured, session, toMediaHtml, toMediaUrl } from './client
 import { artworks as catalogueArtworks, products as catalogueProducts } from '../data/catalogue';
 import { journalPosts } from '../data/journal';
 import { site } from '../config/site';
+import { formatPrice } from '../lib/format';
 
 const FALLBACK_ARTWORK_IMAGE = '/media/artworks/portraits/fragmented-gaze.webp';
 const FALLBACK_PRODUCT_IMAGE = '/media/merch/products/portrait-tee-colour-range.webp';
 
 /* ---------------------------------------------------------------- Normalizers */
-
-const formatPrice = (value) => {
-  if (value === null || value === undefined || value === '') return 'Price on request';
-  if (typeof value === 'string' && /^R\s?/.test(value)) return value.replace(/^R\s?/, 'R ');
-
-  const amount = Number(value);
-  return Number.isFinite(amount)
-    ? new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', minimumFractionDigits: 2 }).format(amount)
-    : String(value);
-};
 
 const slugFor = (item, index, prefix) => item.slug || String(item.id ?? `${prefix}-${index + 1}`);
 
@@ -33,7 +24,7 @@ const normalizeArtwork = (artwork, index = 0) => {
     dimensions: artwork.dimensions || 'Dimensions on request',
     status,
     is_available: status === 'available',
-    price: formatPrice(artwork.price),
+    price: status === 'sold' && artwork.price === null ? 'Private collection' : formatPrice(artwork.price),
     year: artwork.year ? String(artwork.year) : '',
     description: artwork.description || '',
   };
@@ -82,12 +73,15 @@ const localJournal = journalPosts.map(normalizeJournalPost).sort(byNewest);
 /* ------------------------------------------------------------------ Catalogue */
 
 // Bundled studio data keeps every public page complete when the API is absent or down.
-const listWithFallback = async (path, fallback, normalize) => {
+// Artworks and editions are managed in the studio admin, so an answer from the API is final:
+// something the studio deleted or hid must not reappear. The journal still falls back when empty.
+const listWithFallback = async (path, fallback, normalize, { fallbackWhenEmpty = false } = {}) => {
   if (!isApiConfigured) return fallback;
   try {
     const { data } = await api.get(path);
     const items = Array.isArray(data) ? data : data?.items;
-    return Array.isArray(items) && items.length ? items.map(normalize) : fallback;
+    if (!Array.isArray(items) || (fallbackWhenEmpty && !items.length)) return fallback;
+    return items.map(normalize);
   } catch {
     return fallback;
   }
@@ -96,12 +90,13 @@ const listWithFallback = async (path, fallback, normalize) => {
 const findLocal = (items, id) =>
   items.find((item) => String(item.id) === String(id) || item.slug === id) || null;
 
-const getOneWithFallback = async (path, fallbackItems, id, normalize) => {
+const getOneWithFallback = async (path, fallbackItems, id, normalize, { fallbackWhenMissing = false } = {}) => {
   if (!isApiConfigured) return findLocal(fallbackItems, id);
   try {
     const { data } = await api.get(`${path}/${encodeURIComponent(id)}`);
     return normalize(data);
-  } catch {
+  } catch (error) {
+    if (error.response?.status === 404 && !fallbackWhenMissing) return null;
     return findLocal(fallbackItems, id);
   }
 };
@@ -116,9 +111,9 @@ export const getProducts = () => listWithFallback('/products', localProducts, no
 export const getProductById = (id) => getOneWithFallback('/products', localProducts, id, normalizeProduct);
 
 export const getJournalPosts = async () =>
-  (await listWithFallback('/blog', localJournal, normalizeJournalPost)).sort(byNewest);
+  (await listWithFallback('/blog', localJournal, normalizeJournalPost, { fallbackWhenEmpty: true })).sort(byNewest);
 
-export const getJournalPost = (id) => getOneWithFallback('/blog', localJournal, id, normalizeJournalPost);
+export const getJournalPost = (id) => getOneWithFallback('/blog', localJournal, id, normalizeJournalPost, { fallbackWhenMissing: true });
 
 /* ---------------------------------------------------------------- Messages */
 
@@ -129,17 +124,17 @@ const openEmailDraft = ({ name, email, subject, message }) => {
   return { delivery: 'email-client' };
 };
 
-export const submitInquiry = async ({ name, email, subject, message }) => {
+export const submitInquiry = async ({ name, email, subject, message }, botCheck) => {
   if (!isApiConfigured) return openEmailDraft({ name, email, subject, message });
-  return (await api.post('/inquiries', { name, email, subject, message })).data;
+  return (await api.post('/inquiries', { name, email, subject, message, ...botCheck })).data;
 };
 
-export const submitContact = async ({ name, email, topic, message }) => {
+export const submitContact = async ({ name, email, topic, message }, botCheck) => {
   if (!isApiConfigured) {
     const subject = topic ? `Gallery Noir: ${topic}` : 'Gallery Noir studio inquiry';
     return openEmailDraft({ name, email, subject, message });
   }
-  return (await api.post('/contacts', { name, email, topic, message })).data;
+  return (await api.post('/contacts', { name, email, topic, message, ...botCheck })).data;
 };
 
 /* --------------------------------------------------------------------- Auth */

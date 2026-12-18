@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, Heart, LogOut, Mail, ShieldCheck, UserRound } from 'lucide-react';
+import { ArrowUpRight, Heart, LayoutDashboard, LogOut, Mail, ShieldCheck, UserRound } from 'lucide-react';
 import { changeEmail, changePassword, updateProfile } from '../api/services';
 import { OtpForm } from '../components/auth/OtpForm';
 import { PasswordField } from '../components/auth/PasswordField';
@@ -115,6 +115,11 @@ export default function AccountPage() {
           </div>
 
           <nav aria-label="Account" className={styles.nav}>
+            {user.role === 'admin' && (
+              <Link to="/admin">
+                <LayoutDashboard className="icon icon--sm" aria-hidden="true" />Studio admin
+              </Link>
+            )}
             {sections.map(({ id, label, icon: Icon }) => (
               <Link key={id} to={`?section=${id}`} aria-current={active === id ? 'page' : undefined}>
                 <Icon className="icon icon--sm" aria-hidden="true" />{label}

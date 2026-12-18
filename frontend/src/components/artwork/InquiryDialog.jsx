@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { submitInquiry } from '../../api/services';
 import { site } from '../../config/site';
 import { errorMessage } from '../../lib/errors';
+import { BotCheck } from '../ui/BotCheck';
 import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
 
 const EMPTY_FORM = { name: '', email: '', message: '' };
@@ -15,6 +16,8 @@ export function InquiryDialog({ itemTitle, itemMeta, triggerLabel = 'Inquire', v
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [botCheck, setBotCheck] = useState({});
+  const [attempt, setAttempt] = useState(0); // every attempt needs a fresh security check
 
   const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
 
@@ -36,7 +39,7 @@ export function InquiryDialog({ itemTitle, itemMeta, triggerLabel = 'Inquire', v
         email: form.email,
         subject: `Inquiry about ${itemTitle}`,
         message: form.message || `I am interested in ${itemTitle}. Please share availability and delivery details.`,
-      });
+      }, botCheck);
       handleOpenChange(false);
       toast.success(result.delivery === 'email-client' ? 'Email draft opened' : 'Inquiry sent', {
         description: result.delivery === 'email-client'
@@ -47,6 +50,8 @@ export function InquiryDialog({ itemTitle, itemMeta, triggerLabel = 'Inquire', v
       setError(errorMessage(requestError, `The studio inbox is unavailable right now. Please email ${site.email}.`));
     } finally {
       setSubmitting(false);
+      setBotCheck({});
+      setAttempt((current) => current + 1);
     }
   };
 
@@ -88,6 +93,7 @@ export function InquiryDialog({ itemTitle, itemMeta, triggerLabel = 'Inquire', v
                 onChange={update('message')}
               />
             </div>
+            <BotCheck key={attempt} onChange={setBotCheck} />
             {error && <p className="form-error" role="alert">{error}</p>}
             <button type="submit" className="button button--primary button--lg button--block" disabled={submitting}>
               {submitting ? 'Sending…' : 'Send inquiry'}

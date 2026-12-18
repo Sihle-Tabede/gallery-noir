@@ -24,12 +24,17 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
 const WishlistPage = lazy(() => import('./pages/WishlistPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
   if (loading) return <LoadingState message="Checking your session…" fullPage />;
   return user ? children : <Navigate to="/login" replace />;
+}
+
+function AdminOnly({ children }) {
+  return useAuth().user.role === 'admin' ? children : <NotFoundPage />;
 }
 
 function AnimatedRoutes() {
@@ -58,6 +63,7 @@ function AnimatedRoutes() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/account" element={<Protected><AccountPage /></Protected>} />
             <Route path="/wishlist" element={<Protected><WishlistPage /></Protected>} />
+            <Route path="/admin" element={<Protected><AdminOnly><AdminPage /></AdminOnly></Protected>} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

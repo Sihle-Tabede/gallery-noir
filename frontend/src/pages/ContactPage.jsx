@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { submitContact } from '../api/services';
 import { site } from '../config/site';
 import { PageHeader } from '../components/layout/PageHeader';
+import { BotCheck } from '../components/ui/BotCheck';
 import { Seo } from '../components/ui/Seo';
 import { errorMessage } from '../lib/errors';
 import styles from './ContactPage.module.css';
@@ -28,6 +29,8 @@ export default function ContactPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [botCheck, setBotCheck] = useState({});
+  const [attempt, setAttempt] = useState(0); // every attempt needs a fresh security check
 
   const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
 
@@ -36,7 +39,7 @@ export default function ContactPage() {
     setSubmitting(true);
     setError('');
     try {
-      const result = await submitContact(form);
+      const result = await submitContact(form, botCheck);
       setForm(EMPTY_FORM);
       toast.success(result.delivery === 'email-client' ? 'Email draft opened' : 'Message sent', {
         description: result.delivery === 'email-client'
@@ -47,6 +50,8 @@ export default function ContactPage() {
       setError(errorMessage(requestError, 'Your message could not be sent. Please try again.'));
     } finally {
       setSubmitting(false);
+      setBotCheck({});
+      setAttempt((current) => current + 1);
     }
   };
 
@@ -121,6 +126,7 @@ export default function ContactPage() {
             />
           </div>
 
+          <BotCheck key={attempt} onChange={setBotCheck} />
           {error && <p className="form-error" role="alert">{error}</p>}
 
           <button type="submit" className="button button--primary button--lg" disabled={submitting}>
