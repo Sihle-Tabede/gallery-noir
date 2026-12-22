@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LuArrowLeft, LuArrowRight, LuCircleCheck, LuLock, LuShoppingBag } from 'react-icons/lu';
 import { createOrder, isOrderable } from '../api/services';
+import { OrderTracker } from '../components/account/OrderTracker';
 import { InquiryDialog } from '../components/artwork/InquiryDialog';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { LoadingState } from '../components/ui/LoadingState';
@@ -249,6 +250,8 @@ function Confirmation({ order }) {
           and {site.artist}’s studio will be in touch within {site.responseTime.toLowerCase().replace('within ', '')} to
           confirm delivery and send payment details.
         </p>
+
+        <OrderTracker order={order} />
 
         <ul className={styles.items}>
           {order.items.map((item) => (

@@ -4,6 +4,7 @@ import { ORDER_STATUS_LABELS } from '../../config/site';
 import { useAdminList } from '../../hooks/useAdminList';
 import { formatDate, formatPrice } from '../../lib/format';
 import { OrderDisclosure, OrderItems } from './OrderItems';
+import { OrderProgressBar } from './OrderTracker';
 import styles from './Orders.module.css';
 
 /** The signed-in customer's order requests, newest first. */
@@ -36,6 +37,7 @@ export function MyOrders() {
                         {ORDER_STATUS_LABELS[order.status] || order.status}
                       </span>
                       <strong>{order.reference}</strong>
+                      <OrderProgressBar status={order.status} />
                       <span className="meta">{formatDate(order.created_at)} · {formatPrice(order.total_amount)}</span>
                     </>
                   )}

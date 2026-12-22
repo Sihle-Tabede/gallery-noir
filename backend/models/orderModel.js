@@ -53,11 +53,23 @@ const getById = async (orderId) => {
         [orderId]
     );
 
+    const historyResult = await db.query(
+        'SELECT status, created_at FROM order_status_history WHERE order_id = $1 ORDER BY created_at ASC, id ASC',
+        [orderId]
+    );
+
     return {
         ...mapOrder(orderResult.rows[0]),
-        items: itemResult.rows.map(mapOrderItem)
+        items: itemResult.rows.map(mapOrderItem),
+        // When each status was reached; empty for orders placed before history was recorded.
+        history: historyResult.rows
     };
 };
+
+const recordStatus = (client, orderId, status) => client.query(
+    'INSERT INTO order_status_history (order_id, status) VALUES ($1, $2)',
+    [orderId, status]
+);
 
 /** A merch option must be one the product offers; a lone option is chosen automatically. */
 const pickOption = (chosen, offered, label, productName) => {
@@ -130,6 +142,7 @@ const createOrder = ({ user_id, shipping_address, notes = null, items }) => (
             [reference, user_id, resolved.total, JSON.stringify(shipping_address), notes, 'pending']
         );
         const orderId = orderResult.rows[0].id;
+        await recordStatus(client, orderId, 'pending');
 
         for (const item of resolved.items) {
             await client.query(
@@ -202,6 +215,7 @@ const updateStatus = (orderId, nextStatus) => (
             'UPDATE orders SET status = $1 WHERE id = $2',
             [nextStatus, orderId]
         );
+        await recordStatus(client, orderId, nextStatus);
         return true;
     })
 );

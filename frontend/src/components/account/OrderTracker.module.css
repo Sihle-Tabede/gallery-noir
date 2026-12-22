@@ -1,0 +1,304 @@
+/* Order tracker: vertical on phones, a horizontal line from 40rem up.
+   Each step draws its own connector to the next, so segments fill one after another. */
+
+.tracker {
+  --node: 2.75rem;
+  --gold: var(--accent);
+  --stop: var(--danger);
+  --track: var(--line-strong);
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 60%),
+    var(--bg-raised);
+}
+
+.cancelled {
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--stop) 10%, transparent), transparent 60%),
+    var(--bg-raised);
+}
+
+.head {
+  display: grid;
+  gap: 0.35rem;
+  animation: rise 500ms var(--ease) both;
+}
+
+.headline {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 1.9rem);
+  line-height: 1.1;
+}
+
+.cancelled .headline {
+  color: var(--stop);
+}
+
+.detail {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------ Steps (vertical) */
+
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--node) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  padding-bottom: 1.4rem;
+  animation: rise 500ms var(--ease) calc(var(--i) * 110ms + 120ms) both;
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+/* Connector to the next step: grey track (::before) and coloured fill (::after). */
+.step:not(:last-child)::before,
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--node) + 0.3rem);
+  bottom: 0.3rem;
+  left: calc(var(--node) / 2 - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.step:not(:last-child)::after {
+  background: var(--gold);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.done:not(:last-child)::after {
+  animation: fill-y 650ms var(--ease) calc(var(--i) * 180ms + 250ms) forwards;
+}
+
+/* The segment leading into a cancellation is red. */
+.cancelled .step:nth-last-child(2)::after {
+  background: var(--stop);
+}
+
+/* ------------------------------------------------------------ Nodes */
+
+.node {
+  position: relative;
+  display: grid;
+  width: var(--node);
+  height: var(--node);
+  place-items: center;
+  border: 1.5px solid var(--track);
+  border-radius: 50%;
+  background: var(--bg-raised);
+  color: var(--text-subtle);
+  transition: background-color 400ms var(--ease), border-color 400ms var(--ease), color 400ms var(--ease);
+}
+
+.icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.done .node {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 16%, var(--bg-raised));
+  color: var(--gold);
+}
+
+.current .node {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--deep);
+  animation: pulse 2.4s var(--ease) 900ms infinite;
+}
+
+.stop .node {
+  border-color: var(--stop);
+  background: var(--stop);
+  color: var(--deep);
+  animation: none;
+}
+
+/* Small tick that pops onto completed steps. */
+.check {
+  position: absolute;
+  right: -0.2rem;
+  bottom: -0.2rem;
+  display: grid;
+  width: 1.15rem;
+  height: 1.15rem;
+  place-items: center;
+  border: 2px solid var(--bg-raised);
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--deep);
+  font-size: 0.6rem;
+  animation: pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 180ms + 450ms) both;
+}
+
+.cancelled .done .node,
+.cancelled .done .check {
+  filter: saturate(0.4);
+}
+
+/* ------------------------------------------------------------ Labels */
+
+.text {
+  display: grid;
+  gap: 0.15rem;
+  min-height: var(--node);
+  align-content: center;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.upcoming .label {
+  color: var(--text-subtle);
+}
+
+.current .label {
+  color: var(--gold);
+}
+
+.stop .label {
+  color: var(--stop);
+}
+
+.when {
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ Horizontal from 40rem */
+
+@media (min-width: 40rem) {
+  .steps {
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  }
+
+  .step {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 0 0.25rem;
+    text-align: center;
+  }
+
+  .step:not(:last-child)::before,
+  .step:not(:last-child)::after {
+    top: calc(var(--node) / 2 - 1px);
+    bottom: auto;
+    left: calc(50% + var(--node) / 2 + 0.35rem);
+    right: calc(-50% + var(--node) / 2 + 0.35rem);
+    width: auto;
+    height: 2px;
+  }
+
+  .step:not(:last-child)::after {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .done:not(:last-child)::after {
+    animation-name: fill-x;
+  }
+
+  .text {
+    min-height: 0;
+    justify-items: center;
+  }
+}
+
+/* ------------------------------------------------------------ Compact bar for list rows */
+
+.mini {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.segment {
+  width: 1.1rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.segmentOn {
+  background: var(--accent);
+  animation: segment 500ms var(--ease) calc(var(--i) * 90ms) both;
+}
+
+.miniCancelled .segment {
+  background: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+/* ------------------------------------------------------------ Motion */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fill-y {
+  to { transform: scaleY(1); }
+}
+
+@keyframes fill-x {
+  to { transform: scaleX(1); }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 45%, transparent); }
+  70% { box-shadow: 0 0 0 0.75rem color-mix(in srgb, var(--gold) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes segment {
+  from { opacity: 0.2; transform: scaleX(0.3); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+/* Without motion everything is shown in its final state. */
+@media (prefers-reduced-motion: reduce) {
+  .head,
+  .step,
+  .check,
+  .segmentOn,
+  .current .node {
+    animation: none;
+  }
+
+  .done:not(:last-child)::after {
+    animation: none;
+    transform: none;
+  }
+}

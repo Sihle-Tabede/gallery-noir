@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { toMediaUrl } from '../../api/client';
 import { errorMessage } from '../../lib/errors';
 import { formatPrice } from '../../lib/format';
+import { OrderTracker } from './OrderTracker';
 import styles from './Orders.module.css';
 
 /**
  * The lines of one order, fetched when first shown. `load(id)` returns the full order;
  * used by both the customer's account and the studio admin.
  */
-export function OrderItems({ orderId, load, children }) {
+export function OrderItems({ orderId, load, audience = 'customer', children }) {
   const [state, setState] = useState({ order: null, error: '' });
 
   useEffect(() => {
@@ -32,6 +33,7 @@ export function OrderItems({ orderId, load, children }) {
 
   return (
     <div className={styles.detail}>
+      <OrderTracker order={order} audience={audience} />
       <ul className={styles.lines}>
         {order.items.map((item) => (
           <li key={item.id}>

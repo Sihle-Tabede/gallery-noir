@@ -40,7 +40,7 @@ export const STATUS_LABELS = {
 export const ORDER_STATUS_LABELS = {
   pending: 'Awaiting confirmation',
   paid: 'Paid',
-  processing: 'Being prepared',
+  processing: 'Being processed',
   shipped: 'Shipped',
   delivered: 'Delivered',
   cancelled: 'Cancelled',

@@ -12,6 +12,7 @@ const expectedTables = [
     'inquiries',
     'media_assets',
     'order_items',
+    'order_status_history',
     'orders',
     'products',
     'seed_history',

@@ -159,7 +159,9 @@ test('PostgreSQL models preserve the GalleryNoir API data contract', async (cont
     assert.equal((await Product.getById(productId)).stock, 3);
     assert.equal((await Artwork.getById(artworkId)).status, 'sold');
 
+    assert.deepEqual(order.history.map((entry) => entry.status), ['pending']);
     assert.equal(await Order.updateStatus(orderId, 'cancelled'), true);
+    assert.deepEqual((await Order.getById(orderId)).history.map((entry) => entry.status), ['pending', 'cancelled']);
     assert.equal((await Product.getById(productId)).stock, 5);
     assert.equal((await Artwork.getById(artworkId)).status, 'available');
 });

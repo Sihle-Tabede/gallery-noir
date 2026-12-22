@@ -93,3 +93,26 @@ test('Brevo carries reply-to, and its 403 is a studio problem, not "opening soon
         });
     });
 });
+
+test('accepted emails are logged with provider and message id, never the address or code', async () => {
+    const logs = [];
+    const saved = { log: console.log, warn: console.warn };
+    console.log = (line) => logs.push(line);
+    console.warn = (line) => logs.push(line);
+    try {
+        await withBrevo(201, async () => {
+            global.fetch = async () => ({ ok: true, status: 201, clone: () => ({ json: async () => ({ messageId: '<abc@smtp-relay.brevo.com>' }) }) });
+            await mail.sendCode('visitor@example.com', '654321', 'register');
+            process.env.EMAIL_FROM = 'Gallery Noir <onboarding@resend.dev>';
+            await mail.sendCode('visitor@example.com', '654321', 'register');
+        });
+    } finally {
+        console.log = saved.log;
+        console.warn = saved.warn;
+    }
+    const accepted = logs.map((line) => JSON.parse(line)).filter((entry) => entry.event === 'email_accepted');
+    assert.deepEqual(accepted[0], { event: 'email_accepted', kind: 'code_register', provider: 'brevo', message_id: '<abc@smtp-relay.brevo.com>' });
+    assert.equal(logs.some((line) => JSON.parse(line).event === 'email_sender_mismatch'), true);
+    assert.equal(logs.join('\n').includes('visitor@example.com'), false);
+    assert.equal(logs.join('\n').includes('654321'), false);
+});

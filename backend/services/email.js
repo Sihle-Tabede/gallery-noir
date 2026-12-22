@@ -31,7 +31,7 @@ const parseSender = (value) => {
 
 // One POST to the provider. Returns the HTTP response; network errors and timeouts throw.
 // `message` uses Resend's field names ({ to, reply_to, subject, text, html }).
-const deliver = (message) => {
+const post = (message) => {
     if (provider() === 'brevo') {
         const { to, reply_to: replyTo, subject, text, html } = message;
         return fetch('https://api.brevo.com/v3/smtp/email', {
@@ -66,7 +66,7 @@ exports.sendCode = async (email, code, purpose) => {
             to: [email],
             subject: 'Your Gallery Noir verification code',
             ...verificationEmail(code, purpose)
-        });
+        }, 'code_' + purpose);
         if (!response.ok) {
             // Only a status is logged, never the provider body, address, key or code.
             console.error(JSON.stringify({ event: 'otp_email_rejected', provider_status: response.status }));
@@ -91,7 +91,7 @@ exports.sendCode = async (email, code, purpose) => {
 exports.sendSecurityAlert = async (email, kind) => {
     if (!isConfigured()) return false;
     try {
-        const response = await deliver({ to: [email], ...securityAlertEmail(kind, env.corsOrigins[0]) });
+        const response = await deliver({ to: [email], ...securityAlertEmail(kind, env.corsOrigins[0]) }, 'security_alert');
         if (!response.ok) console.error(JSON.stringify({ event: 'security_alert_rejected', kind, provider_status: response.status }));
         return response.ok;
     } catch (_error) {
@@ -146,7 +146,7 @@ exports.sendOrderConfirmation = async (order, customer, urls) => {
             to: [customer.email],
             ...(studioEmail && EMAIL_PATTERN.test(studioEmail) ? { reply_to: studioEmail } : {}),
             ...orderConfirmationEmail(order, customer, urls)
-        });
+        }, 'order_confirmation');
         if (!response.ok) {
             console.error(JSON.stringify({ event: 'order_confirmation_rejected', provider_status: response.status }));
             return false;
@@ -156,6 +156,30 @@ exports.sendOrderConfirmation = async (order, customer, urls) => {
         console.error(JSON.stringify({ event: 'order_confirmation_failed' }));
         return false;
     }
+};
+
+/**
+ * Sends through the configured provider and logs each accepted email with the provider and
+ * its message id, so the provider's own logs can be matched. Never logs addresses or codes.
+ */
+const deliver = async (message, kind) => {
+    const sender = parseSender(process.env.EMAIL_FROM).email || '';
+    if (provider() === 'brevo' && /@resend\.dev$/i.test(sender)) {
+        // Brevo only sends from addresses verified with it; Resend's test sender never is.
+        console.warn(JSON.stringify({ event: 'email_sender_mismatch', provider: 'brevo', hint: 'Set EMAIL_FROM to the sender verified in Brevo' }));
+    }
+    const response = await post(message);
+    if (response.ok) {
+        let messageId = null;
+        try {
+            const body = await response.clone().json();
+            messageId = body.messageId || body.id || null;
+        } catch (_error) {
+            // A missing or unreadable body does not change the outcome.
+        }
+        console.log(JSON.stringify({ event: 'email_accepted', kind, provider: provider(), message_id: messageId }));
+    }
+    return response;
 };
 
 async function sendToStudio(kind, replyTo, render) {
@@ -170,7 +194,7 @@ async function sendToStudio(kind, replyTo, render) {
     }
 
     try {
-        const response = await deliver({ to: [studioEmail], reply_to: replyTo, ...render() });
+        const response = await deliver({ to: [studioEmail], reply_to: replyTo, ...render() }, 'studio_' + kind);
         if (!response.ok) {
             console.error(JSON.stringify({ event: 'studio_notification_rejected', kind, provider_status: response.status }));
             return false;
