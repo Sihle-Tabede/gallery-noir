@@ -256,3 +256,70 @@ test('the customer is emailed only when the status actually changes', async () =
         delete require.cache[controllerPath];
     }
 });
+
+/** Load the order controller against stubbed models, optionally with a fresh env. */
+const withOrderController = async ({ models, env = {} }, run) => {
+    const names = Object.keys(models);
+    const paths = names.map((name) => require.resolve(path.join('..', 'models', name)));
+    const envPath = require.resolve(path.join('..', 'config', 'env'));
+    const controllerPath = require.resolve(path.join('..', 'controllers', 'orderController'));
+    const saved = { modules: paths.map((modelPath) => require.cache[modelPath]), env: require.cache[envPath], vars: { ...process.env } };
+    paths.forEach((modelPath, index) => {
+        require.cache[modelPath] = { id: modelPath, filename: modelPath, loaded: true, exports: models[names[index]] };
+    });
+    Object.assign(process.env, env);
+    delete require.cache[envPath];
+    delete require.cache[controllerPath];
+    try {
+        await run(require(controllerPath));
+    } finally {
+        paths.forEach((modelPath, index) => {
+            if (saved.modules[index]) require.cache[modelPath] = saved.modules[index]; else delete require.cache[modelPath];
+        });
+        process.env = saved.vars;
+        if (saved.env) require.cache[envPath] = saved.env; else delete require.cache[envPath];
+        delete require.cache[controllerPath];
+    }
+};
+
+const paidOrder = { ...order, id: 5, user_id: 7, status: 'paid', history: [{ status: 'pending' }, { status: 'paid' }] };
+const statusRequest = (host) => ({ id: 'req-1', params: { id: '5' }, body: { status: 'paid' }, protocol: 'https', get: () => host });
+
+test('A05: order email images come from configuration, never from the Host header', async () => {
+    await withOrderController({
+        models: {
+            orderModel: { updateStatus: async () => 'changed', getById: async () => paidOrder },
+            userModel: { findById: async () => ({ full_name: 'Thandi', email: 'collector@example.com' }) }
+        },
+        env: { PUBLIC_API_URL: 'https://api.gallery.example' }
+    }, async (controller) => {
+        await withProvider({}, async (requests) => {
+            await controller.updateStatus(statusRequest('attacker.example'), { json() {} });
+            assert.equal(requests.length, 1);
+            assert.match(requests[0].body.html, /https:\/\/api\.gallery\.example\/api\/media\//);
+            assert.equal(requests[0].body.html.includes('attacker.example'), false);
+        });
+    });
+});
+
+test('A10: a failed customer lookup never turns a saved status change into an error', async () => {
+    await withOrderController({
+        models: {
+            orderModel: { updateStatus: async () => 'changed', getById: async () => paidOrder },
+            userModel: { findById: async () => { throw new Error('database unavailable'); } }
+        }
+    }, async (controller) => {
+        await withProvider({}, async () => {
+            const res = { json(body) { this.body = body; } };
+            await controller.updateStatus(statusRequest('api.example'), res);
+            assert.equal(res.body.status, 'paid');
+        });
+    });
+});
+
+test('A06: order requests have a rate limit of their own', () => {
+    const { orderLimiter } = require('../middleware/rateLimiters');
+    const router = require('../routes/orderRoutes');
+    const create = router.stack.find((layer) => layer.route?.path === '/' && layer.route.methods.post);
+    assert.ok(create.route.stack.some((layer) => layer.handle === orderLimiter));
+});

@@ -18,4 +18,7 @@ const apiLimiter = createLimiter('api', 500, 'Too many requests. Please try agai
 const authLimiter = createLimiter('auth', 20, 'Too many authentication attempts. Please try again later.');
 const submissionLimiter = createLimiter('submission', 10, 'Too many submissions. Please wait before trying again.');
 
-module.exports = { apiLimiter, authLimiter, submissionLimiter };
+// Each order request sends two emails and reserves stock, so it gets a tighter limit of its own.
+const orderLimiter = createLimiter('order', 5, 'Too many order requests. Please wait a few minutes before trying again.');
+
+module.exports = { apiLimiter, authLimiter, orderLimiter, submissionLimiter };

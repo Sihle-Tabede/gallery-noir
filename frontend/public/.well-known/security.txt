@@ -1,0 +1,5 @@
+# Found a security problem with Gallery Noir? Please tell us privately first.
+Contact: mailto:sihletabede@gmail.com
+Expires: 2027-12-31T23:59:00.000Z
+Preferred-Languages: en
+Canonical: https://gallery-noir.onrender.com/.well-known/security.txt

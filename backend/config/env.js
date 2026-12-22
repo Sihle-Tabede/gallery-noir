@@ -81,6 +81,16 @@ if (isProduction) {
     }
 }
 
+// The API's own public address, used for image links in emails. Render sets RENDER_EXTERNAL_URL
+// itself; PUBLIC_API_URL overrides it (e.g. a custom domain). Never taken from a request's Host header.
+const publicApiUrl = (process.env.PUBLIC_API_URL || process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '');
+if (publicApiUrl && !/^https?:\/\/[^/\s]+$/.test(publicApiUrl)) {
+    throw new Error('PUBLIC_API_URL must be an origin such as https://api.example.com');
+}
+if (isProduction && publicApiUrl && !publicApiUrl.startsWith('https://')) {
+    throw new Error('PUBLIC_API_URL must use HTTPS in production');
+}
+
 const env = Object.freeze({
     nodeEnv: process.env.NODE_ENV || 'development',
     isProduction,
@@ -88,6 +98,7 @@ const env = Object.freeze({
     // Off until payment exists: an unpaid order would mark an original as sold.
     ordersEnabled: readBoolean('ORDERS_ENABLED', false),
     corsOrigins: corsOrigins.length > 0 ? corsOrigins : defaultDevelopmentOrigins,
+    publicApiUrl,
     database: {
         url: process.env.DATABASE_URL || '',
         host: process.env.DB_HOST || '127.0.0.1',

@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         <h2 className="h3">Who processes it for us</h2>
         <ul>
           <li><strong>Render</strong> hosts the site and its database, in Germany.</li>
-          <li><strong>Resend</strong> delivers our emails.</li>
+          <li><strong>Brevo</strong> (or Resend) delivers our emails, including order confirmations and updates.</li>
           <li><strong>Cloudflare</strong> carries the site’s traffic and may check that a form is sent by a person.</li>
           <li><strong>Have I Been Pwned</strong> tells us whether a new password has leaked elsewhere. It receives only a small fragment of a scrambled code, never the password.</li>
         </ul>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         <h2 className="h3">Your rights</h2>
         <p>Under South Africa’s Protection of Personal Information Act (POPIA) you may ask what we hold about you, have it corrected or deleted, and object to its use. Write to {mailto}. If our answer does not satisfy you, you can complain to the <a href="https://inforegulator.org.za" target="_blank" rel="noreferrer">Information Regulator</a>.</p>
 
-        <p className="meta">Last updated: 18 December 2026</p>
+        <p className="meta">Last updated: 23 December 2026</p>
       </div>
     </>
   );

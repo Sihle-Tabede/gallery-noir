@@ -59,11 +59,19 @@ const parseShippingAddress = (value) => {
     return value;
 };
 
-/** Links used in order emails: the site, and this API, which serves the item pictures. */
-const emailUrls = (req) => ({
-    siteUrl: env.corsOrigins[0].replace(/\/+$/, ''),
-    mediaBase: req.protocol + '://' + req.get('host') + '/api'
-});
+/**
+ * Links used in order emails: the site, and this API, which serves the item pictures. Both come
+ * from configuration: a request's Host header is chosen by the sender, so trusting it would let
+ * anyone place their own server's images in the studio's emails. Only local development falls
+ * back to the request.
+ */
+const emailUrls = (req) => {
+    const apiOrigin = env.publicApiUrl || (env.isProduction ? '' : req.protocol + '://' + req.get('host'));
+    return {
+        siteUrl: env.corsOrigins[0].replace(/\/+$/, ''),
+        mediaBase: apiOrigin ? apiOrigin + '/api' : ''
+    };
+};
 
 exports.createOrder = async (req, res) => {
     if (await Order.countPending(req.user.id) >= MAX_PENDING_ORDERS) {
@@ -116,9 +124,14 @@ exports.updateStatus = async (req, res) => {
 
     const order = await Order.getById(id);
     if (result === 'changed') {
-        // Tell the customer, with the tracker. Never throws: the change already stands.
-        const customer = await User.findById(order.user_id);
-        if (customer) await mail.sendOrderStatusUpdate(order, customer, emailUrls(req));
+        // Tell the customer, with the tracker. The change already stands, so a failure here is
+        // logged and never turns a successful update into an error.
+        try {
+            const customer = await User.findById(order.user_id);
+            if (customer) await mail.sendOrderStatusUpdate(order, customer, emailUrls(req));
+        } catch (_error) {
+            console.error(JSON.stringify({ event: 'order_status_email_failed', request_id: req.id }));
+        }
     }
     res.json(order);
 };

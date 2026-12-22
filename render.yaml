@@ -101,8 +101,14 @@ services:
         name: Content-Security-Policy
         value: "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://gallery-noir-api.onrender.com; connect-src 'self' https://gallery-noir-api.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
       - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000; includeSubDomains
+      - path: /*
         name: Permissions-Policy
-        value: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+      - path: /*
+        name: X-Permitted-Cross-Domain-Policies
+        value: none
       - path: /*
         name: Cross-Origin-Opener-Policy
         value: same-origin
