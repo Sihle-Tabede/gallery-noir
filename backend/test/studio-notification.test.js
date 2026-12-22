@@ -97,3 +97,85 @@ test('the contact endpoint saves the message and still answers 201 when the emai
         delete require.cache[controllerPath];
     }
 });
+
+const { orderConfirmationEmail, orderNotificationEmail } = require('../services/orderEmail');
+
+const order = {
+    reference: 'GN-2026-ABCD1234',
+    total_amount: 4860,
+    created_at: '2026-12-22T10:00:00Z',
+    notes: 'Please call <b>first</b>',
+    shipping_address: {
+        full_name: 'Thandi <img src=x>',
+        phone: '0821234567',
+        street: '1 Gallery Lane',
+        city: 'Durban',
+        province: 'KwaZulu-Natal',
+        postal_code: '4001',
+        country: 'South Africa'
+    },
+    items: [
+        { id: 1, artwork_id: 3, product_id: null, quantity: 1, price: 3900, item_name: 'Love Speaks', item_image: '/media/artworks/portraits/love-speaks.webp' },
+        { id: 2, artwork_id: null, product_id: 2, quantity: 2, price: 480, size: 'M', color: 'Ochre', item_name: 'Portrait Colour Range Tee', item_image: '/media/merch/products/portrait-tee-colour-range.webp' }
+    ]
+};
+const urls = { siteUrl: 'https://gallery.example', mediaBase: 'https://api.example/api' };
+
+test('the order email shows every piece with its picture, options and price', () => {
+    const email = orderNotificationEmail(order, { full_name: 'Thandi Collector', email: 'collector@example.com' }, urls);
+    assert.match(email.subject, /^New order GN-2026-ABCD1234 · R 4,860\.00 — Thandi Collector$/);
+    assert.match(email.html, /src="https:\/\/api\.example\/api\/media\/artworks\/portraits\/love-speaks\.webp"/);
+    assert.match(email.html, /src="https:\/\/api\.example\/api\/media\/merch\/products\/portrait-tee-colour-range\.webp"/);
+    assert.match(email.html, /Love Speaks/);
+    assert.match(email.html, /Original · 1 of 1/);
+    assert.match(email.html, /Merch · Ochre · Size M/);
+    assert.match(email.html, /Qty 2 × R 480\.00/);
+    assert.match(email.html, /R 960\.00/);
+    assert.match(email.html, /src="https:\/\/gallery\.example\/apple-touch-icon\.png"/);
+    assert.match(email.html, /href="https:\/\/gallery\.example\/admin\?section=orders"/);
+    assert.match(email.text, /Portrait Colour Range Tee \(Merch · Ochre · Size M\) × 2 — R 960\.00/);
+});
+
+test('the order email escapes customer-supplied text', () => {
+    const email = orderNotificationEmail(order, { full_name: 'Thandi <script>x</script>', email: 'collector@example.com' }, urls);
+    assert.equal(email.html.includes('<script>'), false);
+    assert.equal(email.html.includes('<img src=x>'), false);
+    assert.equal(email.html.includes('<b>first</b>'), false);
+    assert.match(email.html, /&lt;b&gt;first&lt;\/b&gt;/);
+});
+
+test('an order email goes to STUDIO_EMAIL with the customer as reply-to', async () => {
+    await withProvider({}, async (requests) => {
+        const sent = await mail.notifyStudioOfOrder(order, { full_name: 'Thandi', email: 'collector@example.com' }, urls);
+        assert.equal(sent, true);
+        assert.deepEqual(requests[0].body.to, ['studio@example.com']);
+        assert.equal(requests[0].body.reply_to, 'collector@example.com');
+        assert.match(requests[0].body.subject, /^New order GN-2026-ABCD1234/);
+    });
+});
+
+test('the customer confirmation shows their pieces, the reference and next steps', () => {
+    const email = orderConfirmationEmail(order, { full_name: 'Thandi Collector', email: 'collector@example.com' }, urls);
+    assert.equal(email.subject, 'Your Gallery Noir order GN-2026-ABCD1234 is reserved');
+    assert.match(email.html, /Thank you, Thandi\./);
+    assert.match(email.html, /love-speaks\.webp/);
+    assert.match(email.html, /Merch · Ochre · Size M/);
+    assert.match(email.html, /Paid today/);
+    assert.match(email.html, /WHAT HAPPENS NEXT/);
+    assert.match(email.html, /href="https:\/\/gallery\.example\/account\?section=orders"/);
+    assert.equal(email.html.includes('/admin'), false);
+    assert.equal(email.html.includes('<img src=x>'), false);
+    assert.match(email.text, /No payment has been taken/);
+});
+
+test('the customer confirmation goes to the customer with the studio as reply-to', async () => {
+    await withProvider({}, async (requests) => {
+        const sent = await mail.sendOrderConfirmation(order, { full_name: 'Thandi', email: 'collector@example.com' }, urls);
+        assert.equal(sent, true);
+        assert.deepEqual(requests[0].body.to, ['collector@example.com']);
+        assert.equal(requests[0].body.reply_to, 'studio@example.com');
+    });
+    await withProvider({ status: 500 }, async () => {
+        assert.equal(await mail.sendOrderConfirmation(order, { full_name: 'Thandi', email: 'collector@example.com' }, urls), false);
+    });
+});

@@ -3,6 +3,7 @@ const { AppError, badRequest, notFound } = require('../utils/errors');
 const validation = require('../utils/validation');
 const securityEvent = require('../utils/securityLog');
 const mail = require('../services/email');
+const env = require('../config/env');
 
 const statuses = ['pending', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
@@ -57,26 +58,6 @@ const parseShippingAddress = (value) => {
     return value;
 };
 
-const describeOrder = (order, customer) => {
-    const lines = order.items.map((item) => {
-        const options = [item.size, item.color].filter(Boolean).join(', ');
-        return '- ' + item.item_name + (options ? ' (' + options + ')' : '')
-            + ' × ' + item.quantity + ' — R ' + (item.price * item.quantity).toFixed(2);
-    });
-    const address = Object.values(order.shipping_address || {}).filter(Boolean).join(', ');
-    return [
-        'Order request ' + order.reference + ' — total R ' + order.total_amount.toFixed(2),
-        '',
-        ...lines,
-        '',
-        'Deliver to: ' + address,
-        order.notes ? 'Note: ' + order.notes : '',
-        '',
-        'Payment is not taken online yet: confirm availability and send ' + customer.full_name
-            + ' payment details (EFT or a payment link).'
-    ].filter((line, index, all) => line !== '' || all[index - 1] !== '').join('\n');
-};
-
 exports.createOrder = async (req, res) => {
     if (await Order.countPending(req.user.id) >= MAX_PENDING_ORDERS) {
         securityEvent('order_pending_limit', req, { user_id: req.user.id });
@@ -92,14 +73,16 @@ exports.createOrder = async (req, res) => {
     });
 
     const order = await Order.getById(orderId);
-    await mail.notifyStudio({
-        kind: 'order',
-        id: order.reference,
-        name: req.user.full_name,
-        email: req.user.email,
-        subject: 'Order ' + order.reference + ' · R ' + order.total_amount.toFixed(2),
-        message: describeOrder(order, req.user)
-    });
+    const urls = {
+        siteUrl: env.corsOrigins[0].replace(/\/+$/, ''),
+        // Item pictures are served by this API, so the emails link to it directly.
+        mediaBase: req.protocol + '://' + req.get('host') + '/api'
+    };
+    // Neither email throws; the order stands even if delivery fails.
+    await Promise.all([
+        mail.notifyStudioOfOrder(order, req.user, urls),
+        mail.sendOrderConfirmation(order, req.user, urls)
+    ]);
 
     res.status(201).json(order);
 };

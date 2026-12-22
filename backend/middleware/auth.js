@@ -10,7 +10,7 @@ const decodeToken = async (req) => {
     if (!Number.isInteger(decoded.sv)) return null;
     const user=await User.findById(decoded.id);
     if (!user || !user.email_verified_at || user.session_version!==decoded.sv) return null;
-    return {id:user.id,email:user.email,role:user.role};
+    return {id:user.id,email:user.email,role:user.role,full_name:user.full_name};
 };
 const auth=async (req,res,next) => {
     try {

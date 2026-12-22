@@ -2,6 +2,7 @@ const { AppError } = require('../utils/errors');
 const { verificationEmail } = require('./verificationEmail');
 const { studioNotificationEmail } = require('./studioNotificationEmail');
 const { securityAlertEmail } = require('./securityAlertEmail');
+const { orderConfirmationEmail, orderNotificationEmail } = require('./orderEmail');
 const env = require('../config/env');
 
 exports.ACCOUNTS_OPENING_SOON = 'Collector accounts are opening soon. Contact the studio to collect a work in the meantime.';
@@ -77,30 +78,68 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Reply-To. Never throws: the submission is already saved, so a delivery problem must not
  * turn the visitor's request into an error. Returns true when the provider accepted it.
  */
-exports.notifyStudio = async (submission) => {
-    const studioEmail = process.env.STUDIO_EMAIL?.trim();
-    if (!studioEmail || !EMAIL_PATTERN.test(studioEmail) || !isConfigured()) {
-        console.warn(JSON.stringify({ event: 'studio_notification_skipped', kind: submission.kind, reason: 'not_configured' }));
+exports.notifyStudio = (submission) => sendToStudio(submission.kind, submission.email, () => studioNotificationEmail(submission));
+
+/**
+ * Emails a new order request to STUDIO_EMAIL with a picture of every piece ordered,
+ * and the customer as Reply-To. Never throws, for the same reason as notifyStudio.
+ */
+exports.notifyStudioOfOrder = (order, customer, urls) =>
+    sendToStudio('order', customer.email, () => orderNotificationEmail(order, customer, urls));
+
+/**
+ * Sends the customer a branded confirmation of their order request, with replies going to
+ * STUDIO_EMAIL. Never throws: the order is already placed. Returns true when accepted.
+ */
+exports.sendOrderConfirmation = async (order, customer, urls) => {
+    if (!isConfigured() || !EMAIL_PATTERN.test(customer.email || '')) {
+        console.warn(JSON.stringify({ event: 'order_confirmation_skipped', reason: 'not_configured' }));
         return false;
     }
     if (!withinDailyLimit()) {
-        console.warn(JSON.stringify({ event: 'studio_notification_skipped', kind: submission.kind, reason: 'daily_limit' }));
+        console.warn(JSON.stringify({ event: 'order_confirmation_skipped', reason: 'daily_limit' }));
         return false;
     }
 
+    const studioEmail = process.env.STUDIO_EMAIL?.trim();
     try {
         const response = await deliver({
-            to: [studioEmail],
-            reply_to: submission.email,
-            ...studioNotificationEmail(submission)
+            to: [customer.email],
+            ...(studioEmail && EMAIL_PATTERN.test(studioEmail) ? { reply_to: studioEmail } : {}),
+            ...orderConfirmationEmail(order, customer, urls)
         });
         if (!response.ok) {
-            console.error(JSON.stringify({ event: 'studio_notification_rejected', kind: submission.kind, provider_status: response.status }));
+            console.error(JSON.stringify({ event: 'order_confirmation_rejected', provider_status: response.status }));
             return false;
         }
         return true;
     } catch (_error) {
-        console.error(JSON.stringify({ event: 'studio_notification_failed', kind: submission.kind }));
+        console.error(JSON.stringify({ event: 'order_confirmation_failed' }));
         return false;
     }
 };
+
+async function sendToStudio(kind, replyTo, render) {
+    const studioEmail = process.env.STUDIO_EMAIL?.trim();
+    if (!studioEmail || !EMAIL_PATTERN.test(studioEmail) || !isConfigured()) {
+        console.warn(JSON.stringify({ event: 'studio_notification_skipped', kind, reason: 'not_configured' }));
+        return false;
+    }
+    if (!withinDailyLimit()) {
+        console.warn(JSON.stringify({ event: 'studio_notification_skipped', kind, reason: 'daily_limit' }));
+        return false;
+    }
+
+    try {
+        const response = await deliver({ to: [studioEmail], reply_to: replyTo, ...render() });
+        if (!response.ok) {
+            console.error(JSON.stringify({ event: 'studio_notification_rejected', kind, provider_status: response.status }));
+            return false;
+        }
+        return true;
+    } catch (_error) {
+        console.error(JSON.stringify({ event: 'studio_notification_failed', kind }));
+        return false;
+    }
+}
+
