@@ -1,6 +1,6 @@
 const env = require('../config/env');
 
-// Email to the studio for a new contact message or collector inquiry.
+// Email to the studio for a new contact message, collector inquiry or order request.
 // Every visitor-supplied value is escaped for HTML and flattened for the subject line.
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
@@ -21,10 +21,11 @@ const TOPICS = {
 };
 
 exports.studioNotificationEmail = ({ kind, id, name, email, topic, subject, message }) => {
-    const isInquiry = kind === 'inquiry';
+    const isOrder = kind === 'order';
+    const isInquiry = kind === 'inquiry' || isOrder;
     const about = isInquiry ? subject : (TOPICS[topic] || 'General');
-    const label = isInquiry ? 'Collector inquiry' : 'Contact message';
-    const reference = `${isInquiry ? 'Inquiry' : 'Message'} #${id}`;
+    const label = isOrder ? 'Order request' : isInquiry ? 'Collector inquiry' : 'Contact message';
+    const reference = isOrder ? String(id) : `${isInquiry ? 'Inquiry' : 'Message'} #${id}`;
 
     const text = [
         `${label}: ${oneLine(about, 200)}`,

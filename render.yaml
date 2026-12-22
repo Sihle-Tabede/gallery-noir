@@ -63,7 +63,8 @@ services:
         sync: false # comma-separated accounts that may open /admin
       - key: TURNSTILE_SECRET_KEY
         sync: false # optional; set the site's VITE_TURNSTILE_SITE_KEY first
-      # Keep false until payment is integrated: an order marks an original as sold.
+      # true lets the shop take order requests without online payment; each one reserves stock and
+      # marks originals sold until the studio cancels or confirms it (Admin → Orders).
       - key: ORDERS_ENABLED
         value: "false"
 

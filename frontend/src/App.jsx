@@ -4,6 +4,8 @@ import { HelmetProvider } from 'react-helmet-async';
 import { AnimatePresence } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { CartProvider } from './context/CartContext';
+import { CartDrawer } from './components/shop/CartDrawer';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { PageTransition } from './components/layout/PageTransition';
@@ -13,9 +15,9 @@ import { Toaster } from './components/ui/Toaster';
 import HomePage from './pages/HomePage';
 
 const GalleryPage = lazy(() => import('./pages/GalleryPage'));
-const MarketplacePage = lazy(() => import('./pages/MarketplacePage'));
 const ShopPage = lazy(() => import('./pages/ShopPage'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const JournalPage = lazy(() => import('./pages/JournalPage'));
 const JournalPostPage = lazy(() => import('./pages/JournalPostPage'));
@@ -54,9 +56,10 @@ function AnimatedRoutes() {
             <Routes location={location}>
               <Route path="/" element={<HomePage />} />
               <Route path="/gallery" element={<GalleryPage />} />
-              <Route path="/marketplace" element={<MarketplacePage />} />
+              <Route path="/marketplace" element={<Navigate to="/shop?dept=originals" replace />} />
               <Route path="/shop" element={<ShopPage />} />
               <Route path="/shop/:slug" element={<ProductPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/blog" element={<JournalPage />} />
               <Route path="/blog/:slug" element={<JournalPostPage />} />
@@ -83,6 +86,7 @@ export default function App() {
       <HelmetProvider>
         <AuthProvider>
           <WishlistProvider>
+            <CartProvider>
             <div className="app-shell">
               <a href="#main-content" className="skip-link">Skip to content</a>
               <SiteHeader />
@@ -91,7 +95,9 @@ export default function App() {
               </main>
               <SiteFooter />
               <Toaster />
+              <CartDrawer />
             </div>
+            </CartProvider>
           </WishlistProvider>
         </AuthProvider>
       </HelmetProvider>

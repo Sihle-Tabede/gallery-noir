@@ -1,9 +1,13 @@
 const Order = require('../models/orderModel');
-const { badRequest, notFound } = require('../utils/errors');
+const { AppError, badRequest, notFound } = require('../utils/errors');
 const validation = require('../utils/validation');
 const securityEvent = require('../utils/securityLog');
+const mail = require('../services/email');
 
 const statuses = ['pending', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
+
+// Unpaid orders reserve stock and mark originals sold, so one account may hold only a few at once.
+const MAX_PENDING_ORDERS = 3;
 
 const parseItems = (items) => {
     if (!Array.isArray(items) || items.length === 0 || items.length > 20) {
@@ -29,7 +33,10 @@ const parseItems = (items) => {
             artwork_id: hasArtwork
                 ? validation.integer(item.artwork_id, 'Artwork ID', { min: 1 })
                 : null,
-            quantity: validation.integer(item.quantity || 1, 'Quantity', { min: 1, max: 99 })
+            quantity: validation.integer(item.quantity || 1, 'Quantity', { min: 1, max: 99 }),
+            // Merch options; checked against the product's own sizes and colours in the model.
+            size: hasProduct ? validation.optionalString(item.size, 'Size', { max: 40 }) : null,
+            color: hasProduct ? validation.optionalString(item.color, 'Colour', { max: 60 }) : null
         };
     });
 };
@@ -50,14 +57,51 @@ const parseShippingAddress = (value) => {
     return value;
 };
 
+const describeOrder = (order, customer) => {
+    const lines = order.items.map((item) => {
+        const options = [item.size, item.color].filter(Boolean).join(', ');
+        return '- ' + item.item_name + (options ? ' (' + options + ')' : '')
+            + ' × ' + item.quantity + ' — R ' + (item.price * item.quantity).toFixed(2);
+    });
+    const address = Object.values(order.shipping_address || {}).filter(Boolean).join(', ');
+    return [
+        'Order request ' + order.reference + ' — total R ' + order.total_amount.toFixed(2),
+        '',
+        ...lines,
+        '',
+        'Deliver to: ' + address,
+        order.notes ? 'Note: ' + order.notes : '',
+        '',
+        'Payment is not taken online yet: confirm availability and send ' + customer.full_name
+            + ' payment details (EFT or a payment link).'
+    ].filter((line, index, all) => line !== '' || all[index - 1] !== '').join('\n');
+};
+
 exports.createOrder = async (req, res) => {
+    if (await Order.countPending(req.user.id) >= MAX_PENDING_ORDERS) {
+        securityEvent('order_pending_limit', req, { user_id: req.user.id });
+        throw new AppError(429, 'You already have ' + MAX_PENDING_ORDERS
+            + ' orders awaiting confirmation. The studio will be in touch about those first.');
+    }
+
     const orderId = await Order.createOrder({
         user_id: req.user.id,
         shipping_address: parseShippingAddress(req.body.shipping_address),
+        notes: validation.optionalString(req.body.notes, 'Order note', { max: 1000 }),
         items: parseItems(req.body.items)
     });
 
-    res.status(201).json(await Order.getById(orderId));
+    const order = await Order.getById(orderId);
+    await mail.notifyStudio({
+        kind: 'order',
+        id: order.reference,
+        name: req.user.full_name,
+        email: req.user.email,
+        subject: 'Order ' + order.reference + ' · R ' + order.total_amount.toFixed(2),
+        message: describeOrder(order, req.user)
+    });
+
+    res.status(201).json(order);
 };
 
 exports.getMyOrders = async (req, res) => {

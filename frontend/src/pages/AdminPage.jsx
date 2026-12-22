@@ -1,8 +1,9 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { LuBookOpen, LuInbox, LuPalette, LuShirt } from 'react-icons/lu';
+import { LuBookOpen, LuInbox, LuPackage, LuPalette, LuShirt } from 'react-icons/lu';
 import { adminArtworks, adminJournal, adminProducts } from '../api/admin';
 import { CatalogueManager } from '../components/admin/CatalogueManager';
 import { Inbox } from '../components/admin/Inbox';
+import { Orders } from '../components/admin/Orders';
 import { artworkFields, journalFields, productFields } from '../components/admin/fields';
 import { Seo } from '../components/ui/Seo';
 import { formatDate, formatPrice } from '../lib/format';
@@ -11,6 +12,7 @@ import styles from '../components/admin/Admin.module.css';
 const STATUS = { available: 'Available', sold: 'Sold', private: 'Hidden' };
 
 const sections = [
+  { id: 'orders', label: 'Orders', icon: LuPackage, element: <Orders /> },
   { id: 'inbox', label: 'Inbox', icon: LuInbox, element: <Inbox /> },
   {
     id: 'artworks',
@@ -28,7 +30,7 @@ const sections = [
   },
   {
     id: 'editions',
-    label: 'Studio editions',
+    label: 'Merch',
     icon: LuShirt,
     element: (
       <CatalogueManager

@@ -147,7 +147,7 @@ test('PostgreSQL models preserve the GalleryNoir API data contract', async (cont
             country: 'South Africa'
         },
         items: [
-            { product_id: productId, artwork_id: null, quantity: 2 },
+            { product_id: productId, artwork_id: null, quantity: 2, color: 'Ivory' },
             { product_id: null, artwork_id: artworkId, quantity: 1 }
         ]
     });

@@ -26,7 +26,7 @@ const mapOrderItem = (row) => ({
 
 const getByUser = async (userId) => {
     const result = await db.query(
-        'SELECT id, reference, user_id, total_amount, shipping_address, status, created_at, updated_at '
+        'SELECT id, reference, user_id, total_amount, shipping_address, notes, status, created_at, updated_at '
         + 'FROM orders WHERE user_id = $1 ORDER BY created_at DESC',
         [userId]
     );
@@ -35,7 +35,7 @@ const getByUser = async (userId) => {
 
 const getById = async (orderId) => {
     const orderResult = await db.query(
-        'SELECT id, reference, user_id, total_amount, shipping_address, status, created_at, updated_at '
+        'SELECT id, reference, user_id, total_amount, shipping_address, notes, status, created_at, updated_at '
         + 'FROM orders WHERE id = $1 LIMIT 1',
         [orderId]
     );
@@ -43,7 +43,7 @@ const getById = async (orderId) => {
 
     const itemResult = await db.query(
         'SELECT order_items.id, order_items.product_id, order_items.artwork_id, '
-        + 'order_items.quantity, order_items.price, '
+        + 'order_items.quantity, order_items.price, order_items.size, order_items.color, '
         + 'COALESCE(products.name, artworks.title) AS item_name, '
         + 'COALESCE(products.image_url, artworks.image_url) AS item_image '
         + 'FROM order_items '
@@ -59,6 +59,18 @@ const getById = async (orderId) => {
     };
 };
 
+/** A merch option must be one the product offers; a lone option is chosen automatically. */
+const pickOption = (chosen, offered, label, productName) => {
+    const options = Array.isArray(offered) ? offered.map(String) : [];
+    if (options.length === 0) return null;
+    if (!chosen) {
+        if (options.length === 1) return options[0];
+        throw badRequest('Please choose a ' + label + ' for ' + productName);
+    }
+    if (!options.includes(chosen)) throw badRequest(chosen + ' is not an available ' + label + ' for ' + productName);
+    return chosen;
+};
+
 const resolveItems = async (client, items) => {
     const resolved = [];
     let totalCents = 0;
@@ -66,7 +78,7 @@ const resolveItems = async (client, items) => {
     for (const item of items) {
         if (item.product_id) {
             const result = await client.query(
-                'SELECT id, name, price, stock FROM products WHERE id = $1 FOR UPDATE',
+                'SELECT id, name, price, stock, colors, sizes FROM products WHERE id = $1 FOR UPDATE',
                 [item.product_id]
             );
             const product = result.rows[0];
@@ -75,9 +87,12 @@ const resolveItems = async (client, items) => {
                 throw badRequest('Only ' + product.stock + ' units of ' + product.name + ' are available');
             }
 
+            const size = pickOption(item.size, parseJson(product.sizes, []), 'size', product.name);
+            const color = pickOption(item.color, parseJson(product.colors, []), 'colour', product.name);
+
             const unitCents = Math.round(Number(product.price) * 100);
             totalCents += unitCents * item.quantity;
-            resolved.push({ ...item, price: unitCents / 100 });
+            resolved.push({ ...item, size, color, price: unitCents / 100 });
             continue;
         }
 
@@ -103,29 +118,31 @@ const resolveItems = async (client, items) => {
     return { items: resolved, total: totalCents / 100 };
 };
 
-const createOrder = ({ user_id, shipping_address, items }) => (
+const createOrder = ({ user_id, shipping_address, notes = null, items }) => (
     db.withTransaction(async (client) => {
         const resolved = await resolveItems(client, items);
         const reference = 'GN-' + new Date().getFullYear() + '-'
             + crypto.randomBytes(4).toString('hex').toUpperCase();
 
         const orderResult = await client.query(
-            'INSERT INTO orders (reference, user_id, total_amount, shipping_address, status) '
-            + 'VALUES ($1, $2, $3, $4, $5) RETURNING id',
-            [reference, user_id, resolved.total, JSON.stringify(shipping_address), 'pending']
+            'INSERT INTO orders (reference, user_id, total_amount, shipping_address, notes, status) '
+            + 'VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
+            [reference, user_id, resolved.total, JSON.stringify(shipping_address), notes, 'pending']
         );
         const orderId = orderResult.rows[0].id;
 
         for (const item of resolved.items) {
             await client.query(
-                'INSERT INTO order_items (order_id, product_id, artwork_id, quantity, price) '
-                + 'VALUES ($1, $2, $3, $4, $5)',
+                'INSERT INTO order_items (order_id, product_id, artwork_id, quantity, price, size, color) '
+                + 'VALUES ($1, $2, $3, $4, $5, $6, $7)',
                 [
                     orderId,
                     item.product_id,
                     item.artwork_id,
                     item.quantity,
-                    item.price
+                    item.price,
+                    item.size || null,
+                    item.color || null
                 ]
             );
 
@@ -189,14 +206,24 @@ const updateStatus = (orderId, nextStatus) => (
     })
 );
 
+/** Orders still awaiting the studio's confirmation; each one holds stock and originals. */
+const countPending = async (userId) => {
+    const result = await db.query(
+        "SELECT COUNT(*)::INT AS count FROM orders WHERE user_id = $1 AND status = 'pending'",
+        [userId]
+    );
+    return result.rows[0].count;
+};
+
 const Order = {
     getByUser,
+    countPending,
     getById,
 
     getAll: async () => {
         const result = await db.query(
             'SELECT orders.id, orders.reference, orders.user_id, orders.total_amount, '
-            + 'orders.shipping_address, orders.status, orders.created_at, orders.updated_at, '
+            + 'orders.shipping_address, orders.notes, orders.status, orders.created_at, orders.updated_at, '
             + 'users.email AS user_email, users.full_name AS customer_name '
             + 'FROM orders LEFT JOIN users ON orders.user_id = users.id '
             + 'ORDER BY orders.created_at DESC'

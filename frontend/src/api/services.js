@@ -2,7 +2,7 @@ import api, { isApiConfigured, session, toMediaHtml, toMediaUrl } from './client
 import { artworks as catalogueArtworks, products as catalogueProducts } from '../data/catalogue';
 import { journalPosts } from '../data/journal';
 import { site } from '../config/site';
-import { formatPrice } from '../lib/format';
+import { formatPrice, parseAmount } from '../lib/format';
 
 const FALLBACK_ARTWORK_IMAGE = '/media/artworks/portraits/fragmented-gaze.webp';
 const FALLBACK_PRODUCT_IMAGE = '/media/merch/products/portrait-tee-colour-range.webp';
@@ -24,6 +24,8 @@ const normalizeArtwork = (artwork, index = 0) => {
     dimensions: artwork.dimensions || 'Dimensions on request',
     status,
     is_available: status === 'available',
+    // Numeric price for the cart; null when the work is by private inquiry only.
+    amount: status === 'available' ? parseAmount(artwork.price) : null,
     price: status === 'sold' && artwork.price === null ? 'Private collection' : formatPrice(artwork.price),
     year: artwork.year ? String(artwork.year) : '',
     description: artwork.description || '',
@@ -40,6 +42,7 @@ const normalizeProduct = (product, index = 0) => {
     image: toMediaUrl(product.image || product.image_url || FALLBACK_PRODUCT_IMAGE),
     type,
     category: type,
+    amount: parseAmount(product.price),
     price: formatPrice(product.price),
     description: product.description || '',
     colors: Array.isArray(product.colors) ? product.colors : [],
@@ -67,6 +70,9 @@ const normalizeJournalPost = (post, index = 0) => {
 const byNewest = (a, b) => new Date(b.date) - new Date(a.date);
 
 const localArtworks = catalogueArtworks.map(normalizeArtwork);
+
+/** The bundled catalogue, normalized, for instant first paint before the API answers. */
+export const getLocalArtworks = () => localArtworks;
 const localProducts = catalogueProducts.map(normalizeProduct);
 const localJournal = journalPosts.map(normalizeJournalPost).sort(byNewest);
 
@@ -177,3 +183,22 @@ export const logoutUser = async () => {
   }
   session.clear();
 };
+
+/* ------------------------------------------------------------------- Orders */
+
+/** True when a cart line points at a record the studio server can order (a numeric database id). */
+export const isOrderable = (line) => isApiConfigured && /^\d+$/.test(String(line.id));
+
+/** Places a pending order request; the studio confirms it and sends payment details. */
+export const createOrder = async ({ lines, shippingAddress, notes }) =>
+  (await api.post('/orders', {
+    items: lines.map((line) => (line.kind === 'artwork'
+      ? { artwork_id: Number(line.id), quantity: 1 }
+      : { product_id: Number(line.id), quantity: line.quantity, size: line.size || undefined, color: line.color || undefined })),
+    shipping_address: shippingAddress,
+    notes: notes || undefined,
+  })).data;
+
+export const getMyOrders = async () => (isApiConfigured ? (await api.get('/orders/me')).data : []);
+
+export const getOrder = async (id) => (await api.get(`/orders/${id}`)).data;

@@ -276,5 +276,24 @@ test('frontend request and response contracts work through the complete API', as
         assert.equal(myOrders.response.status, 200);
         assert.equal(myOrders.body.length, 1);
         assert.equal(myOrders.body[0].reference, order.body.reference);
+        // The lone colour and size are recorded on the merch line.
+        const tote = order.body.items.find((item) => item.product_id !== null);
+        assert.equal(tote.color, 'Natural canvas');
+        assert.equal(tote.size, 'One size');
+
+        // Unpaid orders hold stock, so an account may keep only three awaiting confirmation.
+        const placeToteOrder = () => requestJson(baseUrl + '/api/orders', {
+            method: 'POST',
+            headers: authorization,
+            body: JSON.stringify({
+                items: [{ product_id: product.rows[0].id, quantity: 1 }],
+                shipping_address: { address: '1 Gallery Lane', city: 'Johannesburg' }
+            })
+        });
+        assert.equal((await placeToteOrder()).response.status, 201);
+        assert.equal((await placeToteOrder()).response.status, 201);
+        const overLimit = await placeToteOrder();
+        assert.equal(overLimit.response.status, 429);
+        assert.match(overLimit.body.message, /awaiting confirmation/);
     });
 });

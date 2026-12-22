@@ -282,3 +282,9 @@ CREATE TABLE IF NOT EXISTS wishlists (
  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY (user_id, slug)
 );
+
+-- Merch options chosen at checkout (size and colour). Additive and repeatable.
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS size VARCHAR(40);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS color VARCHAR(60);
+-- Optional delivery note from the customer.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS notes VARCHAR(1000);

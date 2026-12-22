@@ -34,3 +34,11 @@ export const getInbox = async () => {
 export const setMessageStatus = ({ kind, id }, status) => api.patch(`${INBOX[kind]}/${id}/status`, { status });
 
 export const deleteMessage = ({ kind, id }) => api.delete(`${INBOX[kind]}/${id}`);
+
+/* Order requests placed through the shop. */
+
+export const getOrders = async () => (await api.get('/orders/all')).data;
+
+export const getOrderDetail = async (id) => (await api.get(`/orders/${id}`)).data;
+
+export const setOrderStatus = (id, status) => api.patch(`/orders/${id}/status`, { status });

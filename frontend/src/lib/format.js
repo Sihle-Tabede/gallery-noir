@@ -16,3 +16,16 @@ export const capitalize = (value) => value.charAt(0).toUpperCase() + value.slice
 
 export const pluralize = (count, singular, plural = `${singular}s`) =>
   `${count} ${count === 1 ? singular : plural}`;
+
+/** The numeric Rand amount of a price ("R 4,200.00", 4200 or "4200"), or null when there is none. */
+export const parseAmount = (value) => {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  const digits = String(value ?? '').replace(/[^0-9.]/g, '');
+  if (!digits) return null;
+  const amount = Number(digits);
+  return Number.isFinite(amount) ? amount : null;
+};
+
+/** A same-site path to return to after signing in (`?next=`); anything else falls back. */
+export const safeNextPath = (value, fallback = '/account') =>
+  typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : fallback;

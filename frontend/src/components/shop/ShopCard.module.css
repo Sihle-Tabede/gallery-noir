@@ -1,0 +1,54 @@
+.card {
+  grid-template-rows: auto auto 1fr;
+}
+
+.frame {
+  background: var(--deep);
+}
+
+.wishlist {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+}
+
+.flag {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--overlay);
+  color: var(--overlay-text);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+
+.flagOriginal {
+  color: var(--deep-accent-strong);
+}
+
+.swatches {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+
+.swatches span {
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+/* Sits above the card's stretched link so it stays clickable. */
+.quick {
+  position: relative;
+  z-index: 2;
+  align-self: end;
+}

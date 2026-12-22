@@ -1,6 +1,6 @@
 import { LuMaximize2 } from 'react-icons/lu';
 import { STATUS_LABELS } from '../../config/site';
-import { PaymentDialog } from '../shop/PaymentDialog';
+import { AddArtworkToCart } from '../shop/AddArtworkToCart';
 import { Dialog, DialogContent, DialogTitle } from '../ui/Dialog';
 import { InquiryDialog } from './InquiryDialog';
 import { WishlistButton } from './WishlistButton';
@@ -56,19 +56,13 @@ function ArtworkDetails({ artwork, onViewFullScreen }) {
         </dl>
 
         <div className={styles.actions}>
+          {available && <AddArtworkToCart artwork={artwork} />}
           <InquiryDialog
             itemTitle={artwork.title}
             itemMeta={[artwork.medium, artwork.dimensions, available && artwork.price].filter(Boolean).join(' · ')}
-            triggerLabel={available ? 'Inquire to collect' : 'Ask about similar work'}
-            variant={available ? 'primary' : 'outline'}
+            triggerLabel={available ? 'Ask a question' : 'Ask about similar work'}
+            variant="outline"
           />
-          {available && (
-            <PaymentDialog
-              itemTitle={artwork.title}
-              itemMeta={[artwork.medium, artwork.dimensions, artwork.price].filter(Boolean).join(' · ')}
-              price={artwork.price}
-            />
-          )}
           <WishlistButton slug={artwork.slug} title={artwork.title} variant="inline" />
         </div>
       </div>

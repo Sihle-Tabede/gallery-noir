@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthLayout } from '../components/auth/AuthLayout';
 import { FormAlert } from '../components/auth/FormAlert';
 import { OtpForm } from '../components/auth/OtpForm';
 import { PasswordField } from '../components/auth/PasswordField';
 import { Seo } from '../components/ui/Seo';
+import { safeNextPath } from '../lib/format';
 import { useAuth } from '../context/AuthContext';
 import { authErrorMessage } from '../lib/errors';
 import styles from '../components/auth/Auth.module.css';
@@ -23,6 +24,10 @@ const validate = (form) => {
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // Where to go once signed in, e.g. back to checkout.
+  const returnTo = safeNextPath(searchParams.get('next'));
+  const nextQuery = returnTo === '/account' ? '' : `?next=${encodeURIComponent(returnTo)}`;
   const [form, setForm] = useState(EMPTY_FORM);
   const [challenge, setChallenge] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -61,7 +66,7 @@ export default function RegisterPage() {
       <Seo title="Create an account" description="Create a Gallery Noir collector account." noindex />
       <AuthLayout eyebrow="Join Gallery Noir" title="Stay close to the work." description="Save works to your wishlist and keep your studio correspondence in one place.">
         {challenge ? (
-          <OtpForm challenge={challenge} email={form.email} onResend={resend} onComplete={() => navigate('/account')} onCancel={() => setChallenge(null)} />
+          <OtpForm challenge={challenge} email={form.email} onResend={resend} onComplete={() => navigate(returnTo)} onCancel={() => setChallenge(null)} />
         ) : (
           <form onSubmit={handleSubmit} className="form">
             <div className="form-row">
@@ -109,7 +114,7 @@ export default function RegisterPage() {
               By continuing you accept how we handle your details: <Link to="/privacy">privacy notice</Link>.
             </p>
             <p className={styles.switch}>
-              Already have an account? <Link to="/login">Sign in</Link>
+              Already have an account? <Link to={`/login${nextQuery}`}>Sign in</Link>
             </p>
           </form>
         )}

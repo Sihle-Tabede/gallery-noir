@@ -120,7 +120,7 @@ export default function AboutPage() {
             <Link to="/contact" className="button button--primary button--lg">
               Get in touch <LuArrowRight className="icon icon--sm" aria-hidden="true" />
             </Link>
-            <Link to="/marketplace" className="button button--outline button--lg">View available works</Link>
+            <Link to="/shop?dept=originals" className="button button--outline button--lg">View available works</Link>
           </div>
         </div>
       </section>

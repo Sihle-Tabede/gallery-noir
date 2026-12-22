@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { LuArrowUpRight, LuHeart, LuLayoutDashboard, LuLogOut, LuMail, LuShieldCheck, LuUserRound } from 'react-icons/lu';
+import { LuArrowUpRight, LuHeart, LuLayoutDashboard, LuLogOut, LuMail, LuPackage, LuShieldCheck, LuUserRound } from 'react-icons/lu';
 import { changeEmail, changePassword, updateProfile } from '../api/services';
+import { MyOrders } from '../components/account/MyOrders';
 import { OtpForm } from '../components/auth/OtpForm';
 import { PasswordField } from '../components/auth/PasswordField';
 import { Seo } from '../components/ui/Seo';
@@ -12,6 +13,7 @@ import styles from './AccountPage.module.css';
 
 const sections = [
   { id: 'profile', label: 'Personal details', icon: LuUserRound },
+  { id: 'orders', label: 'My orders', icon: LuPackage },
   { id: 'security', label: 'Password & security', icon: LuShieldCheck },
   { id: 'email', label: 'Email address', icon: LuMail },
   { id: 'collection', label: 'My collection', icon: LuHeart },
@@ -195,6 +197,8 @@ export default function AccountPage() {
               </fieldset>
             </form>
           ))}
+
+          {active === 'orders' && <MyOrders />}
 
           {active === 'collection' && (
             <div className="form">

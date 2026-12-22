@@ -17,16 +17,15 @@ export const site = {
     'Original paintings, drawings and studio editions by South African artist Mncedisi Simelane.',
 };
 
-// Online checkout is not live yet: "Buy now" says payment is coming soon and offers an inquiry.
-// Methods shown as planned; real checkout also needs a provider and the API's ORDERS_ENABLED.
+// Online payment is not live yet: checkout places a pending order request (the API's
+// ORDERS_ENABLED must be true) and the studio sends payment details once it confirms.
 export const payments = {
   methods: ['Card', 'Instant EFT', 'Bank transfer'],
 };
 
 export const primaryNav = [
   { to: '/gallery', label: 'Gallery' },
-  { to: '/marketplace', label: 'Available works' },
-  { to: '/shop', label: 'Editions' },
+  { to: '/shop', label: 'Shop' },
   { to: '/about', label: 'Artist' },
   { to: '/blog', label: 'Journal' },
   { to: '/contact', label: 'Contact' },
@@ -35,4 +34,14 @@ export const primaryNav = [
 export const STATUS_LABELS = {
   available: 'Available',
   sold: 'Collected',
+};
+
+/** Order statuses as the API stores them, worded for customers and the studio. */
+export const ORDER_STATUS_LABELS = {
+  pending: 'Awaiting confirmation',
+  paid: 'Paid',
+  processing: 'Being prepared',
+  shipped: 'Shipped',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
 };

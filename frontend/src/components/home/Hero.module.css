@@ -20,8 +20,10 @@
   display: grid;
   gap: clamp(3rem, 6vw, 4rem);
   align-items: center;
-  padding-block: clamp(3rem, 8vw, 6rem) clamp(3.5rem, 8vw, 6rem);
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 6vw, 4.5rem);
 }
+
+/* ------------------------------------------------------------ Copy */
 
 .copy {
   display: grid;
@@ -29,61 +31,281 @@
   justify-items: start;
 }
 
+.headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.75rem, 8vw, 8.75rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+}
+
+/* Each line is a mask; its text rises into view. */
+.line {
+  display: block;
+  overflow: hidden;
+  padding-block-end: 0.14em;
+  margin-block-end: -0.14em;
+}
+
+.line > span {
+  display: inline-block;
+  animation: rise 1100ms var(--ease) var(--delay, 0ms) both;
+}
+
+.accentWord {
+  position: relative;
+  display: inline-block;
+  color: var(--accent);
+  font-style: italic;
+}
+
+/* Hand-drawn underline that draws itself in after the headline lands. */
+.scribble {
+  position: absolute;
+  left: -0.02em;
+  right: -0.04em;
+  bottom: -0.04em;
+  width: calc(100% + 0.06em);
+  height: 0.16em;
+  overflow: visible;
+}
+
+.scribble path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  /* pathLength="1" on the path makes the dash exactly one stroke long. */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 900ms var(--ease) 1150ms forwards;
+}
+
 .lead {
-  max-width: 34rem;
+  max-width: 32rem;
+}
+
+.reveal {
+  animation: fade-up 900ms var(--ease) var(--delay, 0ms) both;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 1rem 1.75rem;
 }
+
+/* ------------------------------------------------------------ Artwork wall */
 
 .media {
   display: grid;
-  gap: 1rem;
+  gap: 1.1rem;
+  margin: 0;
+  animation: fade-up 900ms var(--ease) 200ms both;
 }
 
-.frame {
+/* A dark "wall" the works hang on: shown whole, never cropped. */
+.wall {
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 4 / 5;
-  max-height: 78svh;
+  border-radius: var(--radius-sm);
+  background:
+    radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--deep-text) 6%, transparent), transparent 70%),
+    var(--deep);
+  animation: wipe 1300ms var(--ease) 150ms both;
 }
 
-.frame img {
-  object-position: center 30%;
+.drift {
+  position: absolute;
+  inset: 0;
 }
 
-.caption {
-  display: flex;
-  justify-content: space-between;
-  color: var(--text-subtle);
+.work {
+  position: absolute;
+  inset: clamp(1.25rem, 4%, 2.5rem);
+  width: calc(100% - 2 * clamp(1.25rem, 4%, 2.5rem));
+  height: calc(100% - 2 * clamp(1.25rem, 4%, 2.5rem));
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(1.04);
+  filter: drop-shadow(0 30px 40px color-mix(in srgb, var(--deep) 70%, transparent));
+  transition: opacity 1400ms var(--ease), transform 7000ms linear;
+}
+
+.workActive {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Gentle parallax where the browser supports scroll-driven animations. */
+@supports (animation-timeline: view()) {
+  .drift {
+    animation: drift linear both;
+    animation-timeline: view();
+    animation-range: exit -10% exit 100%;
+  }
+}
+
+/* ------------------------------------------------------------ Featured card */
+
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.featuredText {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.featuredLabel {
+  color: var(--accent);
   font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
+.featuredTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.15;
+}
+
+.featuredMeta {
+  overflow: hidden;
+  color: var(--text-subtle);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.tick {
+  width: 1.25rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  transition: width 600ms var(--ease), background-color 600ms var(--ease);
+}
+
+.tickActive {
+  width: 2.75rem;
+  background: var(--accent);
+}
+
+/* ------------------------------------------------------------ Disciplines ticker */
+
 .strip {
+  overflow: hidden;
   border-block: 1px solid var(--line);
+}
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+
+.strip:hover .marquee {
+  animation-play-state: paused;
 }
 
 .disciplines {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.75rem 2rem;
-  margin-block: 0;
-  padding-block: 1.35rem;
+  margin: 0;
+  padding: 1.35rem 0;
   list-style: none;
   color: var(--text-muted);
   font-family: var(--font-display);
-  font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
   font-style: italic;
+  white-space: nowrap;
 }
+
+.disciplines li {
+  display: flex;
+  align-items: center;
+}
+
+.disciplines li::after {
+  content: '✦';
+  margin-inline: clamp(1.5rem, 3vw, 2.75rem);
+  color: var(--accent);
+  font-size: 0.55em;
+  font-style: normal;
+}
+
+/* ------------------------------------------------------------ Motion */
+
+@keyframes rise {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes wipe {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(8%); }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift,
+  .marquee {
+    animation: none;
+  }
+
+  .work {
+    transform: none;
+    transition: none;
+  }
+
+  .scribble path {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ------------------------------------------------------------ Layout */
 
 @media (min-width: 60rem) {
   .inner {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: clamp(3rem, 6vw, 6rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(3rem, 5vw, 5rem);
+  }
+
+  .wall {
+    aspect-ratio: auto;
+    height: clamp(30rem, 72svh, 52rem);
   }
 }

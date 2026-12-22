@@ -7,7 +7,7 @@ test('OWASP regressions', async (t) => {
     process.env.NODE_ENV = 'test';
     process.env.BCRYPT_ROUNDS = '10';
     process.env.JWT_SECRET = 'test-only-gallery-noir-jwt-secret-1234567890';
-    delete process.env.ORDERS_ENABLED;
+    process.env.ORDERS_ENABLED = 'false'; // explicit, so a developer's local .env cannot switch ordering on
 
     const { PGlite } = await import('@electric-sql/pglite');
     const database = new PGlite();

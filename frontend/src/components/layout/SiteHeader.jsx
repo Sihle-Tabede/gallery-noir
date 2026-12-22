@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { LuHeart, LuMail, LuMenu, LuUserRound, LuX } from 'react-icons/lu';
+import { LuHeart, LuMail, LuMenu, LuShoppingBag, LuUserRound, LuX } from 'react-icons/lu';
 import { FaInstagram } from 'react-icons/fa6';
 import clsx from 'clsx';
 import { useAuth } from '../../context/AuthContext';
 import { useWishlist } from '../../context/WishlistContext';
+import { useCart } from '../../context/CartContext';
 import { primaryNav, site } from '../../config/site';
 import { padIndex } from '../../lib/format';
 import { Logo } from './Logo';
@@ -14,6 +15,7 @@ export function SiteHeader() {
   const { pathname } = useLocation();
   const { user, loading } = useAuth();
   const { count } = useWishlist();
+  const cart = useCart();
   const [scrolled, setScrolled] = useState(false);
   // The menu remembers the route it was opened on, so navigating closes it.
   const [menuPath, setMenuPath] = useState(null);
@@ -65,6 +67,15 @@ export function SiteHeader() {
               {count > 0 && <span className={styles.count}>{count}</span>}
             </Link>
           )}
+          <button
+            type="button"
+            className={styles.iconLink}
+            onClick={() => cart.setOpen(true)}
+            aria-label={`Cart, ${cart.count} ${cart.count === 1 ? 'item' : 'items'}`}
+          >
+            <LuShoppingBag className="icon" aria-hidden="true" />
+            {cart.count > 0 && <span className={styles.count}>{cart.count}</span>}
+          </button>
           {!loading && (
             <Link to={user ? '/account' : '/login'} className={styles.account}>
               <LuUserRound className="icon icon--sm" aria-hidden="true" />

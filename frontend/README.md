@@ -79,8 +79,8 @@ docs/                   Media manifest
 
 ## Routes
 
-`/` home · `/gallery` archive · `/marketplace` available originals · `/shop` and
-`/shop/:slug` studio editions · `/about` artist · `/blog` and `/blog/:slug` journal ·
+`/` home · `/gallery` archive · `/shop` originals, T-shirts and bags (`/marketplace` redirects
+here) · `/shop/:slug` merch item · `/checkout` cart checkout (order request) · `/about` artist · `/blog` and `/blog/:slug` journal ·
 `/contact` · `/login` · `/register` · `/forgot-password` · `/account` and `/wishlist`
 (signed in).
 
