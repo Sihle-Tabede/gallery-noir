@@ -13,28 +13,59 @@ const SLIDE_MS = 6500;
 
 /**
  * The hero's curated sequence, in order. `artwork` slides use the catalogue entry
- * (live data from the API when it answers); `photo` slides are installation views.
+ * (live data from the API when it answers); other slides are photographs with their own caption.
  */
+// Photo slides share one caption ("Inside the practice"), linking to the artist page.
+const PRACTICE = { label: 'Inside the practice', meta: 'Pongola, KwaZulu-Natal', link: { to: '/about', label: 'The artist' } };
+
 const HERO_SLIDES = [
-  { artwork: 'love-speaks' },
-  { artwork: 'quiet-strength' },
-  { artwork: 'i-am-sad-not-really' },
-  { artwork: 'in-full-colour' },
-  { artwork: 'sunlit-childhood' },
   {
-    title: 'Gallery Installation 04',
-    image: '/media/studio/installations/gallery-installation-04.webp',
-    alt: `Works by ${site.artist} installed in a gallery`,
+    ...PRACTICE,
+    title: 'Above Pongola · Standing',
+    image: '/media/studio/artist/artist-above-pongola-standing.webp',
+    alt: `${site.artist} standing above Pongola`,
   },
   {
-    title: 'Orange Wall Installation',
-    image: '/media/studio/installations/orange-wall-installation.webp',
-    alt: `Works by ${site.artist} hung on an orange gallery wall`,
+    ...PRACTICE,
+    title: 'Above Pongola · Landscape',
+    image: '/media/studio/artist/artist-above-pongola-landscape.webp',
+    alt: `${site.artist} above Pongola, landscape view`,
   },
   {
-    title: 'The Artist · Portrait Wall',
-    image: '/media/studio/installations/gallery-visitor-portrait-wall.webp',
-    alt: `${site.artist} in front of a wall of his portraits`,
+    ...PRACTICE,
+    title: 'Above Pongola · Seated',
+    image: '/media/studio/artist/artist-above-pongola-seated.webp',
+    alt: `${site.artist} seated above Pongola`,
+  },
+  {
+    ...PRACTICE,
+    title: 'Above Pongola · Framed Work',
+    image: '/media/studio/artist/artist-above-pongola-framed-work.webp',
+    alt: `${site.artist} with a framed work above Pongola`,
+  },
+  {
+    ...PRACTICE,
+    title: 'Above Pongola · Portrait',
+    image: '/media/studio/artist/artist-above-pongola-portrait.webp',
+    alt: `${site.artist} above Pongola, portrait view`,
+  },
+  {
+    ...PRACTICE,
+    title: 'Above Pongola · Wide View',
+    image: '/media/studio/artist/artist-above-pongola-wide-view.webp',
+    alt: `${site.artist} above Pongola, wide view`,
+  },
+  {
+    ...PRACTICE,
+    title: 'Above Pongola · Holding Work',
+    image: '/media/studio/artist/artist-above-pongola-holding-work.webp',
+    alt: `${site.artist} holding a work above Pongola`,
+  },
+  {
+    ...PRACTICE,
+    title: 'Framed Work Above Pongola',
+    image: '/media/studio/artist/framed-work-above-pongola.webp',
+    alt: `A framed work by ${site.artist} above Pongola`,
   },
 ];
 
@@ -135,13 +166,13 @@ export function Hero() {
             <figcaption className={styles.featured}>
               <div className={styles.featuredText}>
                 <span className={styles.featuredLabel}>
-                  {!featured.work ? 'In the gallery' : featured.work.is_available ? 'Featured original' : 'From the collection'}
+                  {!featured.work ? (featured.label || 'In the gallery') : featured.work.is_available ? 'Featured original' : 'From the collection'}
                 </span>
                 <span className={styles.featuredTitle}>{featured.title}</span>
                 <span className={styles.featuredMeta}>
                   {featured.work
                     ? `${featured.work.medium}${featured.work.is_available && featured.work.price ? ` · ${featured.work.price}` : ''}`
-                    : 'Installation view'}
+                    : (featured.meta || 'Installation view')}
                 </span>
               </div>
               {featured.work ? (
@@ -149,8 +180,8 @@ export function Hero() {
                   View <LuArrowRight className="icon icon--sm" aria-hidden="true" />
                 </button>
               ) : (
-                <Link to="/gallery" className="link-arrow">
-                  Gallery <LuArrowRight className="icon icon--sm" aria-hidden="true" />
+                <Link to={featured.link?.to || '/gallery'} className="link-arrow">
+                  {featured.link?.label || 'Gallery'} <LuArrowRight className="icon icon--sm" aria-hidden="true" />
                 </Link>
               )}
               {works.length > 1 && (

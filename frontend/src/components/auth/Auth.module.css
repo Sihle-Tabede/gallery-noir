@@ -8,33 +8,45 @@
 .visual {
   position: relative;
   display: none;
+  flex-direction: column;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--deep);
 }
 
-.visual img {
+/* A dark wall the works hang on: each shown whole, never cropped, cross-fading in turn. */
+.wall {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.work {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.85;
+  inset: clamp(2rem, 6%, 4rem);
+  width: calc(100% - 2 * clamp(2rem, 6%, 4rem));
+  height: calc(100% - 2 * clamp(2rem, 6%, 4rem));
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(1.04);
+  filter: drop-shadow(0 30px 40px color-mix(in srgb, var(--deep) 75%, transparent));
+  transition: opacity 1400ms var(--ease), transform 7000ms linear;
+}
+
+.workActive {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .visualCaption {
   --text: var(--overlay-text);
   --text-subtle: var(--deep-muted);
-  color: var(--text);
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1;
+  position: relative;
   display: grid;
   gap: 0.75rem;
-  padding: clamp(2rem, 4vw, 3.5rem);
-  /* Solid panel (no gradient) keeps the caption legible over the photo. */
-  background: color-mix(in srgb, var(--deep) 82%, transparent);
+  padding: clamp(1.75rem, 3vw, 2.75rem) clamp(2rem, 4vw, 3.5rem);
+  border-top: 1px solid color-mix(in srgb, var(--deep-text) 12%, transparent);
+  background: var(--deep-raised);
+  color: var(--text);
 }
 
 .visualBrand {
@@ -55,6 +67,67 @@
   font-size: clamp(1.75rem, 2.6vw, 2.5rem);
   font-style: italic;
   line-height: 1.1;
+}
+
+.nowShowing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--deep-text) 12%, transparent);
+}
+
+.nowShowingText {
+  display: grid;
+  gap: 0.15rem;
+  animation: caption-in 600ms var(--ease) both;
+}
+
+.nowShowingLabel {
+  color: var(--deep-accent);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.nowShowingTitle {
+  color: var(--deep-text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.ticks {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.tick {
+  width: 1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--deep-text) 25%, transparent);
+  transition: width 600ms var(--ease), background-color 600ms var(--ease);
+}
+
+.tickActive {
+  width: 2.25rem;
+  background: var(--deep-accent);
+}
+
+@keyframes caption-in {
+  from { opacity: 0; transform: translateY(0.4rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work {
+    transform: none;
+    transition: none;
+  }
 }
 
 .panel {
@@ -82,7 +155,10 @@
   }
 
   .visual {
-    display: block;
+    display: flex;
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100svh - var(--header-h));
   }
 }
 

@@ -176,6 +176,7 @@ const createOrder = ({ user_id, shipping_address, notes = null, items }) => (
     })
 );
 
+/** Move an order on. Returns false when it does not exist, else 'changed' or 'unchanged'. */
 const updateStatus = (orderId, nextStatus) => (
     db.withTransaction(async (client) => {
         const orderResult = await client.query(
@@ -184,7 +185,7 @@ const updateStatus = (orderId, nextStatus) => (
         );
         const order = orderResult.rows[0];
         if (!order) return false;
-        if (order.status === nextStatus) return true;
+        if (order.status === nextStatus) return 'unchanged';
 
         if (!transitions[order.status]?.includes(nextStatus)) {
             throw badRequest('Order cannot move from ' + order.status + ' to ' + nextStatus);
@@ -216,7 +217,7 @@ const updateStatus = (orderId, nextStatus) => (
             [nextStatus, orderId]
         );
         await recordStatus(client, orderId, nextStatus);
-        return true;
+        return 'changed';
     })
 );
 

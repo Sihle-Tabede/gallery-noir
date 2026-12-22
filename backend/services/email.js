@@ -2,7 +2,7 @@ const { AppError } = require('../utils/errors');
 const { verificationEmail } = require('./verificationEmail');
 const { studioNotificationEmail } = require('./studioNotificationEmail');
 const { securityAlertEmail } = require('./securityAlertEmail');
-const { orderConfirmationEmail, orderNotificationEmail } = require('./orderEmail');
+const { orderConfirmationEmail, orderNotificationEmail, orderStatusEmail } = require('./orderEmail');
 const env = require('../config/env');
 
 exports.ACCOUNTS_OPENING_SOON = 'Collector accounts are opening soon. Contact the studio to collect a work in the meantime.';
@@ -130,13 +130,21 @@ exports.notifyStudioOfOrder = (order, customer, urls) =>
  * Sends the customer a branded confirmation of their order request, with replies going to
  * STUDIO_EMAIL. Never throws: the order is already placed. Returns true when accepted.
  */
-exports.sendOrderConfirmation = async (order, customer, urls) => {
+exports.sendOrderConfirmation = (order, customer, urls) =>
+    sendToCustomer('order_confirmation', customer, () => orderConfirmationEmail(order, customer, urls));
+
+/** The customer's update when the studio moves an order on, with the tracker. Never throws. */
+exports.sendOrderStatusUpdate = (order, customer, urls) =>
+    sendToCustomer('order_status', customer, () => orderStatusEmail(order, customer, urls));
+
+/** An order email to its customer, replies going to STUDIO_EMAIL. Returns true when accepted. */
+const sendToCustomer = async (kind, customer, render) => {
     if (!isConfigured() || !EMAIL_PATTERN.test(customer.email || '')) {
-        console.warn(JSON.stringify({ event: 'order_confirmation_skipped', reason: 'not_configured' }));
+        console.warn(JSON.stringify({ event: kind + '_skipped', reason: 'not_configured' }));
         return false;
     }
     if (!withinDailyLimit()) {
-        console.warn(JSON.stringify({ event: 'order_confirmation_skipped', reason: 'daily_limit' }));
+        console.warn(JSON.stringify({ event: kind + '_skipped', reason: 'daily_limit' }));
         return false;
     }
 
@@ -145,15 +153,15 @@ exports.sendOrderConfirmation = async (order, customer, urls) => {
         const response = await deliver({
             to: [customer.email],
             ...(studioEmail && EMAIL_PATTERN.test(studioEmail) ? { reply_to: studioEmail } : {}),
-            ...orderConfirmationEmail(order, customer, urls)
-        }, 'order_confirmation');
+            ...render()
+        }, kind);
         if (!response.ok) {
-            console.error(JSON.stringify({ event: 'order_confirmation_rejected', provider_status: response.status }));
+            console.error(JSON.stringify({ event: kind + '_rejected', provider_status: response.status }));
             return false;
         }
         return true;
     } catch (_error) {
-        console.error(JSON.stringify({ event: 'order_confirmation_failed' }));
+        console.error(JSON.stringify({ event: kind + '_failed' }));
         return false;
     }
 };

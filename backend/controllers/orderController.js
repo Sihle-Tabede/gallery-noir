@@ -4,6 +4,7 @@ const validation = require('../utils/validation');
 const securityEvent = require('../utils/securityLog');
 const mail = require('../services/email');
 const env = require('../config/env');
+const User = require('../models/userModel');
 
 const statuses = ['pending', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'];
 
@@ -58,6 +59,12 @@ const parseShippingAddress = (value) => {
     return value;
 };
 
+/** Links used in order emails: the site, and this API, which serves the item pictures. */
+const emailUrls = (req) => ({
+    siteUrl: env.corsOrigins[0].replace(/\/+$/, ''),
+    mediaBase: req.protocol + '://' + req.get('host') + '/api'
+});
+
 exports.createOrder = async (req, res) => {
     if (await Order.countPending(req.user.id) >= MAX_PENDING_ORDERS) {
         securityEvent('order_pending_limit', req, { user_id: req.user.id });
@@ -73,11 +80,7 @@ exports.createOrder = async (req, res) => {
     });
 
     const order = await Order.getById(orderId);
-    const urls = {
-        siteUrl: env.corsOrigins[0].replace(/\/+$/, ''),
-        // Item pictures are served by this API, so the emails link to it directly.
-        mediaBase: req.protocol + '://' + req.get('host') + '/api'
-    };
+    const urls = emailUrls(req);
     // Neither email throws; the order stands even if delivery fails.
     await Promise.all([
         mail.notifyStudioOfOrder(order, req.user, urls),
@@ -108,6 +111,14 @@ exports.getAll = async (_req, res) => {
 exports.updateStatus = async (req, res) => {
     const id = validation.integer(req.params.id, 'Order ID', { min: 1 });
     const status = validation.oneOf(req.body.status, 'Status', statuses);
-    if (!(await Order.updateStatus(id, status))) throw notFound('Order not found');
-    res.json(await Order.getById(id));
+    const result = await Order.updateStatus(id, status);
+    if (!result) throw notFound('Order not found');
+
+    const order = await Order.getById(id);
+    if (result === 'changed') {
+        // Tell the customer, with the tracker. Never throws: the change already stands.
+        const customer = await User.findById(order.user_id);
+        if (customer) await mail.sendOrderStatusUpdate(order, customer, emailUrls(req));
+    }
+    res.json(order);
 };

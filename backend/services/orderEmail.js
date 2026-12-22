@@ -1,6 +1,7 @@
 // Branded order emails, showing every piece ordered:
 // - orderNotificationEmail: to the studio when an order request arrives;
-// - orderConfirmationEmail: to the customer, confirming what they ordered and what happens next.
+// - orderConfirmationEmail: to the customer, confirming what they ordered and what happens next;
+// - orderStatusEmail: to the customer whenever the studio moves the order on, with the tracker.
 // Every customer-supplied value is escaped for HTML and flattened for the subject line.
 
 const PALETTE = {
@@ -12,7 +13,8 @@ const PALETTE = {
     muted: '#c6beaf',
     subtle: '#aea798',
     gold: '#d0a45f',
-    goldStrong: '#e2bd7b'
+    goldStrong: '#e2bd7b',
+    stop: '#d9826f'       // cancelled: muted terracotta, readable on the deep card
 };
 
 const SERIF = "Georgia,'Times New Roman',serif";
@@ -113,32 +115,43 @@ const TRACKER_STEPS = [
     ['delivered', 'Delivered']
 ];
 
+/** Furthest normal step an order reached, from its history (a cancelled order stops there). */
+const reachedIndex = (history = []) => Math.max(0, ...history.map(({ status }) => TRACKER_STEPS.findIndex(([key]) => key === status)));
+
 /**
  * The site's order tracker rebuilt for email: tables, borders and solid colours only (no images,
- * SVG or gradients), so it renders in Gmail, Apple Mail and Outlook alike.
+ * SVG or gradients), so it renders in Gmail, Apple Mail and Outlook alike. A cancelled order shows
+ * the steps it reached, then a stop marked "Cancelled".
  */
-const trackerHtml = (status) => {
-    const current = Math.max(0, TRACKER_STEPS.findIndex(([key]) => key === status));
-    const line = (on) => `border-top:2px solid ${on ? PALETTE.gold : PALETTE.line};`;
-    const cells = TRACKER_STEPS.map(([, label], index) => {
+const trackerHtml = (status, history = []) => {
+    const cancelled = status === 'cancelled';
+    const steps = cancelled
+        ? [...TRACKER_STEPS.slice(0, reachedIndex(history) + 1), ['cancelled', 'Cancelled']]
+        : TRACKER_STEPS;
+    const current = cancelled ? steps.length - 1 : Math.max(0, steps.findIndex(([key]) => key === status));
+    const accent = cancelled ? PALETTE.stop : PALETTE.gold;
+    const width = Math.floor(100 / steps.length) + '%';
+    const line = (on, colour = PALETTE.gold) => `border-top:2px solid ${on ? colour : PALETTE.line};`;
+    const cells = steps.map(([key, label], index) => {
         const done = index < current;
         const active = index === current;
+        const stop = key === 'cancelled';
         const circle = active
-            ? `background-color:${PALETTE.gold};border:2px solid ${PALETTE.gold};color:${PALETTE.card};`
+            ? `background-color:${accent};border:2px solid ${accent};color:${PALETTE.card};`
             : done
                 ? `background-color:${PALETTE.raised};border:2px solid ${PALETTE.gold};color:${PALETTE.gold};`
                 : `background-color:${PALETTE.card};border:2px solid ${PALETTE.line};color:${PALETTE.subtle};`;
-        const mark = done ? '&#10003;' : String(index + 1);
+        const mark = stop ? '&#10005;' : done ? '&#10003;' : String(index + 1);
         const leftOn = index > 0 && index <= current;
         const rightOn = index < current;
-        return `<td width="20%" align="center" valign="top" style="padding:0;">
+        return `<td width="${width}" align="center" valign="top" style="padding:0;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="50%" valign="middle" style="font-size:0;line-height:0;">${index === 0 ? '' : `<div style="height:0;${line(leftOn)}"></div>`}</td>
+<td width="50%" valign="middle" style="font-size:0;line-height:0;">${index === 0 ? '' : `<div style="height:0;${line(leftOn, stop ? PALETTE.stop : PALETTE.gold)}"></div>`}</td>
 <td style="padding:0;"><div style="width:30px;height:30px;line-height:30px;border-radius:50%;text-align:center;font-family:${SANS};font-size:13px;font-weight:bold;${circle}">${mark}</div></td>
-<td width="50%" valign="middle" style="font-size:0;line-height:0;">${index === TRACKER_STEPS.length - 1 ? '' : `<div style="height:0;${line(rightOn)}"></div>`}</td>
+<td width="50%" valign="middle" style="font-size:0;line-height:0;">${index === steps.length - 1 ? '' : `<div style="height:0;${line(rightOn, index === current - 1 && cancelled ? PALETTE.stop : PALETTE.gold)}"></div>`}</td>
 </tr></table>
-<div style="padding:8px 2px 0;font-family:${SANS};font-size:11px;line-height:15px;font-weight:bold;color:${active ? PALETTE.goldStrong : done ? PALETTE.text : PALETTE.subtle};">${label}</div>
-<div style="font-family:${SANS};font-size:10px;line-height:14px;color:${PALETTE.subtle};">${active ? 'Now' : done ? 'Done' : ''}</div>
+<div style="padding:8px 2px 0;font-family:${SANS};font-size:11px;line-height:15px;font-weight:bold;color:${active ? (cancelled ? PALETTE.stop : PALETTE.goldStrong) : done ? PALETTE.text : PALETTE.subtle};">${label}</div>
+<div style="font-family:${SANS};font-size:10px;line-height:14px;color:${PALETTE.subtle};">${active ? (cancelled ? 'Stopped' : 'Now') : done ? 'Done' : ''}</div>
 </td>`;
     }).join('');
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${PALETTE.raised};" bgcolor="${PALETTE.raised}"><tr><td style="padding:18px 10px 16px;">
@@ -311,7 +324,7 @@ exports.orderConfirmationEmail = (order, customer, { siteUrl, mediaBase }) => {
         heading: `Thank you, ${escapeHtml(name)}.`,
         intro: `We have received your order request, and your ${info.count === 1 ? 'piece is' : 'pieces are'} now reserved for you. <strong style="color:${PALETTE.text};">No payment has been taken</strong>: the studio will confirm and send payment details first.`,
         preheader: oneLine(`Order ${order.reference} is reserved for you · ${rand(order.total_amount)}`, 140),
-        tracker: trackerHtml(order.status),
+        tracker: trackerHtml(order.status, order.history),
         order,
         mediaBase,
         siteUrl,
@@ -326,6 +339,106 @@ exports.orderConfirmationEmail = (order, customer, { siteUrl, mediaBase }) => {
 
     return {
         subject: `Your Gallery Noir order ${order.reference} is reserved`,
+        text,
+        html
+    };
+};
+
+/* ------------------------------------------------------------------ Status updates */
+
+const STATUS_UPDATES = {
+    paid: {
+        label: 'Payment received',
+        subject: 'is paid and confirmed',
+        heading: 'Payment received, thank you.',
+        intro: () => 'Your payment has been received and your order is confirmed. The studio will now prepare your pieces.'
+    },
+    processing: {
+        label: 'Being processed',
+        subject: 'is being prepared',
+        heading: 'Your order is being prepared.',
+        intro: () => 'The studio is preparing your pieces for the journey. Originals are signed, wrapped and packed with a certificate of authenticity.'
+    },
+    shipped: {
+        label: 'Shipped',
+        subject: 'has shipped',
+        heading: 'Your order is on its way.',
+        intro: () => 'Your pieces have left the studio. Reply to this email if you would like the courier details.'
+    },
+    delivered: {
+        label: 'Delivered',
+        subject: 'has been delivered',
+        heading: 'Your order has arrived.',
+        intro: () => 'Your order is marked as delivered. We hope it brings you joy. If anything is not as expected, reply to this email.'
+    },
+    cancelled: {
+        label: 'Order cancelled',
+        subject: 'has been cancelled',
+        heading: 'Your order has been cancelled.',
+        intro: ({ paid }) => (paid
+            ? 'Your order has been cancelled. <strong style="color:' + PALETTE.text + ';">Any payment you made will be refunded</strong>; the studio will confirm the details with you.'
+            : 'Your order has been cancelled. <strong style="color:' + PALETTE.text + ';">Nothing was charged.</strong>')
+            + ' If this is unexpected, simply reply to this email.'
+    },
+    pending: {
+        label: 'Awaiting confirmation',
+        subject: 'is awaiting confirmation',
+        heading: 'Your order is awaiting confirmation.',
+        intro: () => `The studio will confirm availability and delivery within ${RESPONSE_TIME}.`
+    }
+};
+
+/** The customer's email when the studio moves an order on. Same arguments as orderConfirmationEmail. */
+exports.orderStatusEmail = (order, customer, { siteUrl, mediaBase }) => {
+    const info = prepare(order, customer);
+    const update = STATUS_UPDATES[order.status] || STATUS_UPDATES.pending;
+    const ordersUrl = `${siteUrl}/account?section=orders`;
+    const name = firstName(customer.full_name);
+    const paid = (order.history || []).some(({ status }) => status === 'paid');
+    const latest = (order.history || []).at(-1);
+    const updated = new Date(latest?.created_at || Date.now()).toLocaleString('en-ZA', {
+        timeZone: 'Africa/Johannesburg', dateStyle: 'long', timeStyle: 'short'
+    });
+    const intro = update.intro({ paid });
+    const plain = intro.replace(/<[^>]+>/g, '');
+
+    const text = [
+        `GALLERY NOIR — ${update.label.toUpperCase()}`,
+        '',
+        `Hello ${name},`,
+        '',
+        `Order ${order.reference}: ${update.heading}`,
+        plain,
+        '',
+        ...itemTextLines(order),
+        '',
+        `Order total: ${rand(order.total_amount)}`,
+        `Updated: ${updated}`,
+        '',
+        `Track your order: ${ordersUrl}`,
+        'Questions? Reply to this email to reach the studio.',
+        '',
+        'Gallery Noir will never ask for card details by email.'
+    ].join('\n');
+
+    const html = layout({
+        label: update.label,
+        reference: order.reference,
+        heading: escapeHtml(update.heading),
+        intro: `Hello ${escapeHtml(name)}. ${intro}`,
+        preheader: oneLine(`Order ${order.reference} ${update.subject} · ${rand(order.total_amount)}`, 140),
+        tracker: trackerHtml(order.status, order.history),
+        order,
+        mediaBase,
+        siteUrl,
+        facts: [deliveryFact(info), factRow('Updated', escapeHtml(updated)), factRow('Placed', escapeHtml(info.when))].join(''),
+        message: 'Questions about your order? Simply reply to this email to reach the studio.',
+        button: { url: ordersUrl, label: 'Track my order' },
+        footer: 'Gallery Noir will never ask for card details by email.'
+    });
+
+    return {
+        subject: `Your Gallery Noir order ${order.reference} ${update.subject}`,
         text,
         html
     };

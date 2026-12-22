@@ -99,7 +99,7 @@ test('the contact endpoint saves the message and still answers 201 when the emai
     }
 });
 
-const { orderConfirmationEmail, orderNotificationEmail } = require('../services/orderEmail');
+const { orderConfirmationEmail, orderNotificationEmail, orderStatusEmail } = require('../services/orderEmail');
 
 const order = {
     reference: 'GN-2026-ABCD1234',
@@ -190,4 +190,69 @@ test('the customer confirmation carries an email-safe order tracker; the studio 
     assert.match(confirmation, />Now</);
     assert.equal(/gradient/i.test(confirmation), false);
     assert.equal(orderNotificationEmail(order, customer, urls).html.includes('Being processed'), false);
+});
+
+test('status updates name the new stage, carry the tracker and link to the order', () => {
+    const customer = { full_name: 'Thandi Nkosi', email: 'collector@example.com' };
+    const history = [{ status: 'pending' }, { status: 'paid' }, { status: 'processing' }, { status: 'shipped' }];
+    const email = orderStatusEmail({ ...order, status: 'shipped', history }, customer, urls);
+    assert.match(email.subject, /has shipped$/);
+    assert.equal(/[\r\n]/.test(email.subject), false);
+    assert.match(email.html, /Your order is on its way\./);
+    assert.match(email.html, /Hello Thandi\./);
+    assert.match(email.html, />Now</);
+    assert.match(email.html, /Track my order/);
+    assert.match(email.html, /href="https:\/\/gallery\.example\/account\?section=orders"/);
+    assert.equal(/gradient/i.test(email.html), false);
+    assert.equal(email.html.includes('<img src=x>'), false);
+    assert.match(email.text, /Order .+: Your order is on its way\./);
+});
+
+test('a cancelled order stops the tracker where it was and says whether money comes back', () => {
+    const customer = { full_name: 'Thandi', email: 'collector@example.com' };
+    const unpaid = orderStatusEmail({ ...order, status: 'cancelled', history: [{ status: 'pending' }, { status: 'cancelled' }] }, customer, urls);
+    assert.match(unpaid.subject, /has been cancelled$/);
+    assert.match(unpaid.html, /Nothing was charged/);
+    assert.match(unpaid.html, /&#10005;/);
+    assert.match(unpaid.html, />Stopped</);
+    assert.equal(unpaid.html.includes('Being processed'), false);
+
+    const paid = orderStatusEmail({ ...order, status: 'cancelled', history: [{ status: 'pending' }, { status: 'paid' }, { status: 'cancelled' }] }, customer, urls);
+    assert.match(paid.html, /will be refunded/);
+    assert.match(paid.text, /will be refunded/);
+    assert.equal(paid.html.includes('Being processed'), false);
+    assert.match(paid.html, />Paid</);
+});
+
+test('the customer is emailed only when the status actually changes', async () => {
+    const paths = ['orderModel', 'userModel'].map((name) => require.resolve(path.join('..', 'models', name)));
+    const controllerPath = require.resolve(path.join('..', 'controllers', 'orderController'));
+    const saved = paths.map((modelPath) => require.cache[modelPath]);
+    let result = 'changed';
+    const stub = (modelPath, exports) => { require.cache[modelPath] = { id: modelPath, filename: modelPath, loaded: true, exports }; };
+    stub(paths[0], { updateStatus: async () => result, getById: async () => ({ ...order, user_id: 7, status: 'paid', history: [{ status: 'pending' }, { status: 'paid' }] }) });
+    stub(paths[1], { findById: async (id) => (id === 7 ? { full_name: 'Thandi', email: 'collector@example.com' } : undefined) });
+    delete require.cache[controllerPath];
+
+    try {
+        const controller = require(controllerPath);
+        const req = { params: { id: '5' }, body: { status: 'paid' }, protocol: 'https', get: () => 'api.example' };
+        const res = { json(body) { this.body = body; } };
+        await withProvider({}, async (requests) => {
+            await controller.updateStatus(req, res);
+            assert.equal(res.body.status, 'paid');
+            assert.equal(requests.length, 1);
+            assert.deepEqual(requests[0].body.to, ['collector@example.com']);
+            assert.match(requests[0].body.subject, /is paid and confirmed$/);
+
+            result = 'unchanged';
+            await controller.updateStatus(req, res);
+            assert.equal(requests.length, 1);
+        });
+    } finally {
+        paths.forEach((modelPath, index) => {
+            if (saved[index]) require.cache[modelPath] = saved[index]; else delete require.cache[modelPath];
+        });
+        delete require.cache[controllerPath];
+    }
 });
