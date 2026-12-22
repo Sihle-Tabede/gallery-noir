@@ -3,18 +3,6 @@
   overflow: hidden;
 }
 
-.hero::before {
-  content: '';
-  position: absolute;
-  top: -20%;
-  right: -10%;
-  width: 60vw;
-  height: 60vw;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%);
-  pointer-events: none;
-}
-
 .inner {
   position: relative;
   display: grid;
@@ -112,9 +100,7 @@
   overflow: hidden;
   aspect-ratio: 4 / 5;
   border-radius: var(--radius-sm);
-  background:
-    radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--deep-text) 6%, transparent), transparent 70%),
-    var(--deep);
+  background: var(--deep);
   animation: wipe 1300ms var(--ease) 150ms both;
 }
 

@@ -109,12 +109,13 @@
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   background: var(--swatch);
-  box-shadow: 0 0 0 0 var(--accent);
+  /* Right half in the second colour for two-tone garments. */
+  box-shadow: inset -1.3125rem 0 0 var(--swatch-2);
   transition: box-shadow var(--dur) var(--ease);
 }
 
 .swatch[aria-pressed='true'] {
-  box-shadow: 0 0 0 3px var(--bg-raised), 0 0 0 5px var(--accent);
+  box-shadow: inset -1.3125rem 0 0 var(--swatch-2), 0 0 0 3px var(--bg-raised), 0 0 0 5px var(--accent);
 }
 
 .size {

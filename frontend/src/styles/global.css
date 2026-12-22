@@ -355,19 +355,35 @@ legend {
 
 /* Text link with an animated underline, usually followed by an arrow icon. */
 .link-arrow {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   padding-block: 0.25rem;
-  background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
   font-size: var(--text-sm);
   font-weight: 500;
-  transition: background-size var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition: color var(--dur) var(--ease);
+}
+
+/* Solid 1px underline that retracts on hover. */
+.link-arrow::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: right;
+  transition: transform var(--dur) var(--ease);
 }
 
 .link-arrow:hover {
-  background-size: 0 1px;
   color: var(--accent);
+}
+
+.link-arrow:hover::after {
+  transform: scaleX(0);
 }
 
 .link-arrow svg {

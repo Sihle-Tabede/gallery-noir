@@ -180,3 +180,14 @@ test('the customer confirmation goes to the customer with the studio as reply-to
         assert.equal(await mail.sendOrderConfirmation(order, { full_name: 'Thandi', email: 'collector@example.com' }, urls), false);
     });
 });
+
+test('the customer confirmation carries an email-safe order tracker; the studio copy does not', () => {
+    const customer = { full_name: 'Thandi', email: 'collector@example.com' };
+    const confirmation = orderConfirmationEmail({ ...order, status: 'pending' }, customer, urls).html;
+    for (const label of ['Awaiting confirmation', 'Paid', 'Being processed', 'Shipped', 'Delivered']) {
+        assert.match(confirmation, new RegExp(label));
+    }
+    assert.match(confirmation, />Now</);
+    assert.equal(/gradient/i.test(confirmation), false);
+    assert.equal(orderNotificationEmail(order, customer, urls).html.includes('Being processed'), false);
+});

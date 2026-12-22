@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { LuArrowRight, LuShoppingBag } from 'react-icons/lu';
 import { STATUS_LABELS } from '../../config/site';
 import { productLine, useCart } from '../../context/CartContext';
-import { swatchColour } from '../../lib/swatches';
+import { swatchStyle } from '../../lib/swatches';
 import { WishlistButton } from '../artwork/WishlistButton';
 import { AddArtworkToCart } from './AddArtworkToCart';
 import styles from './ShopCard.module.css';
@@ -65,7 +65,7 @@ export function ShopCard({ item, onOpenArtwork }) {
           </p>
           {swatches.length > 1 && (
             <span className={styles.swatches} aria-hidden="true">
-              {swatches.map((colour) => <span key={colour} title={colour} style={{ '--swatch': swatchColour(colour) }} />)}
+              {swatches.map((colour) => <span key={colour} title={colour} style={swatchStyle(colour)} />)}
             </span>
           )}
         </div>

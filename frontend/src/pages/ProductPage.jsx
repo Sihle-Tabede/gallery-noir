@@ -9,7 +9,7 @@ import { ProductCard } from '../components/shop/ProductCard';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { Dialog, DialogContent, DialogTitle } from '../components/ui/Dialog';
 import { productLine, useCart } from '../context/CartContext';
-import { swatchColour } from '../lib/swatches';
+import { swatchStyle } from '../lib/swatches';
 import { LoadingState } from '../components/ui/LoadingState';
 import { Seo } from '../components/ui/Seo';
 import { useAsync } from '../hooks/useAsync';
@@ -145,7 +145,7 @@ function PurchaseOptions({ product }) {
                 key={option}
                 type="button"
                 className={styles.swatch}
-                style={{ '--swatch': swatchColour(option) }}
+                style={swatchStyle(option)}
                 aria-pressed={color === option}
                 aria-label={option}
                 title={option}

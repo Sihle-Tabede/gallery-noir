@@ -12,15 +12,12 @@
   padding: clamp(1.25rem, 3vw, 1.75rem);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background:
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 60%),
-    var(--bg-raised);
+  background: var(--bg-raised);
 }
 
 .cancelled {
-  background:
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--stop) 10%, transparent), transparent 60%),
-    var(--bg-raised);
+  border-color: color-mix(in srgb, var(--stop) 40%, var(--line));
+  background: color-mix(in srgb, var(--stop) 5%, var(--bg-raised));
 }
 
 .head {

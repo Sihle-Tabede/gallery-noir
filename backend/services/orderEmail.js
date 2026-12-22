@@ -103,8 +103,51 @@ const itemRows = (order, mediaBase) => order.items.map((item) => {
 </tr>`;
 }).join('');
 
+/* ------------------------------------------------------------------ Tracker (email-safe) */
+
+const TRACKER_STEPS = [
+    ['pending', 'Awaiting confirmation'],
+    ['paid', 'Paid'],
+    ['processing', 'Being processed'],
+    ['shipped', 'Shipped'],
+    ['delivered', 'Delivered']
+];
+
+/**
+ * The site's order tracker rebuilt for email: tables, borders and solid colours only (no images,
+ * SVG or gradients), so it renders in Gmail, Apple Mail and Outlook alike.
+ */
+const trackerHtml = (status) => {
+    const current = Math.max(0, TRACKER_STEPS.findIndex(([key]) => key === status));
+    const line = (on) => `border-top:2px solid ${on ? PALETTE.gold : PALETTE.line};`;
+    const cells = TRACKER_STEPS.map(([, label], index) => {
+        const done = index < current;
+        const active = index === current;
+        const circle = active
+            ? `background-color:${PALETTE.gold};border:2px solid ${PALETTE.gold};color:${PALETTE.card};`
+            : done
+                ? `background-color:${PALETTE.raised};border:2px solid ${PALETTE.gold};color:${PALETTE.gold};`
+                : `background-color:${PALETTE.card};border:2px solid ${PALETTE.line};color:${PALETTE.subtle};`;
+        const mark = done ? '&#10003;' : String(index + 1);
+        const leftOn = index > 0 && index <= current;
+        const rightOn = index < current;
+        return `<td width="20%" align="center" valign="top" style="padding:0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td width="50%" valign="middle" style="font-size:0;line-height:0;">${index === 0 ? '' : `<div style="height:0;${line(leftOn)}"></div>`}</td>
+<td style="padding:0;"><div style="width:30px;height:30px;line-height:30px;border-radius:50%;text-align:center;font-family:${SANS};font-size:13px;font-weight:bold;${circle}">${mark}</div></td>
+<td width="50%" valign="middle" style="font-size:0;line-height:0;">${index === TRACKER_STEPS.length - 1 ? '' : `<div style="height:0;${line(rightOn)}"></div>`}</td>
+</tr></table>
+<div style="padding:8px 2px 0;font-family:${SANS};font-size:11px;line-height:15px;font-weight:bold;color:${active ? PALETTE.goldStrong : done ? PALETTE.text : PALETTE.subtle};">${label}</div>
+<div style="font-family:${SANS};font-size:10px;line-height:14px;color:${PALETTE.subtle};">${active ? 'Now' : done ? 'Done' : ''}</div>
+</td>`;
+    }).join('');
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${PALETTE.raised};" bgcolor="${PALETTE.raised}"><tr><td style="padding:18px 10px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table>
+</td></tr></table>`;
+};
+
 /** The shared branded frame: header, intro, pieces, totals, a details panel, a message and a button. */
-const layout = ({ label, reference, heading, intro, preheader, order, mediaBase, siteUrl, totalsExtra = '', facts, message, button, footer }) => `<!doctype html>
+const layout = ({ label, reference, heading, intro, preheader, order, mediaBase, siteUrl, tracker = '', totalsExtra = '', facts, message, button, footer }) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark light"><title>${escapeHtml(label)} ${escapeHtml(reference)}</title></head>
 <body style="margin:0;padding:0;background-color:${PALETTE.page};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
@@ -124,6 +167,7 @@ const layout = ({ label, reference, heading, intro, preheader, order, mediaBase,
 <h1 style="margin:0 0 10px;font-family:${SERIF};font-size:32px;line-height:38px;font-weight:normal;color:${PALETTE.text};">${heading}</h1>
 <p style="margin:0;font-size:15px;line-height:24px;color:${PALETTE.muted};">${intro}</p>
 </td></tr>
+${tracker ? `<tr><td style="padding:20px 28px 4px;">${tracker}</td></tr>` : ''}
 
 <tr><td style="padding:16px 28px 0;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid ${PALETTE.line};">${itemRows(order, mediaBase)}</table>
@@ -267,6 +311,7 @@ exports.orderConfirmationEmail = (order, customer, { siteUrl, mediaBase }) => {
         heading: `Thank you, ${escapeHtml(name)}.`,
         intro: `We have received your order request, and your ${info.count === 1 ? 'piece is' : 'pieces are'} now reserved for you. <strong style="color:${PALETTE.text};">No payment has been taken</strong>: the studio will confirm and send payment details first.`,
         preheader: oneLine(`Order ${order.reference} is reserved for you · ${rand(order.total_amount)}`, 140),
+        tracker: trackerHtml(order.status),
         order,
         mediaBase,
         siteUrl,
