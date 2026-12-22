@@ -4,6 +4,7 @@ import { LuArrowRight, LuCalendarDays, LuMail, LuMapPin } from 'react-icons/lu';
 import { primaryNav, site } from '../../config/site';
 import tabexaLogo from '../../assets/tabexa-technologies.webp';
 import { CollectorListForm } from './CollectorListForm';
+import { Logo } from './Logo';
 import styles from './SiteFooter.module.css';
 
 export function SiteFooter() {
@@ -12,6 +13,10 @@ export function SiteFooter() {
       <div className="container">
         <div className={styles.top}>
           <div className={styles.intro}>
+            <Link to="/" className={styles.brand} aria-label={`${site.name} home`}>
+              <Logo className={styles.brandMark} />
+              <span className={styles.brandName}>{site.name}</span>
+            </Link>
             <p className="h2">
               Art for spaces that expect <em>more.</em>
             </p>

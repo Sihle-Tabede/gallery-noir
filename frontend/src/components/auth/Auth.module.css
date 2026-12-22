@@ -42,6 +42,18 @@
   padding: clamp(2rem, 4vw, 3.5rem);
 }
 
+.visualBrand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.visualMark {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--deep-text);
+}
+
 .visualQuote {
   max-width: 22ch;
   font-family: var(--font-display);

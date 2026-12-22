@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { primaryNav, site } from '../../config/site';
 import { padIndex } from '../../lib/format';
+import { Logo } from './Logo';
 import styles from './SiteHeader.module.css';
 
 export function SiteHeader() {
@@ -44,6 +45,7 @@ export function SiteHeader() {
     <header className={clsx(styles.header, (scrolled || menuOpen) && styles.solid)}>
       <div className={`container ${styles.bar}`}>
         <Link to="/" className={styles.brand} aria-label={`${site.name} home`}>
+          <Logo className={styles.mark} />
           <span className={styles.wordmark}>{site.name}</span>
           <span className={styles.brandMeta}>{site.locationShort}</span>
         </Link>

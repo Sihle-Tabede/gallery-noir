@@ -22,16 +22,30 @@
 
 .brand {
   display: flex;
-  align-items: baseline;
-  gap: 0.85rem;
+  align-items: center;
+  gap: 0.7rem;
   flex: none;
 }
 
+/* Eclipse mark: the crescent follows the text colour, the sun the accent. */
+.mark {
+  width: 1.85rem;
+  height: 1.85rem;
+  flex: none;
+  transition: transform var(--dur) var(--ease);
+}
+
+.brand:hover .mark {
+  transform: rotate(-12deg);
+}
+
 .wordmark {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
 }
 
 .brandMeta {
@@ -220,5 +234,13 @@
   .toggle,
   .mobileMenu {
     display: none;
+  }
+}
+
+/* Smallest phones: keep the spaced wordmark beside the menu buttons. */
+@media (max-width: 24rem) {
+  .wordmark {
+    font-size: 0.8125rem;
+    letter-spacing: 0.2em;
   }
 }
