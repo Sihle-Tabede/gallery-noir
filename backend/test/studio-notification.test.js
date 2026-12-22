@@ -24,6 +24,7 @@ const withProvider = async ({ status = 200, throws = false, studioEmail = 'studi
         return { ok: status < 400, status };
     };
     Object.assign(process.env, { RESEND_API_KEY: 're_test_key', EMAIL_FROM: 'Gallery Noir <onboarding@resend.dev>' });
+    delete process.env.BREVO_API_KEY; // these tests cover Resend; process.env is restored afterwards
     if (studioEmail === null) delete process.env.STUDIO_EMAIL; else process.env.STUDIO_EMAIL = studioEmail;
     console.warn = () => {};
     console.error = () => {};

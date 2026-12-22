@@ -184,6 +184,7 @@ test('A06: studio notifications stop at a daily limit so spam cannot exhaust the
     global.fetch = async () => { sent += 1; return { ok: true, status: 200 }; };
     console.warn = () => {};
     process.env = { ...saved.env, RESEND_API_KEY: 're_test', EMAIL_FROM: 'a@example.com', STUDIO_EMAIL: 'studio@example.com' };
+    delete process.env.BREVO_API_KEY;
     try {
         for (let i = 0; i < 60; i += 1) {
             await mail.notifyStudio({ kind: 'contact', id: i, name: 'A', email: 'b@example.com', topic: 'other', message: 'Hello there' });

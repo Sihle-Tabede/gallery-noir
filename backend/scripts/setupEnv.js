@@ -10,7 +10,7 @@ if (process.env.NODE_ENV === 'production' || process.env.RENDER === 'true') {
         const template = fs.readFileSync(path.join(root, '.env.example'), 'utf8');
         fs.writeFileSync(destination, template.replace('GENERATE_ON_SETUP', crypto.randomBytes(48).toString('hex')), { flag: 'wx', mode: 0o600 });
         console.log('Created backend .env with local URLs and a private JWT secret.');
-        console.log('Open .env and fill DATABASE_URL, RESEND_API_KEY and EMAIL_FROM. Never commit this file.');
+        console.log('Open .env and fill DATABASE_URL, BREVO_API_KEY (or RESEND_API_KEY) and EMAIL_FROM. Never commit this file.');
     } catch (error) {
         if (error.code !== 'EEXIST') throw error;
         console.log('Existing backend .env preserved.');

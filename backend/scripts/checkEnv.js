@@ -17,8 +17,9 @@ try {
         if (!['http:', 'https:'].includes(parsed.protocol) || parsed.origin !== origin) throw new Error('CORS_ORIGINS must contain origins only: no paths, trailing slashes or extra colons.');
     }
     console.log('Database URL, JWT and CORS settings are present and formatted correctly. Connectivity has not been checked.');
-    if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || /replace|your[_-]/i.test(process.env.RESEND_API_KEY + process.env.EMAIL_FROM)) {
-        console.warn('Email OTP is not configured: fill RESEND_API_KEY and EMAIL_FROM before testing signup/sign-in.');
+    const emailKey = process.env.BREVO_API_KEY || process.env.RESEND_API_KEY;
+    if (!emailKey || !process.env.EMAIL_FROM || /replace|your[_-]/i.test(emailKey + process.env.EMAIL_FROM)) {
+        console.warn('Email OTP is not configured: fill BREVO_API_KEY (or RESEND_API_KEY) and EMAIL_FROM before testing signup/sign-in.');
     }
 } catch (error) {
     console.error('Environment setup: ' + error.message);

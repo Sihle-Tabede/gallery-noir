@@ -53,6 +53,8 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 1h
+      - key: BREVO_API_KEY
+        sync: false # email without a domain: sender must be verified in Brevo; used over Resend when set
       - key: RESEND_API_KEY
         sync: false
       - key: EMAIL_FROM

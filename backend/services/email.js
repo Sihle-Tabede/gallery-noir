@@ -7,15 +7,54 @@ const env = require('../config/env');
 
 exports.ACCOUNTS_OPENING_SOON = 'Collector accounts are opening soon. Contact the studio to collect a work in the meantime.';
 
-const isConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+/*
+ * Two providers, chosen by which key is set (Brevo wins when both are):
+ * - Brevo (BREVO_API_KEY): sends from one verified address, e.g. the studio's Gmail, with no
+ *   domain of its own, to any recipient.
+ * - Resend (RESEND_API_KEY): needs a verified domain; its test sender only reaches the account owner.
+ * EMAIL_FROM is the sender either way: "Gallery Noir <address>" or a bare address.
+ */
+const provider = () => {
+    if (process.env.BREVO_API_KEY?.trim()) return 'brevo';
+    if (process.env.RESEND_API_KEY?.trim()) return 'resend';
+    return null;
+};
 
-// One POST to Resend. Returns the HTTP response; network errors and timeouts throw.
-const deliver = (message) => fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    signal: AbortSignal.timeout(10000),
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM, ...message })
-});
+const isConfigured = () => Boolean(provider() && process.env.EMAIL_FROM?.trim());
+
+/** "Gallery Noir <studio@example.com>" → { name, email }; a bare address has no name. */
+const parseSender = (value) => {
+    const text = String(value || '').trim();
+    const match = text.match(/^(.*?)\s*<([^<>\s]+)>$/);
+    return match ? { name: match[1].replace(/^"|"$/g, '').trim() || undefined, email: match[2] } : { email: text };
+};
+
+// One POST to the provider. Returns the HTTP response; network errors and timeouts throw.
+// `message` uses Resend's field names ({ to, reply_to, subject, text, html }).
+const deliver = (message) => {
+    if (provider() === 'brevo') {
+        const { to, reply_to: replyTo, subject, text, html } = message;
+        return fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            signal: AbortSignal.timeout(10000),
+            headers: { 'api-key': process.env.BREVO_API_KEY.trim(), 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+                sender: parseSender(process.env.EMAIL_FROM),
+                to: to.map((email) => ({ email })),
+                ...(replyTo ? { replyTo: { email: replyTo } } : {}),
+                subject,
+                textContent: text,
+                htmlContent: html
+            })
+        });
+    }
+    return fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        signal: AbortSignal.timeout(10000),
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: process.env.EMAIL_FROM, ...message })
+    });
+};
 
 exports.sendCode = async (email, code, purpose) => {
     if (!isConfigured()) {
@@ -33,10 +72,10 @@ exports.sendCode = async (email, code, purpose) => {
             console.error(JSON.stringify({ event: 'otp_email_rejected', provider_status: response.status }));
             // 403: the provider only accepts this recipient once a sending domain is
             // verified (e.g. Resend's test sender). Visitors get a calm, actionable notice.
-            if (response.status === 403) {
+            if (response.status === 403 && provider() === 'resend') {
                 throw new AppError(503, exports.ACCOUNTS_OPENING_SOON, { reason: 'accounts_opening_soon' });
             }
-            const message = [400, 401, 422].includes(response.status)
+            const message = [400, 401, 403, 422].includes(response.status)
                 ? 'Email delivery was rejected. The studio must check its sending API key and verified sender.'
                 : 'The email service is temporarily unavailable or has reached a sending limit. Please try again later.';
             throw new AppError(503, message);

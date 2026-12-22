@@ -13,14 +13,22 @@ A push to `main` redeploys only the app whose files changed (`buildFilter`). Ima
 
 ## Before you start
 
-1. **Email**: sign-up, sign-in and password recovery send a code by email through
-   [Resend](https://resend.com). Verify a domain you own there, create an API key and choose a
-   sender such as `Gallery Noir <studio@your-domain.com>`. Without this the site works for
-   browsing and forms, but nobody can create an account or sign in.
-   Until a domain is verified you can use the test sender `Gallery Noir <onboarding@resend.dev>`:
-   codes then reach only the Resend account's own email, and everyone else sees
-   "Collector accounts are opening soon" with a link to the contact page. Verifying a domain and
-   switching `EMAIL_FROM` opens accounts to everyone, with no code change.
+1. **Email**: sign-up, sign-in, password recovery and order emails are sent by one of two
+   providers. Without either, the site works for browsing and forms, but nobody can create an
+   account or sign in.
+   - **Brevo, no domain needed** (used whenever `BREVO_API_KEY` is set). At
+     [brevo.com](https://www.brevo.com) create a free account (300 emails a day), then
+     *Senders, domains & dedicated IPs* → **Senders** → add the studio's address (e.g. a Gmail
+     address) and click the link Brevo emails to it. Under *SMTP & API* → **API keys** create a
+     key, and under *Security* → **Authorised IPs** turn the IP restriction **off** (Render's
+     addresses change). Set `BREVO_API_KEY` to the key and `EMAIL_FROM` to
+     `Gallery Noir <the-verified-address>`. Every customer can then register. Mail sent "from"
+     a Gmail address by another service is more likely to land in spam, so tell customers to
+     check their spam folder for the code; a domain of your own fixes this later.
+   - **Resend, with your own domain**: verify the domain at [Resend](https://resend.com), create
+     an API key and use a sender such as `Gallery Noir <studio@your-domain.com>`. Its test
+     sender `onboarding@resend.dev` only reaches the Resend account's own email; everyone else
+     sees "Collector accounts are opening soon".
 2. **Free database limits**: Render allows one free database per workspace, and it
    **expires 30 days after creation** (14-day grace period, then deleted with its data). Delete
    an old expired `gallery-noir-db` first if it still exists. For a live site, upgrade the
@@ -36,7 +44,8 @@ A push to `main` redeploys only the app whose files changed (`buildFilter`). Ima
    | --- | --- |
    | `CORS_ORIGINS` (api) | `https://gallery-noir.onrender.com` |
    | `VITE_API_URL` (site) | `https://gallery-noir-api.onrender.com/api` |
-   | `RESEND_API_KEY` (api) | your Resend key |
+   | `BREVO_API_KEY` (api) | your Brevo key (or leave empty and use Resend) |
+   | `RESEND_API_KEY` (api) | your Resend key, if you use Resend |
    | `EMAIL_FROM` (api) | your verified sender |
    | `STUDIO_EMAIL` (api) | the inbox that should receive contact messages and inquiries |
    | `ADMIN_EMAILS` (api) | who may open `/admin`; see [The studio admin](#the-studio-admin) |
