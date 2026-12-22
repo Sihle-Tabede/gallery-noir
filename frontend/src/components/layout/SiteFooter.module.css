@@ -174,34 +174,63 @@
   transform: translateX(3px);
 }
 
-/* Oversized wordmark: the brand signs off the page edge to edge. */
-.wordmark {
+/* Sign-off line: wordmark, a hairline, and the studio's place. Muted until hovered. */
+.signoff {
   display: flex;
   align-items: center;
-  gap: clamp(0.75rem, 2vw, 1.5rem);
-  margin-top: clamp(3.5rem, 8vw, 6rem);
-  color: var(--text);
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+.wordmark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
   font-family: var(--font-display);
-  font-size: clamp(3rem, 15vw, 13.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.875rem, 3.6vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   transition: color var(--dur) var(--ease);
 }
 
 .wordmark:hover {
-  color: var(--accent-strong);
+  color: var(--text);
 }
 
 .wordmarkLogo {
-  width: 0.7em;
-  height: 0.7em;
+  width: 0.8em;
+  height: 0.8em;
   flex: none;
   transition: transform 600ms var(--ease);
 }
 
 .wordmark:hover .wordmarkLogo {
   transform: rotate(-14deg);
+}
+
+.signoffRule {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.signoffPlace {
+  flex: none;
+  color: var(--text-subtle);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* On narrow screens the place drops away; the wordmark and hairline remain. */
+@media (max-width: 36rem) {
+  .signoffPlace {
+    display: none;
+  }
 }
 
 .toTop {
@@ -223,13 +252,12 @@
 
 .bottom {
   display: flex;
-  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  margin-top: clamp(1.25rem, 3vw, 2rem);
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 1.25rem 2rem;
   padding-block: 1.75rem;
-  border-top: 1px solid var(--line);
   color: var(--text-subtle);
   font-size: var(--text-xs);
 }

@@ -239,7 +239,10 @@ const Order = {
         const result = await db.query(
             'SELECT orders.id, orders.reference, orders.user_id, orders.total_amount, '
             + 'orders.shipping_address, orders.notes, orders.status, orders.created_at, orders.updated_at, '
-            + 'users.email AS user_email, users.full_name AS customer_name '
+            + 'users.email AS user_email, users.full_name AS customer_name, '
+            // When the studio marked it paid (first time), so sales are counted by payment date.
+            + "(SELECT MIN(history.created_at) FROM order_status_history history "
+            + "WHERE history.order_id = orders.id AND history.status = 'paid') AS paid_at "
             + 'FROM orders LEFT JOIN users ON orders.user_id = users.id '
             + 'ORDER BY orders.created_at DESC'
         );

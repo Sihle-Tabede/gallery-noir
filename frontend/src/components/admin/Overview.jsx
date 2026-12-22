@@ -61,7 +61,8 @@ export function Overview() {
 
   const pending = orders.filter((order) => order.status === 'pending');
   const toFulfil = orders.filter((order) => TO_FULFIL.has(order.status));
-  const sales = orders.filter((order) => SOLD.has(order.status) && thisMonth(order.created_at));
+  // Counted by payment date. Orders paid before status history was recorded have none, so they fall back to the order date.
+  const sales = orders.filter((order) => SOLD.has(order.status) && thisMonth(order.paid_at || order.created_at));
   const salesTotal = sales.reduce((sum, order) => sum + Number(order.total_amount), 0);
   const unread = inbox.filter((message) => message.status === 'new');
 
@@ -80,7 +81,7 @@ export function Overview() {
         <Stat icon={LuPackageOpen} label="To fulfil" value={toFulfil.length}
           detail="Paid or being processed" to="?section=orders" />
         <Stat icon={LuBanknote} label={`Sales in ${month}`} value={formatPrice(salesTotal)}
-          detail={`${sales.length} paid ${sales.length === 1 ? 'order' : 'orders'}`} to="?section=orders" />
+          detail={`${sales.length} ${sales.length === 1 ? 'order' : 'orders'} paid this month`} to="?section=orders" />
         <Stat icon={LuInbox} label="New messages" value={unread.length}
           detail={`${inbox.length} in the inbox`} to="?section=inbox" />
       </div>

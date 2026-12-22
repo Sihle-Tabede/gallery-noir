@@ -101,10 +101,15 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <Link to="/" className={styles.wordmark} aria-label={`${site.name} home`}>
-          <Logo className={styles.wordmarkLogo} />
-          <span aria-hidden="true">{site.name}</span>
-        </Link>
+        {/* A quiet sign-off: present on every page, never louder than the content above it. */}
+        <div className={styles.signoff}>
+          <Link to="/" className={styles.wordmark} aria-label={`${site.name} home`}>
+            <Logo className={styles.wordmarkLogo} />
+            <span aria-hidden="true">{site.name}</span>
+          </Link>
+          <span className={styles.signoffRule} aria-hidden="true" />
+          <span className={styles.signoffPlace}>{site.location}</span>
+        </div>
 
         <div className={styles.bottom}>
           <p>© {new Date().getFullYear()} {site.name} · {site.artist} · Worldwide collector support</p>
