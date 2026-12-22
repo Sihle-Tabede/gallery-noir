@@ -930,6 +930,22 @@ select.form-field option {
   line-height: 1.05;
 }
 
+/* Payment "coming soon" dialog */
+
+.payment-methods {
+  display: grid;
+  gap: 0.4rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.form-hint:has(.icon) {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 /* ---------------------------------------------------------------- Utility */
 
 .sr-only {

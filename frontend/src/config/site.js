@@ -17,6 +17,12 @@ export const site = {
     'Original paintings, drawings and studio editions by South African artist Mncedisi Simelane.',
 };
 
+// Online checkout is not live yet: "Buy now" says payment is coming soon and offers an inquiry.
+// Methods shown as planned; real checkout also needs a provider and the API's ORDERS_ENABLED.
+export const payments = {
+  methods: ['Card', 'Instant EFT', 'Bank transfer'],
+};
+
 export const primaryNav = [
   { to: '/gallery', label: 'Gallery' },
   { to: '/marketplace', label: 'Available works' },
