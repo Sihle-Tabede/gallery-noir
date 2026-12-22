@@ -1,4 +1,5 @@
 const express = require('express');
+const env = require('../config/env');
 
 const db = require('../config/db');
 const authRoutes = require('./authRoutes');
@@ -16,6 +17,8 @@ router.get('/health', (_req, res) => {
     res.json({
         status: 'ok',
         service: 'gallery-noir-api',
+        // Public on purpose: lets the studio check the live setting without reading logs.
+        ordering: env.ordersEnabled ? 'open' : 'closed',
         timestamp: new Date().toISOString()
     });
 });

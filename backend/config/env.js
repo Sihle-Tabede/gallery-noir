@@ -18,8 +18,9 @@ const readInteger = (name, fallback, minimum, maximum) => {
 };
 
 const readBoolean = (name, fallback = false) => {
-    const raw = process.env[name];
-    if (raw === undefined) return fallback;
+    // Tolerates stray spaces and capitals from dashboards ("True", " true").
+    const raw = process.env[name]?.trim().toLowerCase();
+    if (raw === undefined || raw === '') return fallback;
     if (raw === 'true') return true;
     if (raw === 'false') return false;
     throw new Error(name + ' must be either true or false');
