@@ -56,9 +56,7 @@ export function SiteFooter() {
           <p>© {new Date().getFullYear()} {site.name} · {site.artist} · Worldwide collector support · <Link to="/privacy">Privacy</Link></p>
           <p className={styles.credit}>
             <span>Developed by</span>
-            <span className={styles.creditBadge}>
-              <img src={tabexaLogo} alt="TABEXA Technologies" width="400" height="217" loading="lazy" decoding="async" />
-            </span>
+            <img className={styles.creditLogo} src={tabexaLogo} alt="TABEXA Technologies" width="400" height="217" loading="lazy" decoding="async" />
           </p>
         </div>
       </div>

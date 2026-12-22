@@ -37,16 +37,17 @@ export function WishlistProvider({ children }) {
   const wishlist = owned ? state.items : [];
   const loading = Boolean(user) && !owned;
 
+  /** Resolves to true when saved, false when removed, null when nothing changed. */
   const toggle = async (slug) => {
     if (!user) {
       toast('Sign in to save works to your wishlist.', {
         action: { label: 'Sign in', onClick: () => navigate('/login') },
       });
-      return;
+      return null;
     }
 
     const key = `${user.id}:${slug}`;
-    if (loading || pending.current.has(key)) return;
+    if (loading || pending.current.has(key)) return null;
     pending.current.add(key);
 
     const saved = wishlist.includes(slug);
@@ -57,8 +58,10 @@ export function WishlistProvider({ children }) {
         items: saved ? current.items.filter((item) => item !== slug) : [...new Set([...current.items, slug])],
       });
       toast.success(saved ? 'Removed from your wishlist' : 'Saved to your wishlist');
+      return !saved;
     } catch (error) {
       toast.error(errorMessage(error, 'Your wishlist could not be updated.'));
+      return null;
     } finally {
       pending.current.delete(key);
     }
