@@ -1,50 +1,101 @@
 .footer {
-  padding-top: clamp(4rem, 9vw, 7rem);
+  padding-top: clamp(3.5rem, 8vw, 6rem);
   border-top: 1px solid var(--line);
   background: var(--bg-raised);
+  overflow: hidden;
 }
+
+/* ------------------------------------------------ Studio wall (mini gallery) */
+
+.wall {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: clamp(3.5rem, 8vw, 5.5rem);
+}
+
+.wallHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.wallGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wallItem {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--deep);
+}
+
+.wallItem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--ease), opacity var(--dur) var(--ease);
+}
+
+/* Solid title band (no gradient) that rises on hover or focus. */
+.wallTitle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0.6rem 0.75rem;
+  background: color-mix(in srgb, var(--deep) 86%, transparent);
+  color: var(--deep-text);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: 1.2;
+  transform: translateY(101%);
+  transition: transform var(--dur) var(--ease);
+}
+
+.wallItem:hover img,
+.wallItem:focus-visible img {
+  transform: scale(1.05);
+}
+
+.wallItem:hover .wallTitle,
+.wallItem:focus-visible .wallTitle {
+  transform: translateY(0);
+}
+
+/* --------------------------------------------------------------- Main */
 
 .top {
   display: grid;
   gap: 3.5rem;
+  padding-top: clamp(3rem, 6vw, 4rem);
+  border-top: 1px solid var(--line);
 }
 
 .intro {
   display: grid;
-  gap: 1.75rem;
+  gap: 2.25rem;
   align-content: start;
-  justify-items: start;
-  max-width: 30rem;
+  max-width: 32rem;
 }
 
-/* Eclipse lockup signing off the page, a step larger than the header's. */
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-
-.brandMark {
-  width: 2.75rem;
-  height: 2.75rem;
-  flex: none;
-  transition: transform var(--dur) var(--ease);
-}
-
-.brand:hover .brandMark {
-  transform: rotate(-12deg);
-}
-
-.brandName {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-}
-
+/* Two link columns side by side even on phones; the studio details take a full row there. */
 .columns {
   display: grid;
-  gap: 2.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.5rem;
+}
+
+.studio {
+  grid-column: 1 / -1;
 }
 
 .columns h2 {
@@ -68,14 +119,19 @@
   color: var(--accent);
 }
 
+/* The sign-up sits in its own solid panel so it reads as the footer's one call to action. */
 .newsletter {
   display: grid;
-  gap: 1rem;
-  align-content: start;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--deep);
 }
 
 .newsletter h2 {
-  margin-bottom: 0.25rem;
+  margin-bottom: 0;
+  color: var(--accent);
 }
 
 .signup {
@@ -118,9 +174,56 @@
   transform: translateX(3px);
 }
 
+/* Oversized wordmark: the brand signs off the page edge to edge. */
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  margin-top: clamp(3.5rem, 8vw, 6rem);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 15vw, 13.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: color var(--dur) var(--ease);
+}
+
+.wordmark:hover {
+  color: var(--accent-strong);
+}
+
+.wordmarkLogo {
+  width: 0.7em;
+  height: 0.7em;
+  flex: none;
+  transition: transform 600ms var(--ease);
+}
+
+.wordmark:hover .wordmarkLogo {
+  transform: rotate(-14deg);
+}
+
+.toTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.toTop:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
 .bottom {
   display: flex;
-  margin-top: clamp(3.5rem, 8vw, 6rem);
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
@@ -154,26 +257,38 @@
 }
 
 @media (min-width: 40rem) {
-  .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .wallGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .newsletter {
-    grid-column: 1 / -1;
-  }
 }
 
 @media (min-width: 64rem) {
   .top {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    gap: 4rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+    gap: 5rem;
   }
 
   .columns {
-    grid-template-columns: 1fr 1.35fr 1.4fr;
+    grid-template-columns: 0.85fr 0.85fr 1.15fr 1.35fr;
   }
 
-  .newsletter {
+  .studio {
     grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallItem img,
+  .wallTitle,
+  .wordmarkLogo {
+    transition: none;
+  }
+}
+
+/* Touch screens have no hover: show the titles from the start. */
+@media (hover: none) {
+  .wallTitle {
+    transform: none;
   }
 }

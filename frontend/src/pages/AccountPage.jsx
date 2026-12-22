@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { LuArrowUpRight, LuHeart, LuLayoutDashboard, LuLogOut, LuMail, LuPackage, LuShieldCheck, LuUserRound } from 'react-icons/lu';
+import { LuArrowUpRight, LuHeart, LuLayoutDashboard, LuLayoutGrid, LuLogOut, LuMail, LuPackage, LuShieldCheck, LuUserRound } from 'react-icons/lu';
 import { changeEmail, changePassword, updateProfile } from '../api/services';
+import { AccountOverview } from '../components/account/AccountOverview';
 import { MyOrders } from '../components/account/MyOrders';
 import { OtpForm } from '../components/auth/OtpForm';
 import { PasswordField } from '../components/auth/PasswordField';
@@ -12,6 +13,7 @@ import { errorMessage } from '../lib/errors';
 import styles from './AccountPage.module.css';
 
 const sections = [
+  { id: 'overview', label: 'Overview', icon: LuLayoutGrid },
   { id: 'profile', label: 'Personal details', icon: LuUserRound },
   { id: 'orders', label: 'My orders', icon: LuPackage },
   { id: 'security', label: 'Password & security', icon: LuShieldCheck },
@@ -26,7 +28,7 @@ export default function AccountPage() {
   const { count } = useWishlist();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const active = sections.some((section) => section.id === params.get('section')) ? params.get('section') : 'profile';
+  const active = sections.some((section) => section.id === params.get('section')) ? params.get('section') : 'overview';
 
   // Drafts live here so they survive switching between sections.
   const [name, setName] = useState(user.full_name);
@@ -140,7 +142,7 @@ export default function AccountPage() {
           </button>
         </aside>
 
-        <div className={styles.panel}>
+        <div className={active === 'overview' ? `${styles.panel} ${styles.panelWide}` : styles.panel}>
           {notice && (
             <p className={notice.error ? 'form-error' : 'form-success'} role={notice.error ? 'alert' : 'status'}>
               {notice.text}
@@ -197,6 +199,8 @@ export default function AccountPage() {
               </fieldset>
             </form>
           ))}
+
+          {active === 'overview' && <AccountOverview />}
 
           {active === 'orders' && <MyOrders />}
 

@@ -140,6 +140,13 @@
   border-radius: var(--radius);
 }
 
+/* The overview is a dashboard of its own cards: full width, no outer frame. */
+.panelWide {
+  max-width: none;
+  padding: 0;
+  border: 0;
+}
+
 .panel button[class*='button--primary'] {
   justify-self: start;
 }
